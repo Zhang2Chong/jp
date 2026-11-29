@@ -104,6 +104,15 @@ body.android .qr-area img{
         width:100%;
     }
 }
+/* mode=1 强制大屏横排，跳过上面的720px竖排规则 */
+body.force-desktop .download-row{
+    flex-direction:row;
+    gap:36px;
+}
+body.force-desktop .download-col{
+    max-width:320px;
+    width:auto;
+}
 </style>
 </head>
 <body>
@@ -141,6 +150,13 @@ body.android .qr-area img{
 </div>
 
 <script>
+// 读取网址上的 mode 参数：mode=1 强制大屏横排；mode=0 或无参数走自动判断
+const params = new URLSearchParams(location.search);
+const mode = params.get("mode");
+if(mode === "1"){
+    document.body.classList.add("force-desktop");
+}
+
 const ua = navigator.userAgent;
 if(ua.includes("Windows")){
     document.getElementById("windowsCard").style.display="block";
