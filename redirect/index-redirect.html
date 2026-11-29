@@ -19,29 +19,29 @@ h1{color:#ff9f29;font-size:26px}
 <h1>张氏家谱</h1>
 <p id="tip">正在进入...</p>
 <noscript>
-<a href="https://zhang2chong.github.io/jp/index.html">手机版</a>
-<a href="https://zhang2chong.github.io/jp/index-wall.html">电脑版</a>
+<a href="https://zhang2chong.github.io/jp/index.html?mode=0">手机版</a>
+<a href="https://zhang2chong.github.io/jp/index-wall.html?mode=1">电脑版</a>
 </noscript>
 </div>
 
 <script>
-const MOBILE_URL = "https://zhang2chong.github.io/jp/index.html";
-const DESKTOP_URL = "https://zhang2chong.github.io/jp/index-wall.html";
+const MOBILE_URL = "https://zhang2chong.github.io/jp/index.html?mode=0";
+const DESKTOP_URL = "https://zhang2chong.github.io/jp/index-wall.html?mode=1";
 
 function isMobileDevice(){
-  const ua = navigator.userAgent;
-  // iPhone、iPod 是手机
-  if (/iPhone|iPod/i.test(ua)) return true;
-  // iPad 平板，不算手机
-  if (/iPad/i.test(ua)) return false;
-  // Android ：有 Mobile 并且不是平板，才判定为手机
-  if (/Android/i.test(ua)) {
-    // 只要有 Tablet / Tab 字样，识别为平板，不进手机版
-    if (/Tab|Tablet/i.test(ua)) return false;
-    // 剩下Android带Mobile的，才是手机
-    return /Mobile/i.test(ua);
-  }
-  return false;
+    const ua = navigator.userAgent;
+    // iPhone、iPod 是手机
+    if (/iPhone|iPod/i.test(ua)) return true;
+    // iPad 平板，不算手机
+    if (/iPad/i.test(ua)) return false;
+    // Android ：有 Mobile 并且不是平板，才判定为手机
+    if (/Android/i.test(ua)) {
+        // 只要有 Tablet / Tab 字样，识别为平板，不进手机版
+        if (/Tab|Tablet/i.test(ua)) return false;
+        // 剩下Android带Mobile的，才是手机
+        return /Mobile/i.test(ua);
+    }
+    return false;
 }
 
 const target = isMobileDevice() ? MOBILE_URL : DESKTOP_URL;
