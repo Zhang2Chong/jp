@@ -14,7 +14,7 @@ body{
     padding:80px 24px 40px;
 }
 .container{
-    max-width:600px;
+    max-width:720px;
     margin:0 auto;
     text-align:center;
 }
@@ -45,8 +45,15 @@ h1{
 .btn-1{background:#ff8800}
 .btn-2{background:#2288ff}
 
-.qr-area{
+.download-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-around;
+    gap:30px;
     margin-top:30px;
+}
+.qr-area{
+    flex:1;
 }
 .qr-area img{
     width:180px;
@@ -54,6 +61,18 @@ h1{
     background:#222;
     padding:8px;
     border-radius:6px;
+}
+.download-col{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    gap:24px;
+}
+.download-col p{
+    font-size:18px;
+}
+.download-col a{
+    color:#ff9f29;
 }
 
 .footer-note{
@@ -74,19 +93,17 @@ h1{
 <a class="btn btn-1" href="browse.html">📖 浏览世代族谱</a>
 <a class="btn btn-2" href="compare.html">⚖️ 两人血缘对比</a>
 
-<div class="qr-area">
-    <img src="redirect/assets/qr-zhang.png" alt="张氏家谱二维码">
+<div class="download-row">
+    <div class="qr-area">
+        <img src="redirect/assets/qr-zhang.png" alt="张氏家谱二维码">
+    </div>
+    <div class="download-col">
+        <p>📱 <a href="https://zhang2chong.github.io/jp/downloads/ZhangJia.apk">安卓/鸿蒙手机版 — 下载安装 1</a></p>
+        <p>🪟 <a href="https://zhang2chong.github.io/jp/downloads/ZhangJiaPu.exe">Windows 电脑版 — 下载安装</a></p>
+    </div>
 </div>
 
-<p>
-📱 <a href="https://zhang2chong.github.io/jp/downloads/ZhangJia.apk" style="color:#ff9f29;">安卓/鸿蒙手机版 — 下载安装 1</a>
-</p>
-<p>
-🪟 <a href="https://zhang2chong.github.io/jp/downloads/ZhangJiaPu.exe" style="color:#ff9f29;">Windows 电脑版 — 下载安装</a>
-</p>
-<p>
-🍎 iPhone：用 Safari 打开网址 → 点底部分享图标 ⬆️ → 添加到主屏幕
-</p>
+<p style="margin-top:30px;">🍎 iPhone：用 Safari 打开网址 → 点底部分享图标 ⬆️ → 添加到主屏幕</p>
 
 
 <div class="footer-note">
