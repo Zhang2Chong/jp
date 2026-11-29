@@ -48,12 +48,12 @@ h1{
 .download-row{
     display:flex;
     align-items:center;
-    justify-content:space-around;
-    gap:30px;
+    justify-content:flex-start;
+    gap:36px;
     margin-top:30px;
 }
 .qr-area{
-    flex:1;
+    flex-shrink:0;
 }
 .qr-area img{
     width:180px;
@@ -62,16 +62,20 @@ h1{
     padding:8px;
     border-radius:6px;
 }
+body.android .qr-area img{
+    width:140px;
+}
 .download-col{
     flex:1;
+    max-width:320px;
     display:flex;
     flex-direction:column;
-    gap:24px;
+    gap:18px;
 }
 .download-card{
     border:1px solid #ff9f29;
     border-radius:10px;
-    padding:18px 12px;
+    padding:16px 12px;
 }
 .hide-card{
     display:none;
@@ -93,6 +97,11 @@ h1{
 @media (max-width:767px){
     .download-row{
         flex-direction:column;
+        gap:24px;
+    }
+    .download-col{
+        max-width:100%;
+        width:100%;
     }
 }
 </style>
@@ -119,7 +128,6 @@ h1{
         <div id="windowsCard" class="download-card hide-card">
             <p>🪟 <a href="https://zhang2chong.github.io/jp/downloads/ZhangJiaPu.exe">Windows 电脑版 — 下载安装</a></p>
         </div>
-        <!-- 新增：iPhone提示框，固定一直显示，同样式 -->
         <div class="download-card">
             <p>🍎 iPhone：用 Safari 打开网址 → 点底部分享图标 ⬆️ → 添加到主屏幕</p>
         </div>
@@ -139,6 +147,7 @@ if(ua.includes("Windows")){
 }else if(ua.includes("HarmonyOS")){
     document.getElementById("harmonyCard").style.display="block";
 }else if(ua.includes("Android")){
+    document.body.classList.add("android");
     document.getElementById("androidCard").style.display="block";
 }
 </script>
