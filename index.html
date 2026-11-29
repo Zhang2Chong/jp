@@ -72,6 +72,7 @@ h1{
     border:1px solid #ff9f29;
     border-radius:10px;
     padding:18px 12px;
+    display:none;
 }
 .download-card a{
     font-size:18px;
@@ -107,10 +108,13 @@ h1{
         <img src="redirect/assets/qr-zhang.png" alt="张氏家谱二维码">
     </div>
     <div class="download-col">
-        <div class="download-card">
-            <p>📱 <a href="https://zhang2chong.github.io/jp/downloads/ZhangJia.apk">安卓手机版 — 下载安装 1</a></p>
+        <div id="androidCard" class="download-card">
+            <p>📱 <a href="https://zhang2chong.github.io/jp/downloads/ZhangJia.apk">安卓OS版 — 下载安装 1</a></p>
         </div>
-        <div class="download-card">
+        <div id="harmonyCard" class="download-card">
+            <p>🟢 <a href="https://zhang2chong.github.io/jp/downloads/ZhangJia.hap">鸿蒙版 — 下载安装</a></p>
+        </div>
+        <div id="windowsCard" class="download-card">
             <p>🪟 <a href="https://zhang2chong.github.io/jp/downloads/ZhangJiaPu.exe">Windows 电脑版 — 下载安装</a></p>
         </div>
     </div>
@@ -123,5 +127,17 @@ h1{
 所有内容仅供张氏族人查阅传承，保留所有权利
 </div>
 </div>
+
+<script>
+const ua = navigator.userAgent;
+if(ua.includes("Windows")){
+    document.getElementById("windowsCard").style.display="block";
+}else if(ua.includes("HarmonyOS")){
+    document.getElementById("harmonyCard").style.display="block";
+}else if(ua.includes("Android")){
+    document.getElementById("androidCard").style.display="block";
+}
+// 其他设备（iPad、iPhone等）全部不显示下载卡片
+</script>
 </body>
 </html>
