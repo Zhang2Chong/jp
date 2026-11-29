@@ -68,11 +68,15 @@ h1{
     flex-direction:column;
     gap:24px;
 }
-.download-col p{
-    font-size:18px;
+.download-card{
+    border:1px solid #ff9f29;
+    border-radius:10px;
+    padding:18px 12px;
 }
-.download-col a{
+.download-card a{
+    font-size:18px;
     color:#ff9f29;
+    text-decoration:none;
 }
 
 .footer-note{
@@ -82,6 +86,11 @@ h1{
     color:#999;
     font-size:14px;
     line-height:1.8;
+}
+@media (max-width:767px){
+    .download-row{
+        flex-direction:column;
+    }
 }
 </style>
 </head>
@@ -98,19 +107,21 @@ h1{
         <img src="redirect/assets/qr-zhang.png" alt="张氏家谱二维码">
     </div>
     <div class="download-col">
-        <p>📱 <a href="https://zhang2chong.github.io/jp/downloads/ZhangJia.apk">安卓/鸿蒙手机版 — 下载安装 1</a></p>
-        <p>🪟 <a href="https://zhang2chong.github.io/jp/downloads/ZhangJiaPu.exe">Windows 电脑版 — 下载安装</a></p>
+        <div class="download-card">
+            <p>📱 <a href="https://zhang2chong.github.io/jp/downloads/ZhangJia.apk">安卓手机版 — 下载安装 1</a></p>
+        </div>
+        <div class="download-card">
+            <p>🪟 <a href="https://zhang2chong.github.io/jp/downloads/ZhangJiaPu.exe">Windows 电脑版 — 下载安装</a></p>
+        </div>
     </div>
 </div>
 
 <p style="margin-top:30px;">🍎 iPhone：用 Safari 打开网址 → 点底部分享图标 ⬆️ → 添加到主屏幕</p>
-
 
 <div class="footer-note">
 张氏家谱 · 编撰：张官来<br>
 所有内容仅供张氏族人查阅传承，保留所有权利
 </div>
 </div>
-
 </body>
 </html>
