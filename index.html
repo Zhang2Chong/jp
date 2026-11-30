@@ -98,6 +98,10 @@ body.android .qr-area img{
     .download-row{
         gap:24px;
     }
+    /* 新增：小屏隐藏金色张字 */
+    .zhang-logo{
+        display: none;
+    }
 }
 /* mode=1 强制大屏横排，跳过上面的720px竖排规则 */
 body.force-desktop .download-row{
@@ -122,9 +126,10 @@ body.force-desktop .download-col{
     <div class="qr-area">
         <img src="redirect/assets/qr-zhang.png" alt="张氏家谱二维码">
     </div>
-   <div class="qr-area">
+    <!-- 这里加上 class="zhang-logo" -->
+    <div class="qr-area zhang-logo">
         <img src="redirect/assets/Zhang-1024x1024.jpg" alt="">
-    </div>  
+    </div>
     <div class="download-col">
         <div id="androidCard" class="download-card hide-card">
             <p><a href="https://github.com/zhang2chong/jp/releases/download/v1.0/ZhangJia.apk">安卓版 下载安装</a></p>
