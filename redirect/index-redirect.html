@@ -6,7 +6,19 @@
     <link rel="manifest" href="manifest.json">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-.wrap{text-align:center;padding-top:30px}
+
+/* 修复 WebView 高度问题 —— 关键在这里！ */
+html, body {
+    height: 100%;
+    min-height: 100%;
+    overflow: auto;
+}
+
+.wrap{
+    text-align:center;
+    padding-top:30px;
+    min-height: 100%;
+}
 img{width:90px}
 h1{color:#ff9f29;font-size:26px}
 #tip{color:#aaa;font-size:15px;margin-top:6px}
@@ -31,11 +43,10 @@ const DESKTOP_URL = "https://zhang2chong.github.io/jp/index-wall.html?mode=1";
 function isMobileDevice(){
     const ua = navigator.userAgent;
     const screenWidth = window.innerWidth;
-    // 宽度大于等于720px，直接判定大屏，走电脑版，不再看UA
+    // 宽度大于等于720px，直接判定大屏，走电脑版
     if(screenWidth >= 720){
         return false;
     }
-    // 宽度小于720px，才继续用UA判断手机
     if (/iPhone|iPod/i.test(ua)) return true;
     if (/iPad/i.test(ua)) return false;
     if (/Android/i.test(ua)) {
@@ -45,7 +56,6 @@ function isMobileDevice(){
     return false;
 }
 
-// 重点：等DOM全部加载完成再执行
 document.addEventListener('DOMContentLoaded', function(){
     const target = isMobileDevice() ? MOBILE_URL : DESKTOP_URL;
     document.getElementById("tip").textContent = isMobileDevice() ? "正在进入手机版..." : "正在进入电脑版...";
