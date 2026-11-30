@@ -157,6 +157,8 @@ if(mode === "1"){
 
 const ua = navigator.userAgent;
 const zhangLogo = document.querySelector(".zhang-logo");
+const w = window.innerWidth;
+
 if(ua.includes("Windows")){
     document.getElementById("windowsCard").style.display="block";
 }else if(ua.includes("HarmonyOS")){
@@ -164,8 +166,8 @@ if(ua.includes("Windows")){
 }else if(ua.includes("Android")){
     document.body.classList.add("android");
     document.getElementById("androidCard").style.display="block";
-    // 安卓带Mobile=手机，隐藏张字；平板没有Mobile，保留
-    if(ua.includes("Mobile")){
+    // 只有宽度小于720px + UA带Mobile，才隐藏金色张章
+    if(w < 720 && ua.includes("Mobile")){
         zhangLogo.style.display = "none";
     }
 }
