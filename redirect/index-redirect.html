@@ -45,9 +45,12 @@ function isMobileDevice(){
     return false;
 }
 
-const target = isMobileDevice() ? MOBILE_URL : DESKTOP_URL;
-document.getElementById("tip").textContent = isMobileDevice() ? "正在进入手机版..." : "正在进入电脑版...";
-window.location.replace(target);
+// 重点：等DOM全部加载完成再执行
+document.addEventListener('DOMContentLoaded', function(){
+    const target = isMobileDevice() ? MOBILE_URL : DESKTOP_URL;
+    document.getElementById("tip").textContent = isMobileDevice() ? "正在进入手机版..." : "正在进入电脑版...";
+    window.location.replace(target);
+})
 </script>
 </body>
 </html>
