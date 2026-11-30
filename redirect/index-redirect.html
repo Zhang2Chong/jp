@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="manifest" href="manifest.json">
+    <link rel="manifest" href="manifest.json">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 .wrap{text-align:center;padding-top:30px}
@@ -30,15 +30,16 @@ const DESKTOP_URL = "https://zhang2chong.github.io/jp/index-wall.html?mode=1";
 
 function isMobileDevice(){
     const ua = navigator.userAgent;
-    // iPhone、iPod 是手机
+    const screenWidth = window.innerWidth;
+    // 宽度大于等于720px，直接判定大屏，走电脑版，不再看UA
+    if(screenWidth >= 720){
+        return false;
+    }
+    // 宽度小于720px，才继续用UA判断手机
     if (/iPhone|iPod/i.test(ua)) return true;
-    // iPad 平板，不算手机
     if (/iPad/i.test(ua)) return false;
-    // Android ：有 Mobile 并且不是平板，才判定为手机
     if (/Android/i.test(ua)) {
-        // 只要有 Tablet / Tab 字样，识别为平板，不进手机版
         if (/Tab|Tablet/i.test(ua)) return false;
-        // 剩下Android带Mobile的，才是手机
         return /Mobile/i.test(ua);
     }
     return false;
