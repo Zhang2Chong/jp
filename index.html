@@ -98,10 +98,6 @@ body.android .qr-area img{
     .download-row{
         gap:24px;
     }
-    /* 新增：小屏隐藏金色张字 */
-    .zhang-logo{
-        display: none;
-    }
 }
 /* mode=1 强制大屏横排，跳过上面的720px竖排规则 */
 body.force-desktop .download-row{
@@ -126,7 +122,6 @@ body.force-desktop .download-col{
     <div class="qr-area">
         <img src="redirect/assets/qr-zhang.png" alt="张氏家谱二维码">
     </div>
-    <!-- 这里加上 class="zhang-logo" -->
     <div class="qr-area zhang-logo">
         <img src="redirect/assets/Zhang-1024x1024.jpg" alt="">
     </div>
@@ -161,6 +156,7 @@ if(mode === "1"){
 }
 
 const ua = navigator.userAgent;
+const zhangLogo = document.querySelector(".zhang-logo");
 if(ua.includes("Windows")){
     document.getElementById("windowsCard").style.display="block";
 }else if(ua.includes("HarmonyOS")){
@@ -168,6 +164,10 @@ if(ua.includes("Windows")){
 }else if(ua.includes("Android")){
     document.body.classList.add("android");
     document.getElementById("androidCard").style.display="block";
+    // 安卓带Mobile=手机，隐藏张字；平板没有Mobile，保留
+    if(ua.includes("Mobile")){
+        zhangLogo.style.display = "none";
+    }
 }
 </script>
 </body>
