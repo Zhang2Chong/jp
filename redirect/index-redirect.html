@@ -7,7 +7,6 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 
-/* 修复 WebView 高度问题 —— 关键在这里！ */
 html, body {
     height: 100%;
     min-height: 100%;
@@ -31,8 +30,8 @@ h1{color:#ff9f29;font-size:26px}
 <h1>张氏家谱</h1>
 <p id="tip">正在进入...</p>
 <noscript>
-<a href="https://zhang2chong.github.io/jp/index.html?mode=0">手机版</a>
-<a href="https://zhang2chong.github.io/jp/index-wall.html?mode=1">电脑版</a>
+<a href="https://zhang2chong.github.io/jp/index.html?mode=0">📱 手机版</a>
+<a href="https://zhang2chong.github.io/jp/index-wall.html?mode=1">🖥️ 电脑版/平板</a>
 </noscript>
 </div>
 
@@ -43,7 +42,6 @@ const DESKTOP_URL = "https://zhang2chong.github.io/jp/index-wall.html?mode=1";
 function isMobileDevice(){
     const ua = navigator.userAgent;
     const screenWidth = window.innerWidth;
-    // 宽度大于等于720px，直接判定大屏，走电脑版
     if(screenWidth >= 720){
         return false;
     }
