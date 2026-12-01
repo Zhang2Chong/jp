@@ -42,21 +42,24 @@ const DESKTOP_URL = "https://zhang2chong.github.io/jp/index-wall.html?mode=1";
 function isMobileDevice(){
     const ua = navigator.userAgent;
     const screenWidth = window.innerWidth;
-    if(screenWidth >= 720){
-        return false;
-    }
-    if (/iPhone|iPod/i.test(ua)) return true;
+    
+    // ✅ 第一步：先认设备类型 —— 这些肯定不是手机！
     if (/iPad/i.test(ua)) return false;
-    if (/Android/i.test(ua)) {
-        if (/Tab|Tablet/i.test(ua)) return false;
-        return /Mobile/i.test(ua);
+    if (/Tablet|Tab/i.test(ua)) return false;
+    if (/Android/i.test(ua) && /Tablet/i.test(ua)) return false;
+    
+    // ✅ 第二步：小屏幕 + 明确的手机标识 = 手机
+    if (screenWidth < 720 && (/Mobile|iPhone|iPod/i.test(ua))) {
+        return true;
     }
+    
+    // ✅ 其他情况默认大屏版
     return false;
 }
 
 document.addEventListener('DOMContentLoaded', function(){
     const target = isMobileDevice() ? MOBILE_URL : DESKTOP_URL;
-    document.getElementById("tip").textContent = isMobileDevice() ? "正在进入手机版..." : "正在进入电脑版...";
+    document.getElementById("tip").textContent = isMobileDevice() ? "📱 正在进入手机版..." : "🖥️ 正在进入电脑版/平板版...";
     window.location.replace(target);
 })
 </script>
