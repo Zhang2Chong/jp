@@ -17,24 +17,23 @@ p{color:#aaa;font-size:16px;margin-top:20px}
 <div class="wrap">
 <img src="assets/family-icon.png" alt="张氏家谱">
 <h1>张氏家谱</h1>
-<p id="tip">正在准备下载...</p>
+<p id="tip">正在进入...</p>
 </div>
 
 <script>
-// ✅ 改成你真实的文件地址
-const MOBILE_APK = "https://github.com/zhang2chong/jp/releases/download/v1.0/ZhangJia-Phone.apk";
-const TABLET_APK = "https://github.com/zhang2chong/jp/releases/download/v1.0-tablet/ZhangJia-Tablet.apk";
+const MOBILE_URL = "https://zhang2chong.github.io/jp/index.html?mode=0";
+const DESKTOP_URL = "https://zhang2chong.github.io/jp/index-wall.html?mode=1";
 
 document.addEventListener('DOMContentLoaded', function(){
     const screenWidth = Math.max(window.screen.width, window.screen.availWidth);
     const tip = document.getElementById("tip");
     
     if (screenWidth >= 758) {
-        tip.textContent = "🖥️ 平板版 · 正在下载...";
-        setTimeout(() => window.location.href = TABLET_APK, 600);
+        tip.textContent = "🖥️ 平板版";
+        setTimeout(() => window.location.replace(DESKTOP_URL), 600);
     } else {
-        tip.textContent = "📱 手机版 · 正在下载...";
-        setTimeout(() => window.location.href = MOBILE_APK, 600);
+        tip.textContent = "📱 手机版";
+        setTimeout(() => window.location.replace(MOBILE_URL), 600);
     }
 })
 </script>
