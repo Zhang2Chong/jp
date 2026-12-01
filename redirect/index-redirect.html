@@ -41,15 +41,18 @@ function isMobileDevice(){
     const ua = navigator.userAgent;
     const w = window.innerWidth;
 
-    // 明确的平板/大屏设备 → 不走手机版
+    // ✅ 第一优先：明确是平板设备 → 直接大屏版！不管屏幕多小！
     if (/iPad/i.test(ua)) return false;
-    if (/Tablet|Tab/i.test(ua)) return false;
+    if (/Tablet/i.test(ua)) return false;
     if (/HarmonyOS/i.test(ua) && w >= 600) return false;
+
+    // ✅ 第二：宽度够大 = 大屏设备，不是手机
     if (w >= 768) return false;
 
-    // 小屏幕 + 手机标识 = 手机
+    // ✅ 第三：只有小屏幕 + 明确手机标识 = 手机
     if (/Mobile|iPhone|iPod/i.test(ua)) return true;
 
+    // ✅ 其他情况默认大屏版
     return false;
 }
 
