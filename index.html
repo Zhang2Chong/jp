@@ -132,6 +132,9 @@ body.force-desktop .download-col{
         <div id="androidCard" class="download-card hide-card">
             <p><a href="download.html">📱 安卓版 下载安装</a></p>
         </div>
+        <div id="tabletCard" class="download-card hide-card">
+            <p><a href="download.html">📲 平板版 下载安装</a></p>
+        </div>
         <div id="harmonyCard" class="download-card hide-card">
             <p><a href="download.html">📲 鸿蒙版 下载安装</a></p>
         </div>
@@ -160,16 +163,22 @@ if(mode === "1"){
 
 const ua = navigator.userAgent;
 const zhangLogo = document.querySelector(".zhang-logo");
-const w = window.innerWidth;
+// ✅ 用设备真实屏幕尺寸判断，不是浏览器窗口！
+const screenWidth = Math.max(window.screen.width, window.screen.availWidth);
 
 if(ua.includes("Windows")){
     document.getElementById("windowsCard").style.display="block";
 }else if(ua.includes("HarmonyOS")){
     document.getElementById("harmonyCard").style.display="block";
-}else if(ua.includes("Android")){
+}else if(screenWidth >= 758){
+    // ✅ 屏幕≥758px = 平板版
+    document.getElementById("tabletCard").style.display="block";
     document.body.classList.add("android");
+}else if(ua.includes("Android")){
+    // ✅ 小屏幕安卓 = 手机版
     document.getElementById("androidCard").style.display="block";
-    if(w < 720 && ua.includes("Mobile")){
+    document.body.classList.add("android");
+    if(window.innerWidth < 720 && ua.includes("Mobile")){
         zhangLogo.style.display = "none";
     }
 }
