@@ -101,7 +101,6 @@ body.android .qr-area img{
         justify-content:center;
     }
 }
-/* mode=1 强制大屏横排 */
 body.force-desktop .download-row{
     flex-direction:row;
     gap:36px;
@@ -129,17 +128,11 @@ body.force-desktop .download-col{
         <img src="redirect/assets/Zhang-1024x1024.jpg" alt="张氏家谱">
     </div>
     <div class="download-col">
-        <div id="androidCard" class="download-card hide-card">
+        <div id="androidCard" class="download-card">
             <p><a href="https://github.com/zhang2chong/jp/releases/download/v1.0/ZhangJia-Phone.apk">📱 安卓版 下载安装</a></p>
         </div>
-        <div id="tabletCard" class="download-card hide-card">
+        <div id="tabletCard" class="download-card" style="display:none">
             <p><a href="https://github.com/zhang2chong/jp/releases/download/v1.0-tablet/ZhangJia-Tablet.apk">📲 平板版 下载安装</a></p>
-        </div>
-        <div id="harmonyCard" class="download-card hide-card">
-            <p><a href="https://github.com/zhang2chong/jp/releases/download/v1.0/ZhangJia-Phone.apk">📲 鸿蒙版 下载安装</a></p>
-        </div>
-        <div id="windowsCard" class="download-card hide-card">
-            <p><a href="windows-shortcut.bat">🪟 Windows版 快捷方式</a></p>
         </div>
         <div class="download-card">
             <p>📱 iPhone：Safari打开 → 分享 → 添加到主屏幕</p>
@@ -154,33 +147,23 @@ body.force-desktop .download-col{
 </div>
 
 <script>
-// 读取 mode 参数
+// ✅ 只看 mode 参数！别的都不管！
 const params = new URLSearchParams(location.search);
 const mode = params.get("mode");
-if(mode === "1"){
+
+const androidCard = document.getElementById("androidCard");
+const tabletCard = document.getElementById("tabletCard");
+
+if (mode === "1") {
+    // mode=1 → 显示平板版
+    androidCard.style.display = "none";
+    tabletCard.style.display = "block";
     document.body.classList.add("force-desktop");
-}
-
-const ua = navigator.userAgent;
-const zhangLogo = document.querySelector(".zhang-logo");
-// ✅ 用设备真实屏幕尺寸判断，不是浏览器窗口！
-const screenWidth = Math.max(window.screen.width, window.screen.availWidth);
-
-if(ua.includes("Windows")){
-    document.getElementById("windowsCard").style.display="block";
-}else if(ua.includes("HarmonyOS")){
-    document.getElementById("harmonyCard").style.display="block";
-}else if(screenWidth >= 758){
-    // ✅ 屏幕≥758px = 平板版
-    document.getElementById("tabletCard").style.display="block";
-    document.body.classList.add("android");
-}else if(ua.includes("Android")){
-    // ✅ 小屏幕安卓 = 手机版
-    document.getElementById("androidCard").style.display="block";
-    document.body.classList.add("android");
-    if(window.innerWidth < 720 && ua.includes("Mobile")){
-        zhangLogo.style.display = "none";
-    }
+} else {
+    // mode=0 或没有 → 显示手机版
+    androidCard.style.display = "block";
+    tabletCard.style.display = "none";
+    document.body.classList.remove("force-desktop");
 }
 </script>
 </body>
