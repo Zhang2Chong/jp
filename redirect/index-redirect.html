@@ -6,51 +6,36 @@
 <link rel="manifest" href="../manifest.json">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html, body {
-    height: 100%;
-    min-height: 100%;
-    overflow: auto;
-}
-.wrap{
-    text-align:center;
-    padding-top:60px;
-    min-height: 100%;
-}
+html,body{height:100%;min-height:100%;overflow:auto}
+.wrap{text-align:center;padding-top:80px;min-height:100%}
 img{width:90px}
 h1{color:#ff9f29;font-size:26px;margin-top:16px}
-#tip{color:#aaa;font-size:15px;margin-top:20px;line-height:1.8}
-.wrap a{color:#ff9f29;text-decoration:none;font-size:15px;display:block;margin-top:10px}
+p{color:#aaa;font-size:16px;margin-top:20px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <img src="assets/family-icon.png" alt="张氏家谱">
 <h1>张氏家谱</h1>
-<p id="tip">正在识别...</p>
-<noscript>
-<a href="https://zhang2chong.github.io/jp/index.html?mode=0">📱 进入手机版</a>
-<a href="https://zhang2chong.github.io/jp/index-wall.html?mode=1">🖥️ 进入电脑版/平板</a>
-</noscript>
+<p id="tip">正在准备下载...</p>
 </div>
 
 <script>
-const MOBILE_URL = "https://zhang2chong.github.io/jp/index.html?mode=0";
-const DESKTOP_URL = "https://zhang2chong.github.io/jp/index-wall.html?mode=1";
+// ✅ 改成你真实的文件地址
+const MOBILE_APK = "https://zhang2chong.github.io/jp/downloads/ZhangShiJiaPu-mobile.apk";
+const TABLET_APK = "https://zhang2chong.github.io/jp/downloads/ZhangShiJiaPu-tablet.apk";
 
 document.addEventListener('DOMContentLoaded', function(){
-    // ✅ 看设备的真实屏幕尺寸，不是浏览器窗口！
     const screenWidth = Math.max(window.screen.width, window.screen.availWidth);
-    const windowWidth = window.innerWidth;
     const tip = document.getElementById("tip");
     
-    tip.innerHTML = 
-        "设备屏幕: " + screenWidth + "px<br>" +
-        "浏览器窗口: " + windowWidth + "px<br>" +
-        (screenWidth >= 758 ? "🖥️ 平板版" : "📱 手机版");
-    
-    setTimeout(() => {
-        window.location.replace(screenWidth >= 758 ? DESKTOP_URL : MOBILE_URL);
-    }, 1500);
+    if (screenWidth >= 758) {
+        tip.textContent = "🖥️ 平板版 · 正在下载...";
+        setTimeout(() => window.location.href = TABLET_APK, 600);
+    } else {
+        tip.textContent = "📱 手机版 · 正在下载...";
+        setTimeout(() => window.location.href = MOBILE_APK, 600);
+    }
 })
 </script>
 </body>
