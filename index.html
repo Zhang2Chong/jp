@@ -76,8 +76,6 @@ body.android .qr-area img{
     border:1px solid #ff9f29;
     border-radius:10px;
     padding:16px 12px;
-}
-.hide-card{
     display:none;
 }
 .download-card a{
@@ -131,10 +129,10 @@ body.force-desktop .download-col{
         <div id="androidCard" class="download-card">
             <p><a href="https://github.com/zhang2chong/jp/releases/download/v1.0/ZhangJia-Phone.apk">📱 安卓版 下载安装</a></p>
         </div>
-        <div id="tabletCard" class="download-card" style="display:none">
+        <div id="tabletCard" class="download-card">
             <p><a href="https://github.com/zhang2chong/jp/releases/download/v1.0-tablet/ZhangJia-Tablet.apk">📲 平板版 下载安装</a></p>
         </div>
-        <div class="download-card">
+        <div class="download-card" style="display:block;border:none">
             <p>📱 iPhone：Safari打开 → 分享 → 添加到主屏幕</p>
         </div>
     </div>
@@ -147,24 +145,24 @@ body.force-desktop .download-col{
 </div>
 
 <script>
-// ✅ 只看 mode 参数！别的都不管！
 const params = new URLSearchParams(location.search);
 const mode = params.get("mode");
+const ua = navigator.userAgent;
+const isAndroid = ua.includes("Android");
 
 const androidCard = document.getElementById("androidCard");
 const tabletCard = document.getElementById("tabletCard");
 
-if (mode === "1") {
-    // mode=1 → 显示平板版
-    androidCard.style.display = "none";
-    tabletCard.style.display = "block";
-    document.body.classList.add("force-desktop");
-} else {
-    // mode=0 或没有 → 显示手机版
-    androidCard.style.display = "block";
-    tabletCard.style.display = "none";
-    document.body.classList.remove("force-desktop");
+// ✅ 只有安卓设备才显示下载按钮！Windows/iPhone 不显示！
+if (isAndroid) {
+    if (mode === "1") {
+        tabletCard.style.display = "block";
+        document.body.classList.add("force-desktop");
+    } else {
+        androidCard.style.display = "block";
+    }
 }
+// Windows/iPhone = 下载按钮保持隐藏，只显示两个浏览按钮
 </script>
 </body>
 </html>
