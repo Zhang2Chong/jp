@@ -83,6 +83,10 @@ body.android .qr-area img{
     color:#ff9f29;
     text-decoration:none;
 }
+/* 金色张字，初始隐藏 */
+#zhangLogo{
+    display:none;
+}
 
 .footer-note{
     margin-top:40px;
@@ -122,18 +126,26 @@ body.force-desktop .download-col{
     <div class="qr-area">
         <img src="redirect/assets/qr-zhang.png" alt="张氏家谱二维码">
     </div>
-    <div class="qr-area zhang-logo">
+    <!-- 金色张字 -->
+    <div class="qr-area" id="zhangLogo">
         <img src="redirect/assets/Zhang-1024x1024.jpg" alt="张氏家谱">
     </div>
     <div class="download-col">
-        <div id="androidCard" class="download-card">
-            <p><a href="https://github.com/zhang2chong/jp/releases/download/v1.0/ZhangJia-Phone.apk">📱 安卓版 下载安装</a></p>
+        <!-- 5个下载卡片，默认全部隐藏 -->
+        <div id="androidPhoneCard" class="download-card">
+            <p><a href="">📱 安卓手机版 下载安装</a></p>
         </div>
-        <div id="tabletCard" class="download-card">
-            <p><a href="https://github.com/zhang2chong/jp/releases/download/v1.0-tablet/ZhangJia-Tablet.apk">📲 平板版 下载安装</a></p>
+        <div id="androidTabletCard" class="download-card">
+            <p><a href="">📲 安卓平板版 下载安装</a></p>
         </div>
-        <div class="download-card" style="display:block;border:none">
-            <p>📱 iPhone：Safari打开 → 分享 → 添加到主屏幕</p>
+        <div id="harmonyPhoneCard" class="download-card">
+            <p>📱 鸿蒙手机版｜暂未开发</p>
+        </div>
+        <div id="harmonyTabletCard" class="download-card">
+            <p>📲 鸿蒙平板版｜暂未开发</p>
+        </div>
+        <div id="windowsCard" class="download-card">
+            <p><a href="">💻 Windows版 下载安装</a></p>
         </div>
     </div>
 </div>
@@ -145,24 +157,71 @@ body.force-desktop .download-col{
 </div>
 
 <script>
-const params = new URLSearchParams(location.search);
-const mode = params.get("mode");
 const ua = navigator.userAgent;
-const isAndroid = ua.includes("Android");
+// 卡片元素
+const androidPhoneCard = document.getElementById("androidPhoneCard");
+const androidTabletCard = document.getElementById("androidTabletCard");
+const harmonyPhoneCard = document.getElementById("harmonyPhoneCard");
+const harmonyTabletCard = document.getElementById("harmonyTabletCard");
+const windowsCard = document.getElementById("windowsCard");
+const zhangLogo = document.getElementById("zhangLogo");
 
-const androidCard = document.getElementById("androidCard");
-const tabletCard = document.getElementById("tabletCard");
+// 全部卡片先隐藏
+function hideAllCard(){
+    androidPhoneCard.style.display = "none";
+    androidTabletCard.style.display = "none";
+    harmonyPhoneCard.style.display = "none";
+    harmonyTabletCard.style.display = "none";
+    windowsCard.style.display = "none";
+}
 
-// ✅ 只有安卓设备才显示下载按钮！Windows/iPhone 不显示！
-if (isAndroid) {
-    if (mode === "1") {
-        tabletCard.style.display = "block";
-        document.body.classList.add("force-desktop");
-    } else {
-        androidCard.style.display = "block";
+// 判断张字显示与否
+function checkZhangLogo(deviceType){
+    // 手机类：永远不显示张字
+    if(deviceType === "androidPhone" || deviceType === "harmonyPhone"){
+        zhangLogo.style.display = "none";
+        return;
+    }
+    // 平板 / Windows：窗口≥720px才显示
+    if(window.innerWidth >= 720){
+        zhangLogo.style.display = "inline-block";
+    }else{
+        zhangLogo.style.display = "none";
     }
 }
-// Windows/iPhone = 下载按钮保持隐藏，只显示两个浏览按钮
+
+// 识别设备
+let deviceType = "";
+if(ua.includes("HarmonyOS")){
+    if(ua.includes("Mobile")){
+        deviceType = "harmonyPhone";
+    }else{
+        deviceType = "harmonyTablet";
+    }
+}else if(ua.includes("Android")){
+    if(ua.includes("Mobile")){
+        deviceType = "androidPhone";
+    }else{
+        deviceType = "androidTablet";
+    }
+}else if(ua.includes("Windows NT")){
+    deviceType = "windows";
+}
+
+// 显示对应卡片
+hideAllCard();
+if(deviceType === "androidPhone") androidPhoneCard.style.display = "block";
+if(deviceType === "androidTablet") androidTabletCard.style.display = "block";
+if(deviceType === "harmonyPhone") harmonyPhoneCard.style.display = "block";
+if(deviceType === "harmonyTablet") harmonyTabletCard.style.display = "block";
+if(deviceType === "windows") windowsCard.style.display = "block";
+
+// 初始化张字
+checkZhangLogo(deviceType);
+// 窗口拖动，实时检测宽度
+window.addEventListener("resize",()=>{
+    checkZhangLogo(deviceType);
+});
 </script>
 </body>
 </html>
