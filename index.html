@@ -97,12 +97,15 @@ body.android .qr-area img{
 @media (max-width:720px){
     .download-row{
         gap:24px;
+        flex-wrap:wrap;
+        justify-content:center;
     }
 }
-/* mode=1 强制大屏横排，跳过上面的720px竖排规则 */
+/* mode=1 强制大屏横排 */
 body.force-desktop .download-row{
     flex-direction:row;
     gap:36px;
+    flex-wrap:nowrap;
 }
 body.force-desktop .download-col{
     max-width:320px;
@@ -123,20 +126,20 @@ body.force-desktop .download-col{
         <img src="redirect/assets/qr-zhang.png" alt="张氏家谱二维码">
     </div>
     <div class="qr-area zhang-logo">
-        <img src="redirect/assets/Zhang-1024x1024.jpg" alt="">
+        <img src="redirect/assets/Zhang-1024x1024.jpg" alt="张氏家谱">
     </div>
     <div class="download-col">
         <div id="androidCard" class="download-card hide-card">
-            <p><a href="https://github.com/zhang2chong/jp/download.html">安卓版 下载安装</a></p>
+            <p><a href="download.html">📱 安卓版 下载安装</a></p>
         </div>
         <div id="harmonyCard" class="download-card hide-card">
-            <p><a href="https://zhang2chong.github.io/jp/downloads/ZhangJia.hap">鸿蒙版 下载安装</a></p>
+            <p><a href="download.html">📲 鸿蒙版 下载安装</a></p>
         </div>
         <div id="windowsCard" class="download-card hide-card">
-            <p><a href="https://zhang2chong.github.io/jp/downloads/ZhangJiaPu.exe">Windows版 下载安装</a></p>
+            <p><a href="download.html">🪟 Windows版 快捷方式</a></p>
         </div>
         <div class="download-card">
-            <p>iPhone 添加到主屏幕</p>
+            <p>📱 iPhone：Safari打开 → 分享 → 添加到主屏幕</p>
         </div>
     </div>
 </div>
@@ -148,7 +151,7 @@ body.force-desktop .download-col{
 </div>
 
 <script>
-// 读取网址上的 mode 参数：mode=1 强制大屏横排；mode=0 或无参数走自动判断
+// 读取 mode 参数
 const params = new URLSearchParams(location.search);
 const mode = params.get("mode");
 if(mode === "1"){
@@ -166,7 +169,6 @@ if(ua.includes("Windows")){
 }else if(ua.includes("Android")){
     document.body.classList.add("android");
     document.getElementById("androidCard").style.display="block";
-    // 只有宽度小于720px + UA带Mobile，才隐藏金色张章
     if(w < 720 && ua.includes("Mobile")){
         zhangLogo.style.display = "none";
     }
