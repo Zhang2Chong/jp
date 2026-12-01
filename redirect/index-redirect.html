@@ -3,35 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="manifest" href="manifest.json">
+<link rel="manifest" href="../manifest.json">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-
 html, body {
     height: 100%;
     min-height: 100%;
     overflow: auto;
 }
-
 .wrap{
     text-align:center;
-    padding-top:30px;
+    padding-top:60px;
     min-height: 100%;
 }
 img{width:90px}
-h1{color:#ff9f29;font-size:26px}
-#tip{color:#aaa;font-size:15px;margin-top:6px}
-.wrap a{color:#ff9f29;text-decoration:none;font-size:15px;display:block;margin-top:6px}
+h1{color:#ff9f29;font-size:26px;margin-top:16px}
+#tip{color:#aaa;font-size:15px;margin-top:20px}
+.wrap a{color:#ff9f29;text-decoration:none;font-size:15px;display:block;margin-top:10px}
 </style>
 </head>
 <body>
 <div class="wrap">
-<img src="./assets/family-icon.png" alt="icon">
+<img src="assets/family-icon.png" alt="张氏家谱">
 <h1>张氏家谱</h1>
-<p id="tip">正在进入...</p>
+<p id="tip">正在识别设备...</p>
 <noscript>
-<a href="https://zhang2chong.github.io/jp/index.html?mode=0">📱 手机版</a>
-<a href="https://zhang2chong.github.io/jp/index-wall.html?mode=1">🖥️ 电脑版/平板</a>
+<a href="https://zhang2chong.github.io/jp/index.html?mode=0">📱 进入手机版</a>
+<a href="https://zhang2chong.github.io/jp/index-wall.html?mode=1">🖥️ 进入电脑版/平板</a>
 </noscript>
 </div>
 
@@ -41,26 +39,31 @@ const DESKTOP_URL = "https://zhang2chong.github.io/jp/index-wall.html?mode=1";
 
 function isMobileDevice(){
     const ua = navigator.userAgent;
-    const screenWidth = window.innerWidth;
-    
-    // ✅ 第一步：先认设备类型 —— 这些肯定不是手机！
+    const w = window.innerWidth;
+
+    // 明确的平板/大屏设备 → 不走手机版
     if (/iPad/i.test(ua)) return false;
     if (/Tablet|Tab/i.test(ua)) return false;
-    if (/Android/i.test(ua) && /Tablet/i.test(ua)) return false;
-    
-    // ✅ 第二步：小屏幕 + 明确的手机标识 = 手机
-    if (screenWidth < 720 && (/Mobile|iPhone|iPod/i.test(ua))) {
-        return true;
-    }
-    
-    // ✅ 其他情况默认大屏版
+    if (/HarmonyOS/i.test(ua) && w >= 600) return false;
+    if (w >= 768) return false;
+
+    // 小屏幕 + 手机标识 = 手机
+    if (/Mobile|iPhone|iPod/i.test(ua)) return true;
+
     return false;
 }
 
 document.addEventListener('DOMContentLoaded', function(){
-    const target = isMobileDevice() ? MOBILE_URL : DESKTOP_URL;
-    document.getElementById("tip").textContent = isMobileDevice() ? "📱 正在进入手机版..." : "🖥️ 正在进入电脑版/平板版...";
-    window.location.replace(target);
+    const isMobile = isMobileDevice();
+    const tip = document.getElementById("tip");
+    
+    tip.textContent = isMobile 
+        ? "📱 正在进入手机版..." 
+        : "🖥️ 正在进入电脑版/平板版...";
+    
+    setTimeout(() => {
+        window.location.replace(isMobile ? MOBILE_URL : DESKTOP_URL);
+    }, 800);
 })
 </script>
 </body>
