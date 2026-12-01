@@ -83,16 +83,23 @@ h1 { font-size: 28px; margin-bottom: 10px; }
 <p class="tip">安装后点击图标即可使用 · 如有疑问请联系家人</p>
 
 <script>
-function isTablet() {
-    const screenWidth = window.innerWidth;
-    if (screenWidth >= 720) return true;
+function isTabletDevice() {
     const ua = navigator.userAgent;
+    
+    // 先认设备身份 —— 这些肯定是平板！不管窗口多小！
     if (/iPad|Tablet|Tab/i.test(ua)) return true;
+    
+    // 安卓：设备里明确写 Tablet = 平板
+    if (/Android/i.test(ua) && /Tablet/i.test(ua)) return true;
+    
+    // 剩下的：看屏幕宽度 ≥ 900px = 平板/大屏设备
+    if (window.innerWidth >= 900) return true;
+    
     return false;
 }
 
 window.onload = function() {
-    if (isTablet()) {
+    if (isTabletDevice()) {
         document.getElementById('device-info').textContent = '✅ 已识别：平板设备';
         document.getElementById('tablet-section').style.display = 'block';
     } else {
