@@ -141,8 +141,8 @@ h1{
 </div>
 
 <script>
-// 只看屏幕物理宽度，别的都不管！
-const screenWidth = Math.max(screen.width, screen.height);
+// ✅ 只看屏幕短边！设备是什么就是什么，横竖旋转、窗口大小都不变！
+const shortSide = Math.min(screen.width, screen.height);
 const ua = navigator.userAgent;
 
 // 获取所有元素
@@ -162,18 +162,18 @@ function hideAllCard(){
     windowsCard.style.display = "none";
 }
 
-// 判断张字显示 —— 统一用 screenWidth
+// 判断张字显示
 function checkZhangLogo(isTablet){
-    if(isTablet && screenWidth >= 720){
+    if(isTablet && shortSide >= 720){
         zhangLogo.style.display = "inline-block";
     }else{
         zhangLogo.style.display = "none";
     }
 }
 
-// 🎯 关键：分界点用 758！你的标准！
+// 🎯 分界点：短边≥758=平板，否则=手机！简单、稳定、不乱跳！
 let isWindows = ua.includes("Windows NT");
-let isTablet = screenWidth >= 758;  // ✅ 758！不是768！
+let isTablet = shortSide >= 758;
 
 // 显示对应卡片
 hideAllCard();
