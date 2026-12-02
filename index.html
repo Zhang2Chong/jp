@@ -20,9 +20,9 @@ function hideAllCard(){
     windowsCard.style.display = "none";
 }
 
-// 判断张字显示
+// 判断张字显示 —— 用 screen.width，不看窗口大小！
 function checkZhangLogo(isTablet){
-    if(isTablet && window.innerWidth >= 720){
+    if(isTablet && screen.width >= 720){
         zhangLogo.style.display = "inline-block";
     }else{
         zhangLogo.style.display = "none";
