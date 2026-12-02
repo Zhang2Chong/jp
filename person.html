@@ -160,8 +160,8 @@ h2{
   color:#ddd;
 }
 
-/* 关键：手机屏幕（≤768px）隐藏按钮，电脑屏幕显示 */
-@media (max-width:768px){
+/* ✅ 修改这里：≤600px 才隐藏按钮 → 手机隐藏，平板/电脑显示！*/
+@media (max-width:600px){
   .btn-row{display:none !important;}
 }
 
