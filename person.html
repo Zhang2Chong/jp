@@ -119,8 +119,15 @@ h2{
   color:#888;
 }
 
-.photo-box{
+/* 相片区域样式 */
+.photo-section{
   width:160px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+.photo-box{
+  width:100%;
   background:#2b2b2b;
   border-radius:6px;
   display:flex;
@@ -129,6 +136,36 @@ h2{
   color:#666;
   font-size:14px;
   min-height:180px;
+  overflow:hidden;
+}
+.photo-box img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.photo-nav{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  width:100%;
+  margin-top:8px;
+}
+.photo-nav button{
+  background:#444;
+  color:#fff;
+  border:none;
+  border-radius:4px;
+  padding:4px 8px;
+  cursor:pointer;
+  font-size:14px;
+}
+.photo-nav button:disabled{
+  opacity:0.3;
+  cursor:not-allowed;
+}
+.photo-indicator{
+  font-size:12px;
+  color:#888;
 }
 
 .note-row{
@@ -160,7 +197,7 @@ h2{
   color:#ddd;
 }
 
-/* ✅ 修改这里：≤600px 才隐藏按钮 → 手机隐藏，平板/电脑显示！*/
+/* 手机隐藏按钮，平板/电脑显示 */
 @media (max-width:600px){
   .btn-row{display:none !important;}
 }
@@ -168,7 +205,8 @@ h2{
 @media (max-width:480px){
   .ancestor-grid{grid-template-columns:repeat(2, 1fr);}
   .info-container{flex-direction:column;}
-  .photo-box{width:100%; min-height:120px;}
+  .photo-section{width:100%;}
+  .photo-box{min-height:120px;}
 }
 </style>
 </head>
@@ -209,7 +247,14 @@ h2{
       <div class="info-value" id="sonsName">—</div>
     </div>
   </div>
-  <div class="photo-box" id="photoBox">暂无相片</div>
+  <div class="photo-section">
+    <div class="photo-box" id="photoBox">暂无相片</div>
+    <div class="photo-nav" id="photoNav" style="display:none">
+      <button id="prevBtn">◀</button>
+      <span class="photo-indicator" id="photoIndicator">1/1</span>
+      <button id="nextBtn">▶</button>
+    </div>
+  </div>
 </div>
 
 <div class="note-row">
@@ -236,6 +281,45 @@ function goBackSmart(){
 
 const CSV_URL = "https://raw.githubusercontent.com/zhang2chong/jp/main/ZhangList.csv";
 let currentPersonId = null;
+let photoList = [];
+let currentPhotoIndex = 0;
+
+function showCurrentPhoto(){
+  const box = document.getElementById("photoBox");
+  const nav = document.getElementById("photoNav");
+  const indicator = document.getElementById("photoIndicator");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  
+  if(photoList.length === 0){
+    box.innerHTML = "暂无相片";
+    nav.style.display = "none";
+    return;
+  }
+  
+  nav.style.display = "flex";
+  box.innerHTML = `<img src="${photoList[currentPhotoIndex]}" alt="相片" onerror="this.parentElement.innerHTML='相片加载失败'">`;
+  indicator.textContent = `${currentPhotoIndex + 1}/${photoList.length}`;
+  prevBtn.disabled = currentPhotoIndex === 0;
+  nextBtn.disabled = currentPhotoIndex === photoList.length - 1;
+}
+
+function prevPhoto(){
+  if(currentPhotoIndex > 0){
+    currentPhotoIndex--;
+    showCurrentPhoto();
+  }
+}
+
+function nextPhoto(){
+  if(currentPhotoIndex < photoList.length - 1){
+    currentPhotoIndex++;
+    showCurrentPhoto();
+  }
+}
+
+document.getElementById("prevBtn").addEventListener("click", prevPhoto);
+document.getElementById("nextBtn").addEventListener("click", nextPhoto);
 
 function withSurname(name){
   if(!name) return "";
@@ -285,6 +369,7 @@ window.onload = async function(){
     const idxMother = header.indexOf("母亲");
     const idxWife = header.indexOf("妻子");
     const idxNote = header.indexOf("备注");
+    const idxPhotos = header.indexOf("相片链接");
 
     people = {};
     for(let i=1;i<lines.length;i++){
@@ -298,7 +383,8 @@ window.onload = async function(){
         broRank: idxBroRank>=0 && col[idxBroRank] ? col[idxBroRank].trim() : "",
         mother: idxMother>=0 && col[idxMother] ? col[idxMother].trim() : "",
         wife: idxWife>=0 && col[idxWife] ? col[idxWife].trim() : "",
-        note: idxNote>=0 && col[idxNote] ? col[idxNote].trim() : ""
+        note: idxNote>=0 && col[idxNote] ? col[idxNote].trim() : "",
+        photos: idxPhotos>=0 && col[idxPhotos] ? col[idxPhotos].trim() : ""
       };
     }
 
@@ -330,6 +416,14 @@ window.onload = async function(){
 
     document.getElementById("wifeName").textContent = person.wife || "—";
     document.getElementById("noteText").textContent = person.note || "—";
+
+    // ✅ 处理多张相片
+    photoList = [];
+    currentPhotoIndex = 0;
+    if(person.photos && person.photos.trim()){
+      photoList = person.photos.split(",").map(u => u.trim()).filter(u => u);
+    }
+    showCurrentPhoto();
 
     const sons = [];
     for(const no in people){
@@ -379,6 +473,7 @@ window.onload = async function(){
 
   }catch(err){
     console.error(err);
+    document.getElementById("photoBox").innerHTML = "加载失败";
   }
 };
 </script>
