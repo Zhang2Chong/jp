@@ -1,163 +1,8 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>张氏家谱</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{
-    background:#1a1a1a;
-    color:#ffdd66;
-    font-family:"Microsoft YaHei",sans-serif;
-    min-height:100vh;
-    padding:80px 24px 40px;
-}
-.container{
-    max-width:720px;
-    margin:0 auto;
-    text-align:center;
-}
-h1{
-    font-size:clamp(36px,12vw,52px);
-    margin-bottom:16px;
-    color:#ffdd66;
-    letter-spacing:4px;
-}
-.author{
-    font-size:clamp(20px,5vw,24px);
-    margin-bottom:60px;
-    color:#e2b558;
-}
-.btn{
-    display:block;
-    width:100%;
-    padding:22px;
-    margin:18px 0;
-    border:none;
-    border-radius:12px;
-    font-size:clamp(22px,6vw,28px);
-    color:white;
-    text-decoration:none;
-    font-weight:bold;
-    text-align:center;
-}
-.btn-1{background:#ff8800}
-.btn-2{background:#2288ff}
-
-.download-row{
-    display:flex;
-    align-items:center;
-    justify-content:flex-start;
-    gap:36px;
-    margin-top:30px;
-}
-.qr-area{
-    flex-shrink:0;
-}
-.qr-area img{
-    width:180px;
-    display:inline-block;
-    background:#222;
-    padding:8px;
-    border-radius:6px;
-}
-body.android .qr-area img{
-    width:110px;
-}
-.download-col{
-    flex:1;
-    max-width:320px;
-    display:flex;
-    flex-direction:column;
-    gap:18px;
-}
-.download-card{
-    border:1px solid #ff9f29;
-    border-radius:10px;
-    padding:16px 12px;
-    display:none;
-}
-.download-card a{
-    font-size:18px;
-    color:#ff9f29;
-    text-decoration:none;
-}
-/* 金色张字，初始隐藏 */
-#zhangLogo{
-    display:none;
-}
-
-.footer-note{
-    margin-top:40px;
-    padding-top:24px;
-    border-top:1px solid #333;
-    color:#999;
-    font-size:14px;
-    line-height:1.8;
-}
-@media (max-width:720px){
-    .download-row{
-        gap:24px;
-        flex-wrap:wrap;
-        justify-content:center;
-    }
-}
-body.force-desktop .download-row{
-    flex-direction:row;
-    gap:36px;
-    flex-wrap:nowrap;
-}
-body.force-desktop .download-col{
-    max-width:320px;
-    width:auto;
-}
-</style>
-</head>
-<body>
-<div class="container">
-<h1>张氏家谱</h1>
-<div class="author">编撰：张官来</div>
-
-<a class="btn btn-1" href="browse.html">📖 浏览世代族谱</a>
-<a class="btn btn-2" href="compare.html">⚖️ 两人血缘对比</a>
-
-<div class="download-row">
-    <div class="qr-area">
-        <img src="redirect/assets/qr-zhang.png" alt="张氏家谱二维码">
-    </div>
-    <!-- 金色张字 -->
-    <div class="qr-area" id="zhangLogo">
-        <img src="redirect/assets/Zhang-1024x1024.jpg" alt="张氏家谱">
-    </div>
-    <div class="download-col">
-        <!-- 5个下载卡片，默认全部隐藏 -->
-        <div id="androidPhoneCard" class="download-card">
-            <p><a href="https://github.com/zhang2chong/jp/releases/download/v1.0/ZhangJia-Phone.apk">📱 安卓手机版 下载安装</a></p>
-        </div>
-        <div id="androidTabletCard" class="download-card">
-            <p><a href="https://github.com/zhang2chong/jp/releases/download/v1.0-tablet/ZhangJia-Tablet.apk">📲 安卓平板版 下载安装</a></p>
-        </div>
-        <div id="harmonyPhoneCard" class="download-card">
-            <p>📱 鸿蒙手机版｜暂未开发</p>
-        </div>
-        <div id="harmonyTabletCard" class="download-card">
-            <p>📲 鸿蒙平板版｜暂未开发</p>
-        </div>
-        <div id="windowsCard" class="download-card">
-            <p><a href="https://zhang2chong.github.io/jp/downloads/ZhangJiaPu.exe">💻 Windows版 下载安装</a></p>
-        </div>
-    </div>
-</div>
-
-<div class="footer-note">
-张氏家谱 · 编撰：张官来<br>
-所有内容仅供张氏族人查阅传承，保留所有权利
-</div>
-</div>
-
 <script>
+// 只看屏幕宽度，别的都不管！
+const width = Math.max(screen.width, screen.height);
 const ua = navigator.userAgent;
+
 // 卡片元素
 const androidPhoneCard = document.getElementById("androidPhoneCard");
 const androidTabletCard = document.getElementById("androidTabletCard");
@@ -175,53 +20,29 @@ function hideAllCard(){
     windowsCard.style.display = "none";
 }
 
-// 判断张字显示与否
-function checkZhangLogo(deviceType){
-    // 手机类：永远不显示张字
-    if(deviceType === "androidPhone" || deviceType === "harmonyPhone"){
-        zhangLogo.style.display = "none";
-        return;
-    }
-    // 平板 / Windows：窗口≥720px才显示
-    if(window.innerWidth >= 720){
+// 判断张字显示
+function checkZhangLogo(isTablet){
+    if(isTablet && window.innerWidth >= 720){
         zhangLogo.style.display = "inline-block";
     }else{
         zhangLogo.style.display = "none";
     }
 }
 
-// 识别设备
-let deviceType = "";
-if(ua.includes("HarmonyOS")){
-    if(ua.includes("Mobile")){
-        deviceType = "harmonyPhone";
-    }else{
-        deviceType = "harmonyTablet";
-    }
-}else if(ua.includes("Android")){
-    if(ua.includes("Mobile")){
-        deviceType = "androidPhone";
-    }else{
-        deviceType = "androidTablet";
-    }
-}else if(ua.includes("Windows NT")){
-    deviceType = "windows";
-}
+// 🎯 判断逻辑：Windows优先，然后只认屏幕宽度！
+let isWindows = ua.includes("Windows NT");
+let isTablet = width >= 768;  // ≥768 = 平板，否则 = 手机
 
 // 显示对应卡片
 hideAllCard();
-if(deviceType === "androidPhone") androidPhoneCard.style.display = "block";
-if(deviceType === "androidTablet") androidTabletCard.style.display = "block";
-if(deviceType === "harmonyPhone") harmonyPhoneCard.style.display = "block";
-if(deviceType === "harmonyTablet") harmonyTabletCard.style.display = "block";
-if(deviceType === "windows") windowsCard.style.display = "block";
-
-// 初始化张字
-checkZhangLogo(deviceType);
-// 窗口拖动，实时检测宽度
-window.addEventListener("resize",()=>{
-    checkZhangLogo(deviceType);
-});
+if(isWindows){
+    windowsCard.style.display = "block";
+    checkZhangLogo(true);
+}else if(isTablet){
+    androidTabletCard.style.display = "block";
+    checkZhangLogo(true);
+}else{
+    androidPhoneCard.style.display = "block";
+    checkZhangLogo(false);
+}
 </script>
-</body>
-</html>
