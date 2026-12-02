@@ -142,7 +142,7 @@ h1{
 
 <script>
 // 只看屏幕物理宽度，别的都不管！
-const width = Math.max(screen.width, screen.height);
+const screenWidth = Math.max(screen.width, screen.height);
 const ua = navigator.userAgent;
 
 // 获取所有元素
@@ -162,18 +162,18 @@ function hideAllCard(){
     windowsCard.style.display = "none";
 }
 
-// 判断张字显示 —— 用 screen.width，不看窗口大小！
+// 判断张字显示 —— 统一用 screenWidth
 function checkZhangLogo(isTablet){
-    if(isTablet && screen.width >= 720){
+    if(isTablet && screenWidth >= 720){
         zhangLogo.style.display = "inline-block";
     }else{
         zhangLogo.style.display = "none";
     }
 }
 
-// 判断设备：Windows优先，然后只认屏幕宽度！
+// 🎯 关键：分界点用 758！你的标准！
 let isWindows = ua.includes("Windows NT");
-let isTablet = width >= 768;
+let isTablet = screenWidth >= 758;  // ✅ 758！不是768！
 
 // 显示对应卡片
 hideAllCard();
