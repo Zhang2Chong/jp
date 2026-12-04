@@ -48,17 +48,25 @@ h1{
     align-items:center;
     justify-content:center;
     overflow:hidden;
+    flex-direction:column;
 }
 .side-slot.photo-slot{
-    padding:4px;
+    padding:8px;
     border:none;
+    justify-content:flex-start;
 }
 .side-slot.photo-slot img{
     width:100%;
-    height:100%;
+    max-height:160px;
     object-fit:contain;
     background:#252525;
     border-radius:4px;
+}
+.photo-name{
+    font-size:13px;
+    color:#facc54;
+    text-align:center;
+    margin-top:6px;
 }
 .center-column{
     flex:1;
@@ -215,6 +223,7 @@ function getCurrentUser(){ return currentUser; }
 const PHOTO_CSV_URL = "https://raw.githubusercontent.com/Zhang2Chong/JP/main/PhotoList.csv";
 let allPhotos = [];
 let currentPhotoIndex = -1;
+
 async function loadPhotos(){
   const slot = document.getElementById('photoSlot');
   try {
@@ -232,6 +241,7 @@ async function loadPhotos(){
     console.error(err);
   }
 }
+
 function parseCSV(text){
   const lines = text.trim().split("\n");
   allPhotos = [];
@@ -245,6 +255,7 @@ function parseCSV(text){
     }
   }
 }
+
 function splitLine(line){
   const result = [];
   let cur = "", inQuote = false;
@@ -257,6 +268,7 @@ function splitLine(line){
   result.push(cur);
   return result;
 }
+
 function showRandomPhoto(){
   const slot = document.getElementById('photoSlot');
   if(allPhotos.length === 0){
@@ -267,10 +279,15 @@ function showRandomPhoto(){
   do {
     newIndex = Math.floor(Math.random() * allPhotos.length);
   } while (allPhotos.length > 1 && newIndex === currentPhotoIndex);
+  
   currentPhotoIndex = newIndex;
   const p = allPhotos[currentPhotoIndex];
-  slot.innerHTML = `<img src="${p.link}" alt="${p.name}" onerror="this.parentElement.innerHTML='<span style=color:#666>加载失败</span>'">`;
+  slot.innerHTML = `
+    <img src="${p.link}" alt="${p.name}" onerror="this.parentElement.innerHTML='<span style=color:#666>加载失败</span>'">
+    <div class="photo-name">${p.name}</div>
+  `;
 }
+
 window.addEventListener('load', loadPhotos);
 setInterval(showRandomPhoto, 3 * 60 * 1000);
 </script>
