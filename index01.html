@@ -53,31 +53,24 @@ h1{
 .side-slot.photo-slot{
     padding:0;
     border:none;
-    position:relative;
 }
 .side-slot.photo-slot img{
     width:100%;
     max-height:280px;
     object-fit:contain;
     background:#252525;
-    border-radius:4px;
+    border-radius:4px 4px 0 0;
     display:block;
 }
-.name-box{
-    position:absolute;
-    bottom:12px;
-    left:50%;
-    transform:translateX(-50%);
-    background:#0a2366;
-    padding:6px 16px;
-    border-radius:4px;
-}
-.photo-name-on-image{
-    color:#facc54;
+.name-bar{
+    width:100%;
+    background:#1377eb;
+    color:#ffcc00;
     font-size:26px;
-    font-style:italic;
+    font-weight:bold;
     text-align:center;
-    white-space:nowrap;
+    padding:8px 0;
+    border-radius:0 0 4px 4px;
 }
 .center-column{
     flex:1;
@@ -295,9 +288,7 @@ function showRandomPhoto(){
   const p = allPhotos[currentPhotoIndex];
   slot.innerHTML = `
     <img src="${p.link}" alt="${p.name}" onerror="this.parentElement.innerHTML='<span style=color:#666>加载失败</span>'">
-    <div class="name-box">
-      <div class="photo-name-on-image">${p.name}</div>
-    </div>
+    <div class="name-bar">${p.name}</div>
   `;
 }
 
