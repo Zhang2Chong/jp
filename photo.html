@@ -52,9 +52,7 @@ body{
     color:#ffcc44;
     font-weight:bold;
     position:absolute;
-    left:0;
-    right:0;
-    text-align:center;
+    left:320px;
     top:50%;
     transform: translateY(-50%);
 }
@@ -301,7 +299,6 @@ function getUrlParam(name){
 window.onload = async function(){
     gh_id = getUrlParam("gh_id");
     gh_name = getUrlParam("gh_name");
-    // 前面补上张，避免重复
     let displayName = gh_name.startsWith("张") ? gh_name : "张" + gh_name;
     document.getElementById("showName").innerText = displayName;
 
