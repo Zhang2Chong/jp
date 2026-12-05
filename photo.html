@@ -17,7 +17,6 @@ body{
     margin:0 auto;
     width:100%;
 }
-/* 导航一行：左按钮、中间标题、右按钮 */
 .nav-row{
     display:flex;
     justify-content:space-between;
@@ -89,7 +88,7 @@ body{
     background:#2a2a2a;
     padding:20px;
     border-radius:8px;
-    margin-bottom:40px;
+    margin-bottom:24px;
 }
 .test-row{
     display:flex;
@@ -222,20 +221,7 @@ input:disabled,button:disabled{
         提示：链接测试确认后提交；最多 9 张，满了就不能再加！
     </div>
 
-    <!-- 九宫格保留在原来位置不动！！ -->
-    <div class="grid-container" id="photoGrid">
-        <div class="grid-cell empty"><div class="num">1</div>空</div>
-        <div class="grid-cell empty"><div class="num">2</div>空</div>
-        <div class="grid-cell empty"><div class="num">3</div>空</div>
-        <div class="grid-cell empty"><div class="num">4</div>空</div>
-        <div class="grid-cell empty"><div class="num">5</div>空</div>
-        <div class="grid-cell empty"><div class="num">6</div>空</div>
-        <div class="grid-cell empty"><div class="num">7</div>空</div>
-        <div class="grid-cell empty"><div class="num">8</div>空</div>
-        <div class="grid-cell empty"><div class="num">9</div>空</div>
-    </div>
-
-    <!-- Testing 预览区块 -->
+    <!-- Testing 预览区块 放到九宫格上面 -->
     <div class="test-block">
         <div class="test-row">
             <div class="test-left">
@@ -251,7 +237,20 @@ input:disabled,button:disabled{
         </div>
     </div>
 
-    <!-- 提交区块：密码放大 + 隐藏黑点 -->
+    <!-- 九宫格 移到测试区块下面 -->
+    <div class="grid-container" id="photoGrid">
+        <div class="grid-cell empty"><div class="num">1</div>空</div>
+        <div class="grid-cell empty"><div class="num">2</div>空</div>
+        <div class="grid-cell empty"><div class="num">3</div>空</div>
+        <div class="grid-cell empty"><div class="num">4</div>空</div>
+        <div class="grid-cell empty"><div class="num">5</div>空</div>
+        <div class="grid-cell empty"><div class="num">6</div>空</div>
+        <div class="grid-cell empty"><div class="num">7</div>空</div>
+        <div class="grid-cell empty"><div class="num">8</div>空</div>
+        <div class="grid-cell empty"><div class="num">9</div>空</div>
+    </div>
+
+    <!-- 提交区块：密码在左，提交按钮靠右 -->
     <div class="submit-block">
         <div class="submit-row">
             <div class="pass-area">
@@ -275,7 +274,6 @@ let gh_name = "";
 let globalToken = "";
 let testPassOK = false;
 
-// 读取 URL 参数
 function getUrlParam(name){
     const params = new URLSearchParams(window.location.search);
     return params.get(name) || "";
@@ -290,7 +288,6 @@ window.onload = async function(){
     lockPasswordArea();
 }
 
-// 锁住密码区一开始
 function lockPasswordArea(){
     testPassOK = false;
     document.getElementById("input_pass").disabled = true;
@@ -302,7 +299,6 @@ function unlockPasswordArea(){
     document.getElementById("btnSubmit").disabled = false;
 }
 
-// 读 PhotoList
 async function loadPhotoList(){
     try{
         const res = await fetch(CSV_URL);
@@ -314,7 +310,6 @@ async function loadPhotoList(){
     }
 }
 
-// 读 token_seq.csv 第三行，三列直接拼接
 async function loadToken(){
     try{
         const res = await fetch(TOKEN_CSV_URL);
@@ -387,7 +382,6 @@ function renderGrid(){
     });
 }
 
-// 满 9 张锁住全部输入和按钮
 function checkLock(){
     const count = allPhotos.filter(p => p.gh_id === gh_id).length;
     const linkInput = document.getElementById("input_link");
@@ -406,7 +400,6 @@ function checkLock(){
     }
 }
 
-// Testing 预览：图片成功才解锁密码
 async function runTest(){
     lockPasswordArea();
     const link = document.getElementById("input_link").value.trim();
@@ -435,7 +428,6 @@ async function runTest(){
     testImg.src = link;
 }
 
-// 提交到 PQ
 async function submitToPQ(){
     const password = document.getElementById("input_pass").value.trim();
     const link = document.getElementById("input_link").value.trim();
