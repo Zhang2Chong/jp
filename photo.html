@@ -47,6 +47,12 @@ body{
     margin-bottom:16px;
     line-height:1.6;
 }
+.name-display{
+    font-size:33px;
+    color:#ffcc44;
+    margin:16px 0;
+    font-weight:bold;
+}
 .grid-container{
     display:grid;
     grid-template-columns: repeat(4, 1fr);
@@ -70,7 +76,6 @@ body{
     padding:8px;
     text-align:center;
 }
-/* 前4格竖版 3/4，后面4格横版 4/3 */
 .grid-cell:nth-child(-n+4){
     aspect-ratio:3/4;
 }
@@ -87,14 +92,8 @@ body{
 }
 .grid-cell img{
     max-width:100%;
-    max-height:80%;
+    max-height:100%;
     object-fit:contain;
-    margin-bottom:4px;
-}
-.grid-cell .num{
-    font-size:12px;
-    color:#999;
-    margin-bottom:4px;
 }
 .test-block{
     background:#2a2a2a;
@@ -253,15 +252,17 @@ input:disabled,button:disabled{
         </div>
     </div>
 
+    <div class="name-display" id="showName"></div>
+
     <div class="grid-container" id="photoGrid">
-        <div class="grid-cell empty"><div class="num">1</div>空</div>
-        <div class="grid-cell empty"><div class="num">2</div>空</div>
-        <div class="grid-cell empty"><div class="num">3</div>空</div>
-        <div class="grid-cell empty"><div class="num">4</div>空</div>
-        <div class="grid-cell empty"><div class="num">5</div>空</div>
-        <div class="grid-cell empty"><div class="num">6</div>空</div>
-        <div class="grid-cell empty"><div class="num">7</div>空</div>
-        <div class="grid-cell empty"><div class="num">8</div>空</div>
+        <div class="grid-cell empty">空</div>
+        <div class="grid-cell empty">空</div>
+        <div class="grid-cell empty">空</div>
+        <div class="grid-cell empty">空</div>
+        <div class="grid-cell empty">空</div>
+        <div class="grid-cell empty">空</div>
+        <div class="grid-cell empty">空</div>
+        <div class="grid-cell empty">空</div>
     </div>
 
     <div class="submit-block">
@@ -278,7 +279,7 @@ input:disabled,button:disabled{
 
 <script>
 const CSV_URL = "https://raw.githubusercontent.com/Zhang2Chong/jp/main/PhotoList.csv";
-const TOKEN_CSV_URL = "- `https://raw.githubusercontent.com/Zhang2Chong/jp/main/jp/token_seq.csv`";
+const TOKEN_CSV_URL = "https://raw.githubusercontent.com/Zhang2Chong/jp/main/jp/token_seq.csv";
 const MAX_SLOTS = 8;
 
 let allPhotos = [];
@@ -295,6 +296,10 @@ function getUrlParam(name){
 window.onload = async function(){
     gh_id = getUrlParam("gh_id");
     gh_name = getUrlParam("gh_name");
+    // 前面补上张，避免重复
+    let displayName = gh_name.startsWith("张") ? gh_name : "张" + gh_name;
+    document.getElementById("showName").innerText = displayName;
+
     await loadPhotoList();
     await loadToken();
     renderGrid();
@@ -378,10 +383,9 @@ function renderGrid(){
     const cells = document.querySelectorAll("#photoGrid .grid-cell");
     cells.forEach((cell, idx) => {
         cell.className = "grid-cell empty";
-        cell.innerHTML = `<div class="num">${idx+1}</div>空`;
+        cell.innerHTML = "空";
     })
 
-    // 只比对 gh_id，字符串比对
     const targetId = String(gh_id);
     const filtered = allPhotos.filter(p => String(p.gh_id) === targetId);
     filtered.sort((a,b) => parseInt(a.no_photo) - parseInt(b.no_photo));
@@ -389,11 +393,7 @@ function renderGrid(){
         if(idx < MAX_SLOTS){
             const cell = cells[idx];
             cell.className = "grid-cell filled";
-            cell.innerHTML = `
-                <div class="num">${idx+1} (${photo.no_photo})</div>
-                <img src="${photo.link}" alt="相片" onerror="this.style.display='none'">
-                <div style="font-size:11px;color:#ccc;margin-top:4px;">${photo.gh_name}</div>
-            `;
+            cell.innerHTML = `<img src="${photo.link}" alt="相片" onerror="this.style.display='none'">`;
         }
     });
 }
