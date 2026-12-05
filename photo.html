@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>相片管理 - 增加相片</title>
+相片管理 - 增加相片
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{
@@ -447,9 +447,11 @@ async function runTest(){
     testImg.src = link;
 }
 
+// ========== 【核心新版：真正触发 PQ Action】 ==========
 async function submitToPQ(){
     const password = document.getElementById("input_pass").value.trim();
     const link = document.getElementById("input_link").value.trim();
+    
     if(!gh_id){
         showStatus("缺少页面 gh_id！请从 person 页面跳转过来！","error");
         return;
@@ -462,24 +464,49 @@ async function submitToPQ(){
         showStatus("请粘贴相片链接并先测试！","error");
         return;
     }
+    if(!testPassOK){
+        showStatus("请先测试图片链接！","error");
+        return;
+    }
+
     const targetId = String(gh_id);
     const existingCount = allPhotos.filter(p => String(p.gh_id) === targetId).length;
     if(existingCount >= MAX_SLOTS){
         showStatus("已经满 8 张啦！","error");
         return;
     }
+
     const nextNo = existingCount + 1;
     const newSeq = allPhotos.length + 1;
     const newCsvRow = `${newSeq},${gh_id},"${gh_name}",${nextNo},"${link}"`;
 
-    const payload = {
-        token: globalToken,
-        password: password,
-        csv_line: newCsvRow
-    };
+    // 触发 PQ 仓库 dispatch
+    try{
+        const res = await fetch("https://api.github.com/repos/Zhang2Chong/PQ/dispatches",{
+            method:"POST",
+            headers:{
+                "Accept":"application/vnd.github.v3+json",
+                "Authorization":"token " + globalToken
+            },
+            body:JSON.stringify({
+                event_type:"photo_ready",
+                client_payload:{
+                    csv_line: newCsvRow,
+                    password: password
+                }
+            })
+        });
 
-    showStatus("Pass（结果要等至少 1 分钟才确认！）","error");
-    console.log("送去 PQ 的包：",payload);
+        if(res.ok){
+            showStatus("✅ 提交成功！PQ Action 已触发！等待同步！","success");
+        }else{
+            showStatus("❌ 提交失败！Token 权限不足！","error");
+        }
+    }catch(err){
+        showStatus("❌ 网络错误或 Token 无效！","error");
+    }
+
+    // 5秒跳转
     setTimeout(()=>{
         window.location.href = "browse.html";
     },5000);
