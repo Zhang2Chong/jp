@@ -13,15 +13,38 @@ body{
   padding:16px;
 }
 .wrapper{
-  max-width:600px;
+  max-width:900px;
   margin:0 auto;
   width:100%;
+}
+.nav-row{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:16px;
+}
+.btn-nav{
+  padding:10px 14px;
+  background:#555;
+  color:#fff;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:15px;
+}
+.btn-nav:hover{
+  background:#666;
 }
 h1{
   text-align:center;
   font-size:22px;
-  margin-bottom:20px;
+  margin-bottom:12px;
   color:#ffcc44;
+}
+.info-note{
+  font-size:13px;
+  color:#aaa;
+  margin-bottom:16px;
+  line-height:1.6;
 }
 .grid-container{
   display:grid;
@@ -60,26 +83,47 @@ h1{
   color:#999;
   margin-bottom:4px;
 }
-.form-section{
+.test-block{
   background:#2a2a2a;
   padding:20px;
   border-radius:8px;
   margin-bottom:20px;
 }
-.form-section h2{
-  font-size:18px;
-  margin-bottom:16px;
-  color:#ff9f29;
+.test-row{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
 }
-.form-row{
-  margin-bottom:12px;
+.test-left{
+  flex:1;
+  min-width:280px;
 }
-.form-row label{
+.test-right{
+  flex:1;
+  min-width:320px;
+  height:240px;
+  background:#111;
+  border:1px solid #444;
+  border-radius:6px;
+  overflow:hidden;
+}
+.test-right iframe{
+  width:100%;
+  height:100%;
+  border:none;
+}
+.test-right .preview-img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  display:none;
+}
+.test-block label{
   display:block;
   margin-bottom:6px;
   font-size:15px;
 }
-.form-row input, .form-row textarea{
+.test-block input{
   width:100%;
   padding:10px;
   border:1px solid #555;
@@ -88,9 +132,36 @@ h1{
   color:#fff;
   font-size:15px;
 }
-.btn{
-  width:100%;
-  padding:14px;
+.btn-test{
+  margin-top:10px;
+  padding:10px 16px;
+  background:#facc54;
+  color:#000;
+  border:none;
+  border-radius:6px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.btn-test:hover{
+  background:#ffdd66;
+}
+.submit-block{
+  background:#2a2a2a;
+  padding:20px;
+  border-radius:8px;
+}
+.submit-row{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.pass-area{
+  flex:1;
+  min-width:240px;
+}
+.btn-submit{
+  padding:14px 20px;
   background:#facc54;
   color:#000;
   border:none;
@@ -98,18 +169,14 @@ h1{
   font-size:17px;
   font-weight:bold;
   cursor:pointer;
-  margin-top:8px;
 }
-.btn:hover{
+.btn-submit:hover{
   background:#ffdd66;
 }
-.btn-back{
-  background:#555;
-  color:#fff;
-  margin-bottom:16px;
-}
-.btn-back:hover{
-  background:#666;
+input:disabled,button:disabled{
+  background:#333 !important;
+  cursor:not-allowed !important;
+  opacity:0.45;
 }
 .status{
   margin-top:16px;
@@ -128,26 +195,21 @@ h1{
   color:#ff9e9e;
   display:block;
 }
-.info-note{
-  font-size:13px;
-  color:#aaa;
-  margin-bottom:16px;
-  line-height:1.6;
-}
 </style>
 </head>
 <body>
 <div class="wrapper">
-
-  <button class="btn btn-back" onclick="window.location.href='index.html'">← 返回首页</button>
-
-  <h1>📷 增加相片</h1>
-
-  <div class="info-note">
-    提示：先填下面资料，再点「添加」。格子里会自动显示这个人已有的相片（最多9张）。
+  <div class="nav-row">
+    <button class="btn-nav" onclick="window.location.href='index.html'">← 返回主页</button>
+    <button class="btn-nav" onclick="history.back()">← 返回上一页</button>
   </div>
 
-  <!-- 3×3 格子区 -->
+  <h1>📷 增加相片</h1>
+  <div class="info-note">
+    提示：链接测试确认后提交；最多 9 张，满了就不能再加！
+  </div>
+
+  <!-- 九宫格相片区 -->
   <div class="grid-container" id="photoGrid">
     <div class="grid-cell empty"><div class="num">1</div>空</div>
     <div class="grid-cell empty"><div class="num">2</div>空</div>
@@ -160,46 +222,85 @@ h1{
     <div class="grid-cell empty"><div class="num">9</div>空</div>
   </div>
 
-  <!-- 填表区 -->
-  <div class="form-section">
-    <h2>📝 填写新相片</h2>
-    <div class="form-row">
-      <label>家人编号 (gh_id)：</label>
-      <input type="text" id="input_ghid" placeholder="例如：32">
+  <!-- Testing 预览区块 -->
+  <div class="test-block">
+    <div class="test-row">
+      <div class="test-left">
+        <label>相片链接：</label>
+        <input id="input_link" placeholder="粘贴 https:// 链接">
+        <br>
+        <button class="btn-test" id="btnTest" onclick="runTest()">Testing</button>
+      </div>
+      <div class="test-right">
+        <img class="preview-img" id="previewImg" alt="预览相片">
+        <iframe id="previewFrame"></iframe>
+      </div>
     </div>
-    <div class="form-row">
-      <label>家人姓名 (gh_name)：</label>
-      <input type="text" id="input_ghname" placeholder="例如：张华明">
-    </div>
-    <div class="form-row">
-      <label>相片链接 (link)：</label>
-      <textarea id="input_link" rows="3" placeholder="完整的 GitHub 链接，以 https:// 开头"></textarea>
-    </div>
-    <button class="btn" onclick="addPhoto()">✅ 添加到列表</button>
-    <div id="statusMsg" class="status"></div>
   </div>
 
+  <!-- 提交区块 -->
+  <div class="submit-block">
+    <div class="submit-row">
+      <div class="pass-area">
+        <label>6 位 Password：</label>
+        <input id="input_pass" maxlength="6" placeholder="输入 6 位密码">
+      </div>
+      <button class="btn-submit" id="btnSubmit" onclick="submitToPQ()">提交到列表</button>
+    </div>
+    <div id="statusMsg" class="status"></div>
+  </div>
 </div>
 
 <script>
 const CSV_URL = "https://raw.githubusercontent.com/Zhang2Chong/HB/main/PhotoList.csv";
+const TOKEN_CSV_URL = "https://raw.githubusercontent.com/Zhang2Chong/HB/main/jp/token_seq.csv";
 const MAX_SLOTS = 9;
 
 let allPhotos = [];
-let currentGhid = "";
+let gh_id = "";
+let gh_name = "";
+let globalToken = "";
 
-window.onload = function(){
-  loadPhotoList();
-};
+// 读取 URL 参数
+function getUrlParam(name){
+  const params = new URLSearchParams(window.location.search);
+  return params.get(name) || "";
+}
 
+window.onload = async function(){
+  gh_id = getUrlParam("gh_id");
+  gh_name = getUrlParam("gh_name");
+  await loadPhotoList();
+  await loadToken();
+  renderGrid();
+  checkLock();
+}
+
+// 读 PhotoList
 async function loadPhotoList(){
   try{
     const res = await fetch(CSV_URL);
-    if(!res.ok) throw new Error("找不到文件");
+    if(!res.ok) throw new Error("找不到 PhotoList.csv");
     const text = await res.text();
     parseCSV(text);
   }catch(err){
-    console.log("读取CSV失败：", err);
+    console.log("读取 CSV：",err);
+  }
+}
+
+// 读 token_seq.csv 第三行，三列直接拼接
+async function loadToken(){
+  try{
+    const res = await fetch(TOKEN_CSV_URL);
+    if(!res.ok) return;
+    const text = await res.text();
+    const lines = text.trim().split("\n");
+    if(lines.length >=3){
+      const parts = splitCSVLine(lines[2]);
+      globalToken = parts[0].trim() + parts[1].trim() + parts[2].trim();
+    }
+  }catch(e){
+    globalToken = "";
   }
 }
 
@@ -218,7 +319,6 @@ function parseCSV(text){
       });
     }
   }
-  renderGrid();
 }
 
 function splitCSVLine(line){
@@ -239,63 +339,112 @@ function splitCSVLine(line){
   return result;
 }
 
-function renderGrid(filterGhid = ""){
+function renderGrid(){
   const cells = document.querySelectorAll("#photoGrid .grid-cell");
   cells.forEach((cell, idx) => {
     cell.className = "grid-cell empty";
     cell.innerHTML = `<div class="num">${idx+1}</div>空`;
-  });
+  })
 
-  let filtered = allPhotos;
-  if(filterGhid){
-    filtered = allPhotos.filter(p => p.gh_id === filterGhid);
-  }
-
+  const filtered = allPhotos.filter(p => p.gh_id === gh_id);
   filtered.sort((a,b) => parseInt(a.no_photo) - parseInt(b.no_photo));
-
   filtered.forEach((photo, idx) => {
     if(idx < MAX_SLOTS){
       const cell = cells[idx];
       cell.className = "grid-cell filled";
       cell.innerHTML = `
         <div class="num">${idx+1} (${photo.no_photo})</div>
-        <img src="${photo.link}" alt="相片${idx+1}" onerror="this.style.display='none'">
-        <div style="font-size:11px; color:#ccc; margin-top:4px;">${photo.gh_name}</div>
+        <img src="${photo.link}" alt="相片" onerror="this.style.display='none'">
+        <div style="font-size:11px;color:#ccc;margin-top:4px;">${photo.gh_name}</div>
       `;
     }
-  });
+  })
 }
 
-async function addPhoto(){
-  const ghid = document.getElementById("input_ghid").value.trim();
-  const ghname = document.getElementById("input_ghname").value.trim();
+// 满 9 张锁住全部输入和按钮
+function checkLock(){
+  const count = allPhotos.filter(p => p.gh_id === gh_id).length;
+  const linkInput = document.getElementById("input_link");
+  const passInput = document.getElementById("input_pass");
+  const btnT = document.getElementById("btnTest");
+  const btnS = document.getElementById("btnSubmit");
+  if(count >= MAX_SLOTS){
+    showStatus(`❌ ${gh_name} 相片已满 9 张，不能新增！`,"error");
+    linkInput.disabled = true;
+    passInput.disabled = true;
+    btnT.disabled = true;
+    btnS.disabled = true;
+  }else{
+    linkInput.disabled = false;
+    passInput.disabled = false;
+    btnT.disabled = false;
+    btnS.disabled = false;
+  }
+}
+
+// Testing 预览
+async function runTest(){
   const link = document.getElementById("input_link").value.trim();
-  const statusBox = document.getElementById("statusMsg");
-
-  if(!ghid || !ghname || !link){
-    showStatus("请填完整：编号、姓名、链接！", "error");
+  const imgDom = document.getElementById("previewImg");
+  const frameDom = document.getElementById("previewFrame");
+  if(!link){
+    showStatus("请先粘贴链接！","error");
     return;
   }
+  imgDom.src = "";
+  frameDom.src = "";
+  imgDom.style.display = "none";
 
-  currentGhid = ghid;
+  // 尝试图片预览，不行就丢进 iframe
+  const testImg = new Image();
+  testImg.onload = function(){
+    imgDom.src = link;
+    imgDom.style.display = "block";
+    showStatus("✅ 识别为图片！","success");
+  }
+  testImg.onerror = function(){
+    frameDom.src = link;
+    imgDom.style.display = "none";
+    showStatus("⚠️ 不是图片，已在预览框打开链接内容！","error");
+  }
+  testImg.src = link;
+}
 
-  const existingCount = allPhotos.filter(p => p.gh_id === ghid).length;
+// 提交到 PQ
+async function submitToPQ(){
+  const password = document.getElementById("input_pass").value.trim();
+  const link = document.getElementById("input_link").value.trim();
+  if(!gh_id || !gh_name){
+    showStatus("缺少页面 ID / 名字！请从 person 页面跳转过来！","error");
+    return;
+  }
+  if(password.length !==6){
+    showStatus("密码必须是 6 位！","error");
+    return;
+  }
+  if(!link){
+    showStatus("请粘贴相片链接并先测试！","error");
+    return;
+  }
+  const existingCount = allPhotos.filter(p => p.gh_id === gh_id).length;
   if(existingCount >= MAX_SLOTS){
-    showStatus(`已达上限！${ghname} 已有 ${MAX_SLOTS} 张相片，不能再加了。`, "error");
+    showStatus("已经满 9 张啦！","error");
     return;
   }
-
   const nextNo = existingCount + 1;
   const newSeq = allPhotos.length + 1;
+  const newCsvRow = `${newSeq},${gh_id},"${gh_name}",${nextNo},"${link}"`;
 
-  const newLine = `${newSeq},${ghid},"${ghname}",${nextNo},"${link}"`;
+  // 打包：token + password + csv 行发给 PQ
+  const payload = {
+    token: globalToken,
+    password: password,
+    csv_line: newCsvRow
+  };
 
-  showStatus(`✅ 准备添加：${ghname} - 第 ${nextNo} 张<br><br>请把下面这行复制，手动粘贴到 PhotoList.csv 最后一行：<br><textarea style="width:100%;height:60px;margin-top:8px;font-size:12px;">${newLine}</textarea>`, "success");
-
-  document.getElementById("input_link").value = "";
-
-  await loadPhotoList();
-  renderGrid(ghid);
+  showStatus(`✅ 打包完成！准备送给 PQ：<br>${newCsvRow}`,"success");
+  console.log("送去 PQ 的包：",payload);
+  // 这里之后接你的 PQ 后端 fetch / api 调用！
 }
 
 function showStatus(msg, type){
@@ -303,19 +452,6 @@ function showStatus(msg, type){
   box.innerHTML = msg;
   box.className = `status ${type}`;
 }
-
-document.getElementById("input_ghid").addEventListener("blur", function(){
-  const val = this.value.trim();
-  if(val){
-    currentGhid = val;
-    renderGrid(val);
-    const match = allPhotos.find(p => p.gh_id === val);
-    if(match){
-      document.getElementById("input_ghname").value = match.gh_name;
-    }
-  }
-});
 </script>
-
 </body>
 </html>
