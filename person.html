@@ -7,207 +7,207 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{
-  background:#1a1a1a;
-  color:#facc54;
-  font-family:"Microsoft YaHei",sans-serif;
-  padding:16px;
+    background:#1a1a1a;
+    color:#facc54;
+    font-family:"Microsoft YaHei",sans-serif;
+    padding:16px;
 }
 .wrapper{
-  max-width:600px;
-  margin:0 auto;
-  width:100%;
+    max-width:600px;
+    margin:0 auto;
+    width:100%;
 }
 .top-links{
-  display:flex;
-  justify-content:space-between;
-  margin-bottom:20px;
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:20px;
 }
 .top-links a{
-  color:#ff9f29;
-  text-decoration:none;
-  font-size:16px;
+    color:#ff9f29;
+    text-decoration:none;
+    font-size:16px;
 }
 
 .name-card{
-  background:#2b2b2b;
-  border-radius:8px;
-  padding:24px;
-  text-align:center;
-  margin-bottom:24px;
+    background:#2b2b2b;
+    border-radius:8px;
+    padding:24px;
+    text-align:center;
+    margin-bottom:24px;
 }
 .name-card h1{
-  font-size:32px;
-  margin-bottom:8px;
+    font-size:32px;
+    margin-bottom:8px;
 }
 .gen-badge{
-  display:inline-block;
-  background:#444;
-  padding:4px 16px;
-  border-radius:20px;
-  font-size:16px;
+    display:inline-block;
+    background:#444;
+    padding:4px 16px;
+    border-radius:20px;
+    font-size:16px;
 }
 
 h2{
-  text-align:center;
-  font-size:20px;
-  margin-bottom:16px;
-  color:#ff6b35;
+    text-align:center;
+    font-size:20px;
+    margin-bottom:16px;
+    color:#ff6b35;
 }
 
 .ancestor-grid{
-  display:grid;
-  grid-template-columns:repeat(4, 1fr);
-  gap:10px;
-  margin-bottom:24px;
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:10px;
+    margin-bottom:24px;
 }
 .ancestor-item{
-  background:#383838;
-  border-radius:6px;
-  padding:10px 8px;
-  text-align:center;
-  cursor:pointer;
+    background:#383838;
+    border-radius:6px;
+    padding:10px 8px;
+    text-align:center;
+    cursor:pointer;
 }
 .ancestor-gen{
-  font-size:14px;
-  color:#aaa;
-  margin-bottom:4px;
+    font-size:14px;
+    color:#aaa;
+    margin-bottom:4px;
 }
 .ancestor-name{
-  font-size:16px;
-  margin-bottom:2px;
+    font-size:16px;
+    margin-bottom:2px;
 }
 .ancestor-pos{
-  font-size:12px;
-  color:#888;
+    font-size:12px;
+    color:#888;
 }
 
 .info-container{
-  display:flex;
-  gap:16px;
-  margin-bottom:16px;
+    display:flex;
+    gap:16px;
+    margin-bottom:16px;
 }
 .info-left{
-  flex:1;
+    flex:1;
 }
 .info-row{
-  background:#2b2b2b;
-  border-radius:6px;
-  padding:10px 14px;
-  margin-bottom:6px;
-  display:flex;
-  align-items:center;
+    background:#2b2b2b;
+    border-radius:6px;
+    padding:10px 14px;
+    margin-bottom:6px;
+    display:flex;
+    align-items:center;
 }
 .info-label{
-  width:60px;
-  color:#aaa;
-  flex-shrink:0;
+    width:60px;
+    color:#aaa;
+    flex-shrink:0;
 }
 .info-value{
-  flex:1;
+    flex:1;
 }
 .info-value a{
-  color:#facc54;
-  text-decoration:none;
+    color:#facc54;
+    text-decoration:none;
 }
 
 .son-item a{
-  color:#facc54;
-  text-decoration:none;
+    color:#facc54;
+    text-decoration:none;
 }
 .son-pos{
-  font-size:12px;
-  color:#888;
+    font-size:12px;
+    color:#888;
 }
 
 /* 相片区域样式 */
 .photo-section{
-  width:160px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
+    width:160px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
 }
 .photo-box{
-  width:100%;
-  background:#2b2b2b;
-  border-radius:6px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  color:#666;
-  font-size:14px;
-  min-height:180px;
-  overflow:hidden;
+    width:100%;
+    background:#2b2b2b;
+    border-radius:6px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#666;
+    font-size:14px;
+    min-height:180px;
+    overflow:hidden;
 }
 .photo-box img{
-  width:100%;
-  height:100%;
-  object-fit:contain;
-  background:#2b2b2b;
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    background:#2b2b2b;
 }
 .photo-nav{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  width:100%;
-  margin-top:8px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    width:100%;
+    margin-top:8px;
 }
 .photo-nav button{
-  background:#444;
-  color:#fff;
-  border:none;
-  border-radius:4px;
-  padding:4px 8px;
-  cursor:pointer;
-  font-size:14px;
+    background:#444;
+    color:#fff;
+    border:none;
+    border-radius:4px;
+    padding:4px 8px;
+    cursor:pointer;
+    font-size:14px;
 }
 .photo-nav button:disabled{
-  opacity:0.3;
-  cursor:not-allowed;
+    opacity:0.3;
+    cursor:not-allowed;
 }
 .photo-indicator{
-  font-size:12px;
-  color:#888;
+    font-size:12px;
+    color:#888;
 }
 
 .note-row{
-  background:#2b2b2b;
-  border-radius:6px;
-  padding:12px 14px;
-  margin-bottom:16px;
-  min-height:60px;
+    background:#2b2b2b;
+    border-radius:6px;
+    padding:12px 14px;
+    margin-bottom:16px;
+    min-height:60px;
 }
 
 .btn-row{
-  display:flex;
-  justify-content:flex-end;
-  gap:12px;
-  margin-top:8px;
+    display:flex;
+    justify-content:flex-end;
+    gap:12px;
+    margin-top:8px;
 }
 .btn{
-  padding:8px 20px;
-  border-radius:6px;
-  text-decoration:none;
-  font-size:15px;
+    padding:8px 20px;
+    border-radius:6px;
+    text-decoration:none;
+    font-size:15px;
 }
 .btn-primary{
-  background:#e64a19;
-  color:#fff;
+    background:#e64a19;
+    color:#fff;
 }
 .btn-secondary{
-  background:#444;
-  color:#ddd;
+    background:#444;
+    color:#ddd;
 }
 
 /* 手机隐藏按钮，平板/电脑显示 */
 @media (max-width:600px){
-  .btn-row{display:none !important;}
+    .btn-row{display:none !important;}
 }
 
 @media (max-width:480px){
-  .ancestor-grid{grid-template-columns:repeat(2, 1fr);}
-  .info-container{flex-direction:column;}
-  .photo-section{width:100%;}
-  .photo-box{min-height:120px;}
+    .ancestor-grid{grid-template-columns:repeat(2, 1fr);}
+    .info-container{flex-direction:column;}
+    .photo-section{width:100%;}
+    .photo-box{min-height:120px;}
 }
 </style>
 </head>
@@ -215,13 +215,13 @@ h2{
 <div class="wrapper">
 
 <div class="top-links">
-  <a href="index.html">← 返回主页</a>
-  <a href="javascript:goBackSmart()">← 返回上一页</a>
+    <a href="index.html">← 返回主页</a>
+    <a href="javascript:goBackSmart();">← 返回上一页</a>
 </div>
 
 <div class="name-card">
-  <h1 id="personName">—</h1>
-  <div class="gen-badge" id="personGen">—</div>
+    <h1 id="personName">—</h1>
+    <div class="gen-badge" id="personGen">—</div>
 </div>
 
 <h2>世系源流</h2>
@@ -230,253 +230,287 @@ h2{
 </div>
 
 <div class="info-container">
-  <div class="info-left">
-    <div class="info-row">
-      <div class="info-label">父亲</div>
-      <div class="info-value" id="fatherName">—</div>
+    <div class="info-left">
+        <div class="info-row">
+            <div class="info-label">父亲</div>
+            <div class="info-value" id="fatherName">—</div>
+        </div>
+        <div class="info-row">
+            <div class="info-label">母亲</div>
+            <div class="info-value" id="motherName">—</div>
+        </div>
+        <div class="info-row">
+            <div class="info-label">妻子</div>
+            <div class="info-value" id="wifeName">—</div>
+        </div>
+        <div class="info-row">
+            <div class="info-label">儿子</div>
+            <div class="info-value" id="sonsName">—</div>
+        </div>
     </div>
-    <div class="info-row">
-      <div class="info-label">母亲</div>
-      <div class="info-value" id="motherName">—</div>
+    <div class="photo-section">
+        <div class="photo-box" id="photoBox">暂无相片</div>
+        <div class="photo-nav" id="photoNav" style="display:none">
+            <button id="prevBtn">◀</button>
+            <span class="photo-indicator" id="photoIndicator">1/1</span>
+            <button id="nextBtn">▶</button>
+        </div>
     </div>
-    <div class="info-row">
-      <div class="info-label">妻子</div>
-      <div class="info-value" id="wifeName">—</div>
-    </div>
-    <div class="info-row">
-      <div class="info-label">儿子</div>
-      <div class="info-value" id="sonsName">—</div>
-    </div>
-  </div>
-  <div class="photo-section">
-    <div class="photo-box" id="photoBox">暂无相片</div>
-    <div class="photo-nav" id="photoNav" style="display:none">
-      <button id="prevBtn">◀</button>
-      <span class="photo-indicator" id="photoIndicator">1/1</span>
-      <button id="nextBtn">▶</button>
-    </div>
-  </div>
 </div>
 
 <div class="note-row">
-  <div class="info-label" style="width:auto; display:inline">备注</div>
-  <div id="noteText" style="margin-top:4px; color:#ddd;">—</div>
+    <div class="info-label" style="width:auto; display:inline">备注</div>
+    <div id="noteText" style="margin-top:4px; color:#ddd;">—</div>
 </div>
 
 <div class="btn-row">
-  <a href="#" class="btn btn-secondary" id="modifyLink">修改资料</a>
-  <a href="#" class="btn btn-primary" id="addPersonLink">➕ 添加子孙</a>
+    <a href="#" class="btn btn-secondary" id="modifyLink">修改资料</a>
+    <a href="#" class="btn btn-primary" id="addPhotoLink">增加相片</a>
+    <a href="#" class="btn btn-primary" id="addPersonLink">➕ 添加子孙</a>
 </div>
 
 </div>
 
 <script>
 function goBackSmart(){
-  const ref = document.referrer;
-  if(ref.includes("browse.html") || ref.includes("person.html")){
-    history.back();
-  }else{
-    window.location.href = "browse.html";
-  }
+    const ref = document.referrer;
+    if(ref.includes("browse.html") || ref.includes("person.html")){
+        history.back();
+    }else{
+        window.location.href = "browse.html";
+    }
 }
 
 const CSV_URL = "https://raw.githubusercontent.com/zhang2chong/jp/main/ZhangList.csv";
+const PHOTO_CSV_URL = "https://raw.githubusercontent.com/zhang2chong/jp/main/PhotoList.csv";
 let currentPersonId = null;
 let photoList = [];
 let currentPhotoIndex = 0;
 
+function shuffleArray(arr){
+    for(let i = arr.length -1; i>0; i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
 function showCurrentPhoto(){
-  const box = document.getElementById("photoBox");
-  const nav = document.getElementById("photoNav");
-  const indicator = document.getElementById("photoIndicator");
-  const prevBtn = document.getElementById("prevBtn");
-  const nextBtn = document.getElementById("nextBtn");
-  
-  if(photoList.length === 0){
-    box.innerHTML = "暂无相片";
-    nav.style.display = "none";
-    return;
-  }
-  
-  nav.style.display = "flex";
-  box.innerHTML = `<img src="${photoList[currentPhotoIndex]}" alt="相片" onerror="this.parentElement.innerHTML='相片加载失败'">`;
-  indicator.textContent = `${currentPhotoIndex + 1}/${photoList.length}`;
-  prevBtn.disabled = currentPhotoIndex === 0;
-  nextBtn.disabled = currentPhotoIndex === photoList.length - 1;
+    const box = document.getElementById("photoBox");
+    const nav = document.getElementById("photoNav");
+    const indicator = document.getElementById("photoIndicator");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    if(photoList.length === 0){
+        box.innerHTML = "暂无相片";
+        nav.style.display = "none";
+        return;
+    }
+
+    nav.style.display = "flex";
+    box.innerHTML = `<img src="${photoList[currentPhotoIndex]}" alt="相片" onerror="this.parentElement.innerHTML='相片加载失败'">`;
+    indicator.textContent = `${currentPhotoIndex + 1}/${photoList.length}`;
+    prevBtn.disabled = currentPhotoIndex === 0;
+    nextBtn.disabled = currentPhotoIndex === photoList.length - 1;
 }
 
 function prevPhoto(){
-  if(currentPhotoIndex > 0){
-    currentPhotoIndex--;
-    showCurrentPhoto();
-  }
+    if(currentPhotoIndex > 0){
+        currentPhotoIndex--;
+        showCurrentPhoto();
+    }
 }
 
 function nextPhoto(){
-  if(currentPhotoIndex < photoList.length - 1){
-    currentPhotoIndex++;
-    showCurrentPhoto();
-  }
+    if(currentPhotoIndex < photoList.length -1){
+        currentPhotoIndex++;
+        showCurrentPhoto();
+    }
 }
 
 document.getElementById("prevBtn").addEventListener("click", prevPhoto);
 document.getElementById("nextBtn").addEventListener("click", nextPhoto);
 
 function withSurname(name){
-  if(!name) return "";
-  const n=name.trim();
-  if(n.startsWith("张")) return n;
-  return "张"+n;
+    if(!name) return "";
+    const n=name.trim();
+    if(n.startsWith("张")) return n;
+    return "张"+n;
 }
 
 const params = new URLSearchParams(location.search);
 const targetId = params.get("id")?.replace(/#.*$/, "") || null;
 currentPersonId = targetId;
 
-document.getElementById('addPersonLink').addEventListener('click', function(){
-  if(currentPersonId && people[currentPersonId]){
-    const p = people[currentPersonId];
-    window.location.href = 'add.html?fatherId=' + encodeURIComponent(currentPersonId) +
-      '&fatherName=' + encodeURIComponent(p.name) +
-      '&fatherGen=' + encodeURIComponent(p.gen);
-  }else{
-    alert('请先等待页面加载完成');
-  }
-});
-
-document.getElementById('modifyLink').addEventListener('click', function(){
-  if(currentPersonId){
-    window.location.href = 'modify.html?id=' + encodeURIComponent(currentPersonId.replace(/#.*/, ''));
-  }else{
-    alert('请先等待页面加载完成');
-  }
-});
-
 let people = {};
+let personNameGlobal = "";
 
 window.onload = async function(){
-  try{
-    const res = await fetch(CSV_URL);
-    const text = await res.text();
-    const lines = text.trim().split("\n");
-    const sep = lines[0].indexOf("\t") >= 0 ? "\t" : ",";
-    const header = lines[0].split(sep).map(h => h.trim());
-    
-    const idxNo = header.indexOf("No");
-    const idxName = header.indexOf("姓名");
-    const idxGen = header.indexOf("世代");
-    const idxFather = header.indexOf("父亲编号");
-    const idxBroRank = header.indexOf("兄弟排名");
-    const idxMother = header.indexOf("母亲");
-    const idxWife = header.indexOf("妻子");
-    const idxNote = header.indexOf("备注");
-    const idxPhotos = header.indexOf("相片链接");
+    try{
+        // load main people csv
+        const res = await fetch(CSV_URL);
+        const text = await res.text();
+        const lines = text.trim().split("\n");
+        const sep = lines[0].indexOf("\t") >=0 ? "\t" : ",";
+        const header = lines[0].split(sep).map(h => h.trim());
 
-    people = {};
-    for(let i=1;i<lines.length;i++){
-      const col = lines[i].split(sep);
-      const no = idxNo>=0 && col[idxNo] ? col[idxNo].trim() : "";
-      if(!no) continue;
-      people[no] = {
-        name: idxName>=0 && col[idxName] ? col[idxName].trim() : "",
-        gen: idxGen>=0 && col[idxGen] ? col[idxGen].trim() : "",
-        father: idxFather>=0 && col[idxFather] ? col[idxFather].trim() : "",
-        broRank: idxBroRank>=0 && col[idxBroRank] ? col[idxBroRank].trim() : "",
-        mother: idxMother>=0 && col[idxMother] ? col[idxMother].trim() : "",
-        wife: idxWife>=0 && col[idxWife] ? col[idxWife].trim() : "",
-        note: idxNote>=0 && col[idxNote] ? col[idxNote].trim() : "",
-        photos: idxPhotos>=0 && col[idxPhotos] ? col[idxPhotos].trim() : ""
-      };
+        const idxNo = header.indexOf("No");
+        const idxName = header.indexOf("姓名");
+        const idxGen = header.indexOf("世代");
+        const idxFather = header.indexOf("父亲编号");
+        const idxBroRank = header.indexOf("兄弟排名");
+        const idxMother = header.indexOf("母亲");
+        const idxWife = header.indexOf("妻子");
+        const idxNote = header.indexOf("备注");
+
+        people = {};
+        for(let i=1;i<lines.length;i++){
+            const col = lines[i].split(sep);
+            const no = idxNo>=0 && col[idxNo] ? col[idxNo].trim() : "";
+            if(!no) continue;
+            people[no] = {
+                name: idxName>=0 && col[idxName] ? col[idxName].trim() : "",
+                gen: idxGen>=0 && col[idxGen] ? col[idxGen].trim() : "",
+                father: idxFather>=0 && col[idxFather] ? col[idxFather].trim() : "",
+                broRank: idxBroRank>=0 && col[idxBroRank] ? col[idxBroRank].trim() : "",
+                mother: idxMother>=0 && col[idxMother] ? col[idxMother].trim() : "",
+                wife: idxWife>=0 && col[idxWife] ? col[idxWife].trim() : "",
+                note: idxNote>=0 && col[idxNote] ? col[idxNote].trim() : ""
+            };
+        }
+
+        const person = people[targetId];
+        if(!person){
+            document.querySelector(".name-card").innerHTML = "<h2>查无此人</h2>";
+            return;
+        }
+        personNameGlobal = person.name;
+
+        document.getElementById("personName").textContent = withSurname(person.name);
+        document.getElementById("personGen").textContent = `第${person.gen}代 · 第${person.broRank}子`;
+
+        let fatherObj = null;
+        if(person.father && person.father !== "0" && people[person.father]){
+            fatherObj = people[person.father];
+            document.getElementById("fatherName").innerHTML =
+                `<a href="person.html?id=${encodeURIComponent(person.father)}">${withSurname(fatherObj.name)}</a>`;
+        } else {
+            document.getElementById("fatherName").textContent = "—";
+        }
+
+        if(person.mother){
+            document.getElementById("motherName").textContent = person.mother;
+        } else if(fatherObj && fatherObj.wife){
+            document.getElementById("motherName").textContent = fatherObj.wife;
+        } else {
+            document.getElementById("motherName").textContent = "—";
+        }
+
+        document.getElementById("wifeName").textContent = person.wife || "—";
+        document.getElementById("noteText").textContent = person.note || "—";
+
+        // load separate PhotoList.csv
+        const photoRes = await fetch(PHOTO_CSV_URL);
+        const photoText = await photoRes.text();
+        const photoLines = photoText.trim().split("\n");
+        const photoSep = photoLines[0].indexOf("\t") >=0 ? "\t" : ",";
+        const photoHeader = photoLines[0].split(photoSep).map(h => h.trim());
+        const gh_id_idx = photoHeader.indexOf("gh_id");
+        const link_idx = photoHeader.indexOf("link");
+
+        let rawLinks = [];
+        for(let p=1;p<photoLines.length;p++){
+            const pc = photoLines[p].split(photoSep);
+            const gid = gh_id_idx >=0 ? pc[gh_id_idx].trim() : "";
+            const lk = link_idx >=0 ? pc[link_idx].trim() : "";
+            if(gid === targetId && lk){
+                rawLinks.push(lk);
+            }
+        }
+        photoList = shuffleArray(rawLinks);
+        currentPhotoIndex = 0;
+        showCurrentPhoto();
+
+        const sons = [];
+        for(const no in people){
+            if(people[no].father === targetId){
+                sons.push({
+                    no: no,
+                    name: people[no].name,
+                    broRank: people[no].broRank
+                });
+            }
+        }
+        if(sons.length > 0){
+            let sonHtml = "";
+            for(const s of sons){
+                sonHtml += `<span class="son-item">
+<a href="person.html?id=${encodeURIComponent(s.no)}">${withSurname(s.name)}</a>
+<span class="son-pos">·第${s.broRank}子</span>
+</span> `;
+            }
+            document.getElementById("sonsName").innerHTML = sonHtml;
+        } else {
+            document.getElementById("sonsName").textContent = "—";
+        }
+
+        const ancestors = [];
+        let currId = targetId;
+        while(currId && people[currId]){
+            const p = people[currId];
+            ancestors.unshift({
+                no: currId,
+                name: p.name,
+                gen: p.gen,
+                broRank: p.broRank
+            });
+            currId = p.father;
+        }
+
+        let html = "";
+        for(const a of ancestors){
+            html += `<div class="ancestor-item" onclick="location.href='person.html?id=${encodeURIComponent(a.no)}'">
+<div class="ancestor-gen">第${a.gen}代</div>
+<div class="ancestor-name">${withSurname(a.name)}</div>
+<div class="ancestor-pos">第${a.broRank}子</div>
+</div>`;
+        }
+        document.getElementById("ancestorGrid").innerHTML = html;
+
+    }catch(err){
+        console.error(err);
+        document.getElementById("photoBox").innerHTML = "加载失败";
     }
-
-    const person = people[targetId];
-    if(!person){
-      document.querySelector(".name-card").innerHTML = "<h2>查无此人</h2>";
-      return;
-    }
-
-    document.getElementById("personName").textContent = withSurname(person.name);
-    document.getElementById("personGen").textContent = `第${person.gen}代 · 第${person.broRank}子`;
-    
-    let fatherObj = null;
-    if(person.father && person.father !== "0" && people[person.father]){
-      fatherObj = people[person.father];
-      document.getElementById("fatherName").innerHTML = 
-        `<a href="person.html?id=${encodeURIComponent(person.father)}">${withSurname(fatherObj.name)}</a>`;
-    } else {
-      document.getElementById("fatherName").textContent = "—";
-    }
-
-    if(person.mother){
-      document.getElementById("motherName").textContent = person.mother;
-    } else if(fatherObj && fatherObj.wife){
-      document.getElementById("motherName").textContent = fatherObj.wife;
-    } else {
-      document.getElementById("motherName").textContent = "—";
-    }
-
-    document.getElementById("wifeName").textContent = person.wife || "—";
-    document.getElementById("noteText").textContent = person.note || "—";
-
-    // 处理多张相片
-    photoList = [];
-    currentPhotoIndex = 0;
-    if(person.photos && person.photos.trim()){
-      photoList = person.photos.split(",").map(u => u.trim()).filter(u => u);
-    }
-    showCurrentPhoto();
-
-    const sons = [];
-    for(const no in people){
-      if(people[no].father === targetId){
-        sons.push({
-          no: no,
-          name: people[no].name,
-          broRank: people[no].broRank
-        });
-      }
-    }
-    if(sons.length > 0){
-      let sonHtml = "";
-      for(const s of sons){
-        sonHtml += `<span class="son-item">
-          <a href="person.html?id=${encodeURIComponent(s.no)}">${withSurname(s.name)}</a>
-          <span class="son-pos">·第${s.broRank}子</span>
-        </span> `;
-      }
-      document.getElementById("sonsName").innerHTML = sonHtml;
-    } else {
-      document.getElementById("sonsName").textContent = "—";
-    }
-
-    const ancestors = [];
-    let currId = targetId;
-    while(currId && people[currId]){
-      const p = people[currId];
-      ancestors.unshift({
-        no: currId,
-        name: p.name,
-        gen: p.gen,
-        broRank: p.broRank
-      });
-      currId = p.father;
-    }
-
-    let html = "";
-    for(const a of ancestors){
-      html += `<div class="ancestor-item" onclick="location.href='person.html?id=${encodeURIComponent(a.no)}'">
-        <div class="ancestor-gen">第${a.gen}代</div>
-        <div class="ancestor-name">${withSurname(a.name)}</div>
-        <div class="ancestor-pos">第${a.broRank}子</div>
-      </div>`;
-    }
-    document.getElementById("ancestorGrid").innerHTML = html;
-
-  }catch(err){
-    console.error(err);
-    document.getElementById("photoBox").innerHTML = "加载失败";
-  }
 };
+
+document.getElementById("addPersonLink").addEventListener("click", function(){
+    if(currentPersonId && people[currentPersonId]){
+        const p = people[currentPersonId];
+        window.location.href = 'add.html?fatherId=' + encodeURIComponent(currentPersonId) +
+        '&fatherName=' + encodeURIComponent(p.name) +
+        '&fatherGen=' + encodeURIComponent(p.gen);
+    }else{
+        alert('请先等待页面加载完成');
+    }
+});
+
+document.getElementById("modifyLink").addEventListener("click", function(){
+    if(currentPersonId){
+        window.location.href = 'modify.html?id=' + encodeURIComponent(currentPersonId.replace(/#.*/, ''));
+    }else{
+        alert('请先等待页面加载完成');
+    }
+});
+
+document.getElementById("addPhotoLink").addEventListener("click", function(){
+    if(currentPersonId && personNameGlobal){
+        window.location.href = 'photo.html?gh_id=' + encodeURIComponent(currentPersonId) +
+        '&gh_name=' + encodeURIComponent(personNameGlobal);
+    }else{
+        alert('请等资料加载好再点！');
+    }
+});
 </script>
 
 </body>
