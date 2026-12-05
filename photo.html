@@ -49,9 +49,16 @@ body{
 }
 .grid-container{
     display:grid;
-    grid-template-columns:repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: auto auto auto;
     gap:12px;
     margin-bottom:24px;
+}
+.grid-cell:nth-child(n+5):nth-child(-n+6){
+    grid-column: span 2;
+}
+.grid-cell:nth-child(n+7):nth-child(-n+8){
+    grid-column: span 2;
 }
 .grid-cell{
     aspect-ratio:1/1;
@@ -159,23 +166,23 @@ body{
     flex-wrap:wrap;
 }
 .pass-area{
-    flex:1;
-    min-width:240px;
+    display:flex;
+    align-items:center;
+    gap:10px;
 }
 .pass-area label{
-    font-size:24px;
+    font-size:18px;
     color:#facc54;
-    display:block;
-    margin-bottom:8px;
 }
 .pass-area input{
-    width:100%;
-    padding:12px;
+    width:90px;
+    padding:10px 6px;
     border:1px solid #555;
     border-radius:4px;
     background:#1a1a1a;
     color:#fff;
     font-size:18px;
+    text-align:center;
 }
 .btn-submit{
     padding:14px 20px;
@@ -223,7 +230,7 @@ input:disabled,button:disabled{
     </div>
 
     <div class="info-note">
-        提示：链接测试确认后提交；最多 9 张，满了就不能再加！
+        提示：链接测试确认后提交；最多 8 张，满了就不能再加！
     </div>
 
     <div class="test-block">
@@ -250,14 +257,13 @@ input:disabled,button:disabled{
         <div class="grid-cell empty"><div class="num">6</div>空</div>
         <div class="grid-cell empty"><div class="num">7</div>空</div>
         <div class="grid-cell empty"><div class="num">8</div>空</div>
-        <div class="grid-cell empty"><div class="num">9</div>空</div>
     </div>
 
     <div class="submit-block">
         <div class="submit-row">
             <div class="pass-area">
                 <label>6 位 Password：</label>
-                <input id="input_pass" type="password" maxlength="6" placeholder="输入 6 位密码">
+                <input id="input_pass" type="password" maxlength="6" placeholder="">
             </div>
             <button class="btn-submit" id="btnSubmit" onclick="submitToPQ()">提交到列表</button>
         </div>
@@ -268,7 +274,7 @@ input:disabled,button:disabled{
 <script>
 const CSV_URL = "https://raw.githubusercontent.com/Zhang2Chong/HB/main/PhotoList.csv";
 const TOKEN_CSV_URL = "https://raw.githubusercontent.com/Zhang2Chong/HB/main/jp/token_seq.csv";
-const MAX_SLOTS = 9;
+const MAX_SLOTS = 8;
 
 let allPhotos = [];
 let gh_id = "";
@@ -392,7 +398,7 @@ function checkLock(){
     const btnT = document.getElementById("btnTest");
     const btnS = document.getElementById("btnSubmit");
     if(count >= MAX_SLOTS){
-        showStatus(`❌ ${gh_name} 相片已满 9 张，不能新增！`,"error");
+        showStatus(`❌ ${gh_name} 相片已满 8 张，不能新增！`,"error");
         linkInput.disabled = true;
         passInput.disabled = true;
         btnT.disabled = true;
@@ -448,7 +454,7 @@ async function submitToPQ(){
     }
     const existingCount = allPhotos.filter(p => p.gh_id === gh_id).length;
     if(existingCount >= MAX_SLOTS){
-        showStatus("已经满 9 张啦！","error");
+        showStatus("已经满 8 张啦！","error");
         return;
     }
     const nextNo = existingCount + 1;
