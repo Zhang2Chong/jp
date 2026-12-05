@@ -381,7 +381,9 @@ function renderGrid(){
         cell.innerHTML = `<div class="num">${idx+1}</div>空`;
     })
 
-    const filtered = allPhotos.filter(p => p.gh_id === gh_id);
+    // 只比对 gh_id，字符串比对
+    const targetId = String(gh_id);
+    const filtered = allPhotos.filter(p => String(p.gh_id) === targetId);
     filtered.sort((a,b) => parseInt(a.no_photo) - parseInt(b.no_photo));
     filtered.forEach((photo, idx) => {
         if(idx < MAX_SLOTS){
@@ -397,13 +399,14 @@ function renderGrid(){
 }
 
 function checkLock(){
-    const count = allPhotos.filter(p => p.gh_id === gh_id).length;
+    const targetId = String(gh_id);
+    const count = allPhotos.filter(p => String(p.gh_id) === targetId).length;
     const linkInput = document.getElementById("input_link");
     const passInput = document.getElementById("input_pass");
     const btnT = document.getElementById("btnTest");
     const btnS = document.getElementById("btnSubmit");
     if(count >= MAX_SLOTS){
-        showStatus(`❌ ${gh_name} 相片已满 8 张，不能新增！`,"error");
+        showStatus(`❌ 相片已满 8 张，不能新增！`,"error");
         linkInput.disabled = true;
         passInput.disabled = true;
         btnT.disabled = true;
@@ -445,8 +448,8 @@ async function runTest(){
 async function submitToPQ(){
     const password = document.getElementById("input_pass").value.trim();
     const link = document.getElementById("input_link").value.trim();
-    if(!gh_id || !gh_name){
-        showStatus("缺少页面 ID / 名字！请从 person 页面跳转过来！","error");
+    if(!gh_id){
+        showStatus("缺少页面 gh_id！请从 person 页面跳转过来！","error");
         return;
     }
     if(password.length !==6){
@@ -457,7 +460,8 @@ async function submitToPQ(){
         showStatus("请粘贴相片链接并先测试！","error");
         return;
     }
-    const existingCount = allPhotos.filter(p => p.gh_id === gh_id).length;
+    const targetId = String(gh_id);
+    const existingCount = allPhotos.filter(p => String(p.gh_id) === targetId).length;
     if(existingCount >= MAX_SLOTS){
         showStatus("已经满 8 张啦！","error");
         return;
