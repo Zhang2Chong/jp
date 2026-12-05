@@ -50,8 +50,13 @@ body{
 .name-display{
     font-size:33px;
     color:#ffcc44;
-    margin:16px 0;
     font-weight:bold;
+    position:absolute;
+    left:0;
+    right:0;
+    text-align:center;
+    top:50%;
+    transform: translateY(-50%);
 }
 .grid-container{
     display:grid;
@@ -100,6 +105,7 @@ body{
     padding:20px;
     border-radius:8px;
     margin-bottom:24px;
+    position:relative;
 }
 .test-row{
     display:flex;
@@ -250,9 +256,8 @@ input:disabled,button:disabled{
                 <iframe id="previewFrame"></iframe>
             </div>
         </div>
+        <div class="name-display" id="showName"></div>
     </div>
-
-    <div class="name-display" id="showName"></div>
 
     <div class="grid-container" id="photoGrid">
         <div class="grid-cell empty">空</div>
