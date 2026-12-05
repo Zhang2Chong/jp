@@ -10,10 +10,10 @@ body{
     background:#1a1a1a;
     color:#facc54;
     font-family:"Microsoft YaHei",sans-serif;
-    padding:16px;
+    padding:20px;
 }
 .wrapper{
-    max-width:900px;
+    max-width:920px;
     margin:0 auto;
     width:100%;
 }
@@ -153,9 +153,14 @@ body{
 }
 .submit-row{
     display:flex;
-    gap:12px;
+    justify-content:space-between;
     align-items:center;
+    gap:16px;
     flex-wrap:wrap;
+}
+.pass-area{
+    flex:1;
+    min-width:240px;
 }
 .pass-area label{
     font-size:24px;
@@ -221,7 +226,6 @@ input:disabled,button:disabled{
         提示：链接测试确认后提交；最多 9 张，满了就不能再加！
     </div>
 
-    <!-- Testing 预览区块 放到九宫格上面 -->
     <div class="test-block">
         <div class="test-row">
             <div class="test-left">
@@ -237,7 +241,6 @@ input:disabled,button:disabled{
         </div>
     </div>
 
-    <!-- 九宫格 移到测试区块下面 -->
     <div class="grid-container" id="photoGrid">
         <div class="grid-cell empty"><div class="num">1</div>空</div>
         <div class="grid-cell empty"><div class="num">2</div>空</div>
@@ -250,7 +253,6 @@ input:disabled,button:disabled{
         <div class="grid-cell empty"><div class="num">9</div>空</div>
     </div>
 
-    <!-- 提交区块：密码在左，提交按钮靠右 -->
     <div class="submit-block">
         <div class="submit-row">
             <div class="pass-area">
@@ -286,6 +288,7 @@ window.onload = async function(){
     await loadToken();
     renderGrid();
     lockPasswordArea();
+    checkLock();
 }
 
 function lockPasswordArea(){
