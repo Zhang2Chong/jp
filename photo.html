@@ -7,248 +7,261 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{
-  background:#1a1a1a;
-  color:#facc54;
-  font-family:"Microsoft YaHei",sans-serif;
-  padding:16px;
+    background:#1a1a1a;
+    color:#facc54;
+    font-family:"Microsoft YaHei",sans-serif;
+    padding:16px;
 }
 .wrapper{
-  max-width:900px;
-  margin:0 auto;
-  width:100%;
+    max-width:900px;
+    margin:0 auto;
+    width:100%;
 }
+/* 导航一行：左按钮、中间标题、右按钮 */
 .nav-row{
-  display:flex;
-  justify-content:space-between;
-  margin-bottom:16px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    margin-bottom:16px;
 }
 .btn-nav{
-  padding:10px 14px;
-  background:#555;
-  color:#fff;
-  border:none;
-  border-radius:6px;
-  cursor:pointer;
-  font-size:15px;
+    padding:10px 14px;
+    background:#555;
+    color:#fff;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:15px;
 }
 .btn-nav:hover{
-  background:#666;
+    background:#666;
 }
-h1{
-  text-align:center;
-  font-size:22px;
-  margin-bottom:12px;
-  color:#ffcc44;
+.page-title{
+    font-size:22px;
+    color:#ffcc44;
+    text-align:center;
 }
 .info-note{
-  font-size:13px;
-  color:#aaa;
-  margin-bottom:16px;
-  line-height:1.6;
+    font-size:13px;
+    color:#aaa;
+    margin-bottom:16px;
+    line-height:1.6;
 }
 .grid-container{
-  display:grid;
-  grid-template-columns:repeat(3, 1fr);
-  gap:12px;
-  margin-bottom:24px;
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:12px;
+    margin-bottom:24px;
 }
 .grid-cell{
-  aspect-ratio:1/1;
-  border:2px dashed #666;
-  border-radius:8px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  padding:8px;
-  text-align:center;
-  min-height:120px;
+    aspect-ratio:1/1;
+    border:2px dashed #666;
+    border-radius:8px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:8px;
+    text-align:center;
+    min-height:120px;
 }
 .grid-cell.filled{
-  border-color:#facc54;
-  background:#2a2a2a;
+    border-color:#facc54;
+    background:#2a2a2a;
 }
 .grid-cell.empty{
-  color:#666;
-  font-size:14px;
+    color:#666;
+    font-size:14px;
 }
 .grid-cell img{
-  max-width:100%;
-  max-height:80px;
-  object-fit:contain;
-  margin-bottom:4px;
+    max-width:100%;
+    max-height:80px;
+    object-fit:contain;
+    margin-bottom:4px;
 }
 .grid-cell .num{
-  font-size:12px;
-  color:#999;
-  margin-bottom:4px;
+    font-size:12px;
+    color:#999;
+    margin-bottom:4px;
 }
 .test-block{
-  background:#2a2a2a;
-  padding:20px;
-  border-radius:8px;
-  margin-bottom:20px;
+    background:#2a2a2a;
+    padding:20px;
+    border-radius:8px;
+    margin-bottom:40px;
 }
 .test-row{
-  display:flex;
-  gap:12px;
-  flex-wrap:wrap;
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
 }
 .test-left{
-  flex:1;
-  min-width:280px;
+    flex:1;
+    min-width:280px;
 }
 .test-right{
-  flex:1;
-  min-width:320px;
-  height:240px;
-  background:#111;
-  border:1px solid #444;
-  border-radius:6px;
-  overflow:hidden;
+    flex:1;
+    min-width:320px;
+    height:240px;
+    background:#111;
+    border:1px solid #444;
+    border-radius:6px;
+    overflow:hidden;
 }
 .test-right iframe{
-  width:100%;
-  height:100%;
-  border:none;
+    width:100%;
+    height:100%;
+    border:none;
 }
 .test-right .preview-img{
-  width:100%;
-  height:100%;
-  object-fit:contain;
-  display:none;
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    display:none;
 }
 .test-block label{
-  display:block;
-  margin-bottom:6px;
-  font-size:15px;
+    display:block;
+    margin-bottom:6px;
+    font-size:15px;
 }
 .test-block input{
-  width:100%;
-  padding:10px;
-  border:1px solid #555;
-  border-radius:4px;
-  background:#1a1a1a;
-  color:#fff;
-  font-size:15px;
+    width:100%;
+    padding:10px;
+    border:1px solid #555;
+    border-radius:4px;
+    background:#1a1a1a;
+    color:#fff;
+    font-size:15px;
 }
 .btn-test{
-  margin-top:10px;
-  padding:10px 16px;
-  background:#facc54;
-  color:#000;
-  border:none;
-  border-radius:6px;
-  font-weight:bold;
-  cursor:pointer;
+    margin-top:10px;
+    padding:10px 16px;
+    background:#facc54;
+    color:#000;
+    border:none;
+    border-radius:6px;
+    font-weight:bold;
+    cursor:pointer;
 }
 .btn-test:hover{
-  background:#ffdd66;
+    background:#ffdd66;
 }
 .submit-block{
-  background:#2a2a2a;
-  padding:20px;
-  border-radius:8px;
+    background:#2a2a2a;
+    padding:20px;
+    border-radius:8px;
 }
 .submit-row{
-  display:flex;
-  gap:12px;
-  align-items:center;
-  flex-wrap:wrap;
+    display:flex;
+    gap:12px;
+    align-items:center;
+    flex-wrap:wrap;
 }
-.pass-area{
-  flex:1;
-  min-width:240px;
+.pass-area label{
+    font-size:24px;
+    color:#facc54;
+    display:block;
+    margin-bottom:8px;
+}
+.pass-area input{
+    width:100%;
+    padding:12px;
+    border:1px solid #555;
+    border-radius:4px;
+    background:#1a1a1a;
+    color:#fff;
+    font-size:18px;
 }
 .btn-submit{
-  padding:14px 20px;
-  background:#facc54;
-  color:#000;
-  border:none;
-  border-radius:6px;
-  font-size:17px;
-  font-weight:bold;
-  cursor:pointer;
+    padding:14px 20px;
+    background:#facc54;
+    color:#000;
+    border:none;
+    border-radius:6px;
+    font-size:17px;
+    font-weight:bold;
+    cursor:pointer;
 }
 .btn-submit:hover{
-  background:#ffdd66;
+    background:#ffdd66;
 }
 input:disabled,button:disabled{
-  background:#333 !important;
-  cursor:not-allowed !important;
-  opacity:0.45;
+    background:#333 !important;
+    cursor:not-allowed !important;
+    opacity:0.45;
 }
 .status{
-  margin-top:16px;
-  padding:10px;
-  border-radius:4px;
-  font-size:14px;
-  display:none;
+    margin-top:16px;
+    padding:10px;
+    border-radius:4px;
+    font-size:14px;
+    display:none;
 }
 .status.success{
-  background:#1e4620;
-  color:#90ee90;
-  display:block;
+    background:#1e4620;
+    color:#90ee90;
+    display:block;
 }
 .status.error{
-  background:#461e1e;
-  color:#ff9e9e;
-  display:block;
+    background:#461e1e;
+    color:#ff9e9e;
+    display:block;
 }
 </style>
 </head>
 <body>
 <div class="wrapper">
-  <div class="nav-row">
-    <button class="btn-nav" onclick="window.location.href='index.html'">← 返回主页</button>
-    <button class="btn-nav" onclick="history.back()">← 返回上一页</button>
-  </div>
-
-  <h1>📷 增加相片</h1>
-  <div class="info-note">
-    提示：链接测试确认后提交；最多 9 张，满了就不能再加！
-  </div>
-
-  <!-- 九宫格相片区 -->
-  <div class="grid-container" id="photoGrid">
-    <div class="grid-cell empty"><div class="num">1</div>空</div>
-    <div class="grid-cell empty"><div class="num">2</div>空</div>
-    <div class="grid-cell empty"><div class="num">3</div>空</div>
-    <div class="grid-cell empty"><div class="num">4</div>空</div>
-    <div class="grid-cell empty"><div class="num">5</div>空</div>
-    <div class="grid-cell empty"><div class="num">6</div>空</div>
-    <div class="grid-cell empty"><div class="num">7</div>空</div>
-    <div class="grid-cell empty"><div class="num">8</div>空</div>
-    <div class="grid-cell empty"><div class="num">9</div>空</div>
-  </div>
-
-  <!-- Testing 预览区块 -->
-  <div class="test-block">
-    <div class="test-row">
-      <div class="test-left">
-        <label>相片链接：</label>
-        <input id="input_link" placeholder="粘贴 https:// 链接">
-        <br>
-        <button class="btn-test" id="btnTest" onclick="runTest()">Testing</button>
-      </div>
-      <div class="test-right">
-        <img class="preview-img" id="previewImg" alt="预览相片">
-        <iframe id="previewFrame"></iframe>
-      </div>
+    <div class="nav-row">
+        <button class="btn-nav" onclick="window.location.href='index.html'">← 返回主页</button>
+        <div class="page-title">📷 增加相片</div>
+        <button class="btn-nav" onclick="history.back()">← 返回上一页</button>
     </div>
-  </div>
 
-  <!-- 提交区块 -->
-  <div class="submit-block">
-    <div class="submit-row">
-      <div class="pass-area">
-        <label>6 位 Password：</label>
-        <input id="input_pass" maxlength="6" placeholder="输入 6 位密码">
-      </div>
-      <button class="btn-submit" id="btnSubmit" onclick="submitToPQ()">提交到列表</button>
+    <div class="info-note">
+        提示：链接测试确认后提交；最多 9 张，满了就不能再加！
     </div>
-    <div id="statusMsg" class="status"></div>
-  </div>
+
+    <!-- 九宫格保留在原来位置不动！！ -->
+    <div class="grid-container" id="photoGrid">
+        <div class="grid-cell empty"><div class="num">1</div>空</div>
+        <div class="grid-cell empty"><div class="num">2</div>空</div>
+        <div class="grid-cell empty"><div class="num">3</div>空</div>
+        <div class="grid-cell empty"><div class="num">4</div>空</div>
+        <div class="grid-cell empty"><div class="num">5</div>空</div>
+        <div class="grid-cell empty"><div class="num">6</div>空</div>
+        <div class="grid-cell empty"><div class="num">7</div>空</div>
+        <div class="grid-cell empty"><div class="num">8</div>空</div>
+        <div class="grid-cell empty"><div class="num">9</div>空</div>
+    </div>
+
+    <!-- Testing 预览区块 -->
+    <div class="test-block">
+        <div class="test-row">
+            <div class="test-left">
+                <label>相片链接：</label>
+                <input id="input_link" placeholder="粘贴 https:// 链接">
+                <br>
+                <button class="btn-test" id="btnTest" onclick="runTest()">Testing</button>
+            </div>
+            <div class="test-right">
+                <img class="preview-img" id="previewImg" alt="预览相片">
+                <iframe id="previewFrame"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提交区块：密码放大 + 隐藏黑点 -->
+    <div class="submit-block">
+        <div class="submit-row">
+            <div class="pass-area">
+                <label>6 位 Password：</label>
+                <input id="input_pass" type="password" maxlength="6" placeholder="输入 6 位密码">
+            </div>
+            <button class="btn-submit" id="btnSubmit" onclick="submitToPQ()">提交到列表</button>
+        </div>
+        <div id="statusMsg" class="status"></div>
+    </div>
 </div>
 
 <script>
@@ -260,197 +273,207 @@ let allPhotos = [];
 let gh_id = "";
 let gh_name = "";
 let globalToken = "";
+let testPassOK = false;
 
 // 读取 URL 参数
 function getUrlParam(name){
-  const params = new URLSearchParams(window.location.search);
-  return params.get(name) || "";
+    const params = new URLSearchParams(window.location.search);
+    return params.get(name) || "";
 }
 
 window.onload = async function(){
-  gh_id = getUrlParam("gh_id");
-  gh_name = getUrlParam("gh_name");
-  await loadPhotoList();
-  await loadToken();
-  renderGrid();
-  checkLock();
+    gh_id = getUrlParam("gh_id");
+    gh_name = getUrlParam("gh_name");
+    await loadPhotoList();
+    await loadToken();
+    renderGrid();
+    lockPasswordArea();
+}
+
+// 锁住密码区一开始
+function lockPasswordArea(){
+    testPassOK = false;
+    document.getElementById("input_pass").disabled = true;
+    document.getElementById("btnSubmit").disabled = true;
+}
+function unlockPasswordArea(){
+    testPassOK = true;
+    document.getElementById("input_pass").disabled = false;
+    document.getElementById("btnSubmit").disabled = false;
 }
 
 // 读 PhotoList
 async function loadPhotoList(){
-  try{
-    const res = await fetch(CSV_URL);
-    if(!res.ok) throw new Error("找不到 PhotoList.csv");
-    const text = await res.text();
-    parseCSV(text);
-  }catch(err){
-    console.log("读取 CSV：",err);
-  }
+    try{
+        const res = await fetch(CSV_URL);
+        if(!res.ok) throw new Error("找不到 PhotoList.csv");
+        const text = await res.text();
+        parseCSV(text);
+    }catch(err){
+        console.log("读取 CSV：",err);
+    }
 }
 
 // 读 token_seq.csv 第三行，三列直接拼接
 async function loadToken(){
-  try{
-    const res = await fetch(TOKEN_CSV_URL);
-    if(!res.ok) return;
-    const text = await res.text();
-    const lines = text.trim().split("\n");
-    if(lines.length >=3){
-      const parts = splitCSVLine(lines[2]);
-      globalToken = parts[0].trim() + parts[1].trim() + parts[2].trim();
+    try{
+        const res = await fetch(TOKEN_CSV_URL);
+        if(!res.ok) return;
+        const text = await res.text();
+        const lines = text.trim().split("\n");
+        if(lines.length >=3){
+            const parts = splitCSVLine(lines[2]);
+            globalToken = parts[0].trim() + parts[1].trim() + parts[2].trim();
+        }
+    }catch(e){
+        globalToken = "";
     }
-  }catch(e){
-    globalToken = "";
-  }
 }
 
 function parseCSV(text){
-  const lines = text.trim().split("\n");
-  allPhotos = [];
-  for(let i=1; i<lines.length; i++){
-    const parts = splitCSVLine(lines[i]);
-    if(parts.length >=5){
-      allPhotos.push({
-        seq_01: parts[0].trim(),
-        gh_id: parts[1].trim(),
-        gh_name: parts[2].trim(),
-        no_photo: parts[3].trim(),
-        link: parts[4].trim()
-      });
+    const lines = text.trim().split("\n");
+    allPhotos = [];
+    for(let i=1; i<lines.length; i++){
+        const parts = splitCSVLine(lines[i]);
+        if(parts.length >=5){
+            allPhotos.push({
+                seq_01: parts[0].trim(),
+                gh_id: parts[1].trim(),
+                gh_name: parts[2].trim(),
+                no_photo: parts[3].trim(),
+                link: parts[4].trim()
+            });
+        }
     }
-  }
 }
 
 function splitCSVLine(line){
-  const result = [];
-  let current = "";
-  let inQuote = false;
-  for(let char of line){
-    if(char === '"'){
-      inQuote = !inQuote;
-    }else if(char === ',' && !inQuote){
-      result.push(current);
-      current = "";
-    }else{
-      current += char;
+    const result = [];
+    let current = "";
+    let inQuote = false;
+    for(let char of line){
+        if(char === '"'){
+            inQuote = !inQuote;
+        }else if(char === ',' && !inQuote){
+            result.push(current);
+            current = "";
+        }else{
+            current += char;
+        }
     }
-  }
-  result.push(current);
-  return result;
+    result.push(current);
+    return result;
 }
 
 function renderGrid(){
-  const cells = document.querySelectorAll("#photoGrid .grid-cell");
-  cells.forEach((cell, idx) => {
-    cell.className = "grid-cell empty";
-    cell.innerHTML = `<div class="num">${idx+1}</div>空`;
-  })
+    const cells = document.querySelectorAll("#photoGrid .grid-cell");
+    cells.forEach((cell, idx) => {
+        cell.className = "grid-cell empty";
+        cell.innerHTML = `<div class="num">${idx+1}</div>空`;
+    })
 
-  const filtered = allPhotos.filter(p => p.gh_id === gh_id);
-  filtered.sort((a,b) => parseInt(a.no_photo) - parseInt(b.no_photo));
-  filtered.forEach((photo, idx) => {
-    if(idx < MAX_SLOTS){
-      const cell = cells[idx];
-      cell.className = "grid-cell filled";
-      cell.innerHTML = `
-        <div class="num">${idx+1} (${photo.no_photo})</div>
-        <img src="${photo.link}" alt="相片" onerror="this.style.display='none'">
-        <div style="font-size:11px;color:#ccc;margin-top:4px;">${photo.gh_name}</div>
-      `;
-    }
-  })
+    const filtered = allPhotos.filter(p => p.gh_id === gh_id);
+    filtered.sort((a,b) => parseInt(a.no_photo) - parseInt(b.no_photo));
+    filtered.forEach((photo, idx) => {
+        if(idx < MAX_SLOTS){
+            const cell = cells[idx];
+            cell.className = "grid-cell filled";
+            cell.innerHTML = `
+                <div class="num">${idx+1} (${photo.no_photo})</div>
+                <img src="${photo.link}" alt="相片" onerror="this.style.display='none'">
+                <div style="font-size:11px;color:#ccc;margin-top:4px;">${photo.gh_name}</div>
+            `;
+        }
+    });
 }
 
 // 满 9 张锁住全部输入和按钮
 function checkLock(){
-  const count = allPhotos.filter(p => p.gh_id === gh_id).length;
-  const linkInput = document.getElementById("input_link");
-  const passInput = document.getElementById("input_pass");
-  const btnT = document.getElementById("btnTest");
-  const btnS = document.getElementById("btnSubmit");
-  if(count >= MAX_SLOTS){
-    showStatus(`❌ ${gh_name} 相片已满 9 张，不能新增！`,"error");
-    linkInput.disabled = true;
-    passInput.disabled = true;
-    btnT.disabled = true;
-    btnS.disabled = true;
-  }else{
-    linkInput.disabled = false;
-    passInput.disabled = false;
-    btnT.disabled = false;
-    btnS.disabled = false;
-  }
+    const count = allPhotos.filter(p => p.gh_id === gh_id).length;
+    const linkInput = document.getElementById("input_link");
+    const passInput = document.getElementById("input_pass");
+    const btnT = document.getElementById("btnTest");
+    const btnS = document.getElementById("btnSubmit");
+    if(count >= MAX_SLOTS){
+        showStatus(`❌ ${gh_name} 相片已满 9 张，不能新增！`,"error");
+        linkInput.disabled = true;
+        passInput.disabled = true;
+        btnT.disabled = true;
+        btnS.disabled = true;
+    }else{
+        linkInput.disabled = false;
+        btnT.disabled = false;
+    }
 }
 
-// Testing 预览
+// Testing 预览：图片成功才解锁密码
 async function runTest(){
-  const link = document.getElementById("input_link").value.trim();
-  const imgDom = document.getElementById("previewImg");
-  const frameDom = document.getElementById("previewFrame");
-  if(!link){
-    showStatus("请先粘贴链接！","error");
-    return;
-  }
-  imgDom.src = "";
-  frameDom.src = "";
-  imgDom.style.display = "none";
-
-  // 尝试图片预览，不行就丢进 iframe
-  const testImg = new Image();
-  testImg.onload = function(){
-    imgDom.src = link;
-    imgDom.style.display = "block";
-    showStatus("✅ 识别为图片！","success");
-  }
-  testImg.onerror = function(){
-    frameDom.src = link;
+    lockPasswordArea();
+    const link = document.getElementById("input_link").value.trim();
+    const imgDom = document.getElementById("previewImg");
+    const frameDom = document.getElementById("previewFrame");
+    if(!link){
+        showStatus("请先粘贴链接！","error");
+        return;
+    }
+    imgDom.src = "";
+    frameDom.src = "";
     imgDom.style.display = "none";
-    showStatus("⚠️ 不是图片，已在预览框打开链接内容！","error");
-  }
-  testImg.src = link;
+
+    const testImg = new Image();
+    testImg.onload = function(){
+        imgDom.src = link;
+        imgDom.style.display = "block";
+        showStatus("✅ 识别为图片！解锁密码区！","success");
+        unlockPasswordArea();
+    }
+    testImg.onerror = function(){
+        frameDom.src = link;
+        imgDom.style.display = "none";
+        showStatus("⚠️ 不是图片！不能提交！","error");
+    }
+    testImg.src = link;
 }
 
 // 提交到 PQ
 async function submitToPQ(){
-  const password = document.getElementById("input_pass").value.trim();
-  const link = document.getElementById("input_link").value.trim();
-  if(!gh_id || !gh_name){
-    showStatus("缺少页面 ID / 名字！请从 person 页面跳转过来！","error");
-    return;
-  }
-  if(password.length !==6){
-    showStatus("密码必须是 6 位！","error");
-    return;
-  }
-  if(!link){
-    showStatus("请粘贴相片链接并先测试！","error");
-    return;
-  }
-  const existingCount = allPhotos.filter(p => p.gh_id === gh_id).length;
-  if(existingCount >= MAX_SLOTS){
-    showStatus("已经满 9 张啦！","error");
-    return;
-  }
-  const nextNo = existingCount + 1;
-  const newSeq = allPhotos.length + 1;
-  const newCsvRow = `${newSeq},${gh_id},"${gh_name}",${nextNo},"${link}"`;
+    const password = document.getElementById("input_pass").value.trim();
+    const link = document.getElementById("input_link").value.trim();
+    if(!gh_id || !gh_name){
+        showStatus("缺少页面 ID / 名字！请从 person 页面跳转过来！","error");
+        return;
+    }
+    if(password.length !==6){
+        showStatus("密码必须是 6 位！","error");
+        return;
+    }
+    if(!link){
+        showStatus("请粘贴相片链接并先测试！","error");
+        return;
+    }
+    const existingCount = allPhotos.filter(p => p.gh_id === gh_id).length;
+    if(existingCount >= MAX_SLOTS){
+        showStatus("已经满 9 张啦！","error");
+        return;
+    }
+    const nextNo = existingCount + 1;
+    const newSeq = allPhotos.length + 1;
+    const newCsvRow = `${newSeq},${gh_id},"${gh_name}",${nextNo},"${link}"`;
 
-  // 打包：token + password + csv 行发给 PQ
-  const payload = {
-    token: globalToken,
-    password: password,
-    csv_line: newCsvRow
-  };
+    const payload = {
+        token: globalToken,
+        password: password,
+        csv_line: newCsvRow
+    };
 
-  showStatus(`✅ 打包完成！准备送给 PQ：<br>${newCsvRow}`,"success");
-  console.log("送去 PQ 的包：",payload);
-  // 这里之后接你的 PQ 后端 fetch / api 调用！
+    showStatus(`✅ 打包完成！准备送给 PQ：<br>${newCsvRow}`,"success");
+    console.log("送去 PQ 的包：",payload);
 }
 
 function showStatus(msg, type){
-  const box = document.getElementById("statusMsg");
-  box.innerHTML = msg;
-  box.className = `status ${type}`;
+    const box = document.getElementById("statusMsg");
+    box.innerHTML = msg;
+    box.className = `status ${type}`;
 }
 </script>
 </body>
