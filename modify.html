@@ -189,13 +189,6 @@ h1{
             <div class="old-val" id="orig_deathYear">—</div>
         </div>
         <div class="form-row">
-            <div class="label">相片链接</div>
-            <div class="form-input-wrap">
-                <textarea class="form-input" id="input_photoLinks" rows="2" placeholder="填入新内容修改"></textarea>
-            </div>
-            <div class="old-val" id="orig_photoLinks">—</div>
-        </div>
-        <div class="form-row">
             <div class="label">备注</div>
             <div class="form-input-wrap">
                 <textarea class="form-input" id="input_note" rows="2" maxlength="500" placeholder="填入新内容修改"></textarea>
@@ -354,7 +347,6 @@ window.onload = async function(){
         document.getElementById('orig_burialPlace').textContent = originalData.burialPlace || "暂无";
         document.getElementById('orig_birthYear').textContent = originalData.birthYear || "暂无";
         document.getElementById('orig_deathYear').textContent = originalData.deathYear || "暂无";
-        document.getElementById('orig_photoLinks').textContent = originalData.photoLinks || "暂无相片";
         document.getElementById('orig_note').textContent = originalData.note || "暂无备注";
         document.getElementById('loadingBox').style.display = "none";
         document.getElementById('formBox').style.display = "block";
@@ -368,7 +360,6 @@ document.getElementById('submitBtn').addEventListener('click', function(){
     const newName = document.getElementById('input_name').value.trim();
     const newRank = document.getElementById('input_rank').value.trim();
     const newWife = document.getElementById('input_wife').value.trim();
-    const newPhotos = document.getElementById('input_photoLinks').value.trim();
     const newNote = document.getElementById('input_note').value.trim();
     const newResidence = document.getElementById('input_residence').value.trim();
     const newBurialPlace = document.getElementById('input_burialPlace').value.trim();
@@ -378,7 +369,6 @@ document.getElementById('submitBtn').addEventListener('click', function(){
     if(newName && newName !== originalData.name) changes.name = newName;
     if(newRank && newRank !== originalData.rank) changes.rank = newRank;
     if(newWife !== '' && newWife !== originalData.wife) changes.wife = newWife;
-    if(newPhotos && newPhotos !== originalData.photoLinks) changes.photoLinks = newPhotos;
     if(newNote !== '' && newNote !== originalData.note) changes.note = newNote;
     if(newResidence !== '' && newResidence !== originalData.residence) changes.residence = newResidence;
     if(newBurialPlace !== '' && newBurialPlace !== originalData.burialPlace) changes.burialPlace = newBurialPlace;
@@ -396,7 +386,7 @@ document.getElementById('submitBtn').addEventListener('click', function(){
         "&rank=" + encodeURIComponent(changes.rank || originalData.rank) +
         "&gen=" + encodeURIComponent(originalData.generation) +
         "&wife=" + encodeURIComponent(changes.wife || originalData.wife) +
-        "&photo=" + encodeURIComponent(changes.photoLinks || originalData.photoLinks) +
+        "&photo=" + encodeURIComponent(originalData.photoLinks) +
         "&note=" + encodeURIComponent(changes.note || originalData.note) +
         "&residence=" + encodeURIComponent(changes.residence || originalData.residence) +
         "&burialPlace=" + encodeURIComponent(changes.burialPlace || originalData.burialPlace) +
