@@ -179,9 +179,14 @@ h2{
 
 .btn-row{
     display:flex;
-    justify-content:flex-end;
+    justify-content:space-between;
+    align-items:center;
     gap:12px;
     margin-top:8px;
+}
+.btn-group-right{
+    display:flex;
+    gap:12px;
 }
 .btn{
     padding:8px 20px;
@@ -264,9 +269,11 @@ h2{
 </div>
 
 <div class="btn-row">
-    <a href="#" class="btn btn-secondary" id="modifyLink">修改资料</a>
     <a href="#" class="btn btn-primary" id="addPhotoLink">增加相片</a>
-    <a href="#" class="btn btn-primary" id="addPersonLink">➕ 添加子孙</a>
+    <div class="btn-group-right">
+        <a href="#" class="btn btn-primary" id="modifyLink">修改资料</a>
+        <a href="#" class="btn btn-primary" id="addPersonLink">➕ 添加子孙</a>
+    </div>
 </div>
 
 </div>
