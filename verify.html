@@ -194,10 +194,6 @@ h2{
                 <div><span class="preview-label">逝世年份：</span><span id="pDeathYear">无</span></div>
             </div>
             <div class="preview-row">
-                <span class="preview-label">相片：</span>
-                <span id="pPhoto">无</span>
-            </div>
-            <div class="preview-row">
                 <span class="preview-label">备注：</span>
                 <span id="pNote">无</span>
             </div>
@@ -273,14 +269,6 @@ function fillPreview(){
         document.getElementById("pBurial").textContent = formData.burialPlace || "无";
         document.getElementById("pBirthYear").textContent = formData.birthYear || "无";
         document.getElementById("pDeathYear").textContent = formData.deathYear || "无";
-
-        if(formData.photoLink && formData.photoLink.trim()){
-            const photos = formData.photoLink.split(/，,/).filter(p=>p.trim());
-            document.getElementById("pPhoto").textContent = photos.length + " 张相片";
-        }else{
-            document.getElementById("pPhoto").textContent = "无";
-        }
-
         document.getElementById("pNote").textContent = formData.note || "无";
 
         if(type === "3"){
