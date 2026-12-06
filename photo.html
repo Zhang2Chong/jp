@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-相片管理 - 增加相片
+<title>相片管理 - 增加相片</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{
@@ -386,7 +386,7 @@ function renderGrid(){
     cells.forEach((cell, idx) => {
         cell.className = "grid-cell empty";
         cell.innerHTML = "空";
-    })
+    });
 
     const targetId = String(gh_id);
     const filtered = allPhotos.filter(p => String(p.gh_id) === targetId);
@@ -447,11 +447,10 @@ async function runTest(){
     testImg.src = link;
 }
 
-// ========== 【核心新版：真正触发 PQ Action】 ==========
 async function submitToPQ(){
     const password = document.getElementById("input_pass").value.trim();
     const link = document.getElementById("input_link").value.trim();
-    
+
     if(!gh_id){
         showStatus("缺少页面 gh_id！请从 person 页面跳转过来！","error");
         return;
@@ -480,7 +479,6 @@ async function submitToPQ(){
     const newSeq = allPhotos.length + 1;
     const newCsvRow = `${newSeq},${gh_id},"${gh_name}",${nextNo},"${link}"`;
 
-    // 触发 PQ 仓库 dispatch
     try{
         const res = await fetch("https://api.github.com/repos/Zhang2Chong/pq/dispatches",{
             method:"POST",
@@ -498,18 +496,16 @@ async function submitToPQ(){
         });
 
         if(res.ok){
-            showStatus("✅ 提交成功！PQ Action 已触发！等待同步！","success");
+            showStatus("✅ 事件已送到 PQ！能否新增要看 PQ 校验，成功才会更新列表。","success");
+            setTimeout(()=>{
+                window.location.href = "browse.html";
+            },5000);
         }else{
             showStatus("❌ 提交失败！Token 权限不足！","error");
         }
     }catch(err){
         showStatus("❌ 网络错误或 Token 无效！","error");
     }
-
-    // 5秒跳转
-    setTimeout(()=>{
-        window.location.href = "browse.html";
-    },5000);
 }
 
 function showStatus(msg, type){
