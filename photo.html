@@ -381,9 +381,10 @@ function splitCSVLine(line){
     return result;
 }
 
+/* ===== 竖图放上排 4 格，横图放下排 4 格 ===== */
 function renderGrid(){
     const cells = document.querySelectorAll("#photoGrid .grid-cell");
-    cells.forEach((cell, idx) => {
+    cells.forEach(cell => {
         cell.className = "grid-cell empty";
         cell.innerHTML = "空";
     });
@@ -391,12 +392,48 @@ function renderGrid(){
     const targetId = String(gh_id);
     const filtered = allPhotos.filter(p => String(p.gh_id) === targetId);
     filtered.sort((a,b) => parseInt(a.no_photo) - parseInt(b.no_photo));
-    filtered.forEach((photo, idx) => {
-        if(idx < MAX_SLOTS){
-            const cell = cells[idx];
-            cell.className = "grid-cell filled";
-            cell.innerHTML = `<img src="${photo.link}" alt="相片" onerror="this.style.display='none'">`;
-        }
+    const list = filtered.slice(0, MAX_SLOTS);
+
+    let portraitIdx = 0;   // 上排 0-3
+    let landscapeIdx = 0;  // 下排 4-7
+
+    function fillCell(cellIdx, link){
+        const cell = cells[cellIdx];
+        cell.className = "grid-cell filled";
+        cell.innerHTML = `<img src="${link}" alt="相片" onerror="this.style.display='none'">`;
+    }
+
+    list.forEach(photo => {
+        const probe = new Image();
+        probe.onload = function(){
+            const isLandscape = probe.naturalWidth > probe.naturalHeight;
+            if(isLandscape){
+                if(landscapeIdx < 4){
+                    fillCell(4 + landscapeIdx, photo.link);
+                    landscapeIdx++;
+                }else if(portraitIdx < 4){
+                    fillCell(portraitIdx, photo.link);
+                    portraitIdx++;
+                }
+            }else{
+                if(portraitIdx < 4){
+                    fillCell(portraitIdx, photo.link);
+                    portraitIdx++;
+                }else if(landscapeIdx < 4){
+                    fillCell(4 + landscapeIdx, photo.link);
+                    landscapeIdx++;
+                }
+            }
+        };
+        probe.onerror = function(){
+            if(portraitIdx < 4){
+                const cell = cells[portraitIdx];
+                cell.className = "grid-cell filled";
+                cell.innerHTML = "载入失败";
+                portraitIdx++;
+            }
+        };
+        probe.src = photo.link;
     });
 }
 
