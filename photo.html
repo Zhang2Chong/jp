@@ -54,7 +54,17 @@ body{
     position:absolute;
     left:320px;
     top:150px;
-    transform: none;
+}
+@media (max-width: 900px){
+    .name-display{
+        position:static;
+        left:auto;
+        top:auto;
+        display:block;
+        text-align:center;
+        margin-top:10px;
+        font-size:clamp(24px, 6vw, 33px);
+    }
 }
 .grid-container{
     display:grid;
