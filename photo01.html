@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>相片管理 - 增加相片</title>
+<title>相片浏览</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{
@@ -22,7 +22,7 @@ body{
     justify-content:space-between;
     align-items:center;
     gap:8px;
-    margin-bottom:16px;
+    margin-bottom:20px;
 }
 .btn-nav{
     padding:10px 14px;
@@ -37,86 +37,14 @@ body{
     background:#666;
 }
 .page-title{
-    font-size:22px;
+    font-size:30px;
     color:#ffcc44;
+    font-weight:bold;
     text-align:center;
-}
-.info-note{
-    font-size:13px;
-    color:#aaa;
-    margin-bottom:16px;
-    line-height:1.6;
-}
-.name-display{
-    font-size:33px;
-    color:#ffcc44;
-    font-weight:bold;
-    text-align:right;
-    margin-bottom:10px;
-    line-height:1.2;
-}
-.test-block{
-    background:#2a2a2a;
-    padding:20px;
-    border-radius:8px;
-    margin-bottom:24px;
-}
-.test-row{
-    display:flex;
-    gap:12px;
-    flex-wrap:wrap;
-}
-.test-left{
-    flex:2;
-    min-width:320px;
-}
-.test-right{
     flex:1;
-    min-width:260px;
-    height:240px;
-    background:#111;
-    border:1px solid #444;
-    border-radius:6px;
-    overflow:hidden;
 }
-.test-right iframe{
-    width:100%;
-    height:100%;
-    border:none;
-}
-.test-right .preview-img{
-    width:100%;
-    height:100%;
-    object-fit:contain;
-    display:none;
-}
-.test-block label{
-    display:block;
-    margin-bottom:6px;
-    font-size:15px;
-}
-.test-block input{
-    width:100%;
-    padding:10px;
-    border:1px solid #555;
-    border-radius:4px;
-    background:#1a1a1a;
-    color:#fff;
-    font-size:15px;
-}
-.btn-test{
-    margin-top:10px;
-    padding:10px 16px;
-    background:#facc54;
-    color:#000;
-    border:none;
-    border-radius:6px;
-    font-weight:bold;
-    cursor:pointer;
-}
-.btn-test:hover{
-    background:#ffdd66;
-}
+
+/* 422 相片格子 */
 .grid-container{
     display:grid;
     grid-template-columns: repeat(4, 1fr);
@@ -159,95 +87,14 @@ body{
     max-height:100%;
     object-fit:contain;
 }
-.submit-block{
-    background:#2a2a2a;
-    padding:20px;
-    border-radius:8px;
-}
-.submit-row{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:16px;
-    flex-wrap:wrap;
-}
-.pass-area{
-    display:flex;
-    align-items:center;
-    gap:10px;
-}
-.pass-area label{
-    font-size:18px;
-    color:#facc54;
-}
-.pass-area input{
-    width:90px;
-    padding:10px 6px;
-    border:1px solid #555;
-    border-radius:4px;
-    background:#1a1a1a;
-    color:#fff;
-    font-size:18px;
-    text-align:center;
-}
-.btn-submit{
-    padding:14px 20px;
-    background:#facc54;
-    color:#000;
-    border:none;
-    border-radius:6px;
-    font-size:17px;
-    font-weight:bold;
-    cursor:pointer;
-}
-.btn-submit:hover{
-    background:#ffdd66;
-}
-input:disabled,button:disabled{
-    background:#333 !important;
-    cursor:not-allowed !important;
-    opacity:0.45;
-}
-.status{
-    margin-top:16px;
-    padding:10px;
-    border-radius:4px;
-    font-size:14px;
-    display:none;
-}
-.status.success{
-    background:#1e4620;
-    color:#90ee90;
-    display:block;
-}
-.status.error{
-    background:#461e1e;
-    color:#ff4444;
-    display:block;
-}
 
 /* ===== 平板 / 窄屏版本 ===== */
 @media (max-width: 900px){
-    .name-display{
-        text-align:center;
-        font-size:clamp(24px, 6vw, 33px);
-        margin-bottom:8px;
-    }
-    .test-block{
-        padding:14px;
-    }
-    .test-left{
-        min-width:100%;
-    }
-    .test-right{
-        min-width:100%;
-        height:200px;
+    .page-title{
+        font-size:clamp(22px, 6vw, 30px);
     }
     .grid-container{
         gap:8px;
-    }
-    .submit-row{
-        justify-content:center;
     }
 }
 </style>
@@ -256,29 +103,8 @@ input:disabled,button:disabled{
 <div class="wrapper">
     <div class="nav-row">
         <button class="btn-nav" onclick="window.location.href='index.html'">← 返回主页</button>
-        <div class="page-title">📷 增加相片</div>
+        <div class="page-title" id="showName"></div>
         <button class="btn-nav" onclick="history.back()">← 返回上一页</button>
-    </div>
-
-    <div class="info-note">
-        提示：链接测试确认后提交；最多 8 张，满了就不能再加！
-    </div>
-
-    <div class="name-display" id="showName"></div>
-
-    <div class="test-block">
-        <div class="test-row">
-            <div class="test-left">
-                <label>相片链接：</label>
-                <input id="input_link" placeholder="粘贴 https:// 链接">
-                <br>
-                <button class="btn-test" id="btnTest" onclick="runTest()">Testing</button>
-            </div>
-            <div class="test-right">
-                <img class="preview-img" id="previewImg" alt="预览相片">
-                <iframe id="previewFrame"></iframe>
-            </div>
-        </div>
     </div>
 
     <div class="grid-container" id="photoGrid">
@@ -291,29 +117,15 @@ input:disabled,button:disabled{
         <div class="grid-cell empty">空</div>
         <div class="grid-cell empty">空</div>
     </div>
-
-    <div class="submit-block">
-        <div class="submit-row">
-            <div class="pass-area">
-                <label>6 位 Password：</label>
-                <input id="input_pass" type="password" maxlength="6" placeholder="">
-            </div>
-            <button class="btn-submit" id="btnSubmit" onclick="submitToPQ()">提交到列表</button>
-        </div>
-        <div id="statusMsg" class="status"></div>
-    </div>
 </div>
 
 <script>
 const CSV_URL = "https://raw.githubusercontent.com/Zhang2Chong/jp/main/PhotoList.csv";
-const TOKEN_CSV_URL = "https://raw.githubusercontent.com/Zhang2Chong/jp/main/token_seq.csv";
 const MAX_SLOTS = 8;
 
 let allPhotos = [];
 let gh_id = "";
 let gh_name = "";
-let globalToken = "";
-let testPassOK = false;
 
 function getUrlParam(name){
     const params = new URLSearchParams(window.location.search);
@@ -327,21 +139,7 @@ window.onload = async function(){
     document.getElementById("showName").innerText = displayName;
 
     await loadPhotoList();
-    await loadToken();
     renderGrid();
-    lockPasswordArea();
-    checkLock();
-}
-
-function lockPasswordArea(){
-    testPassOK = false;
-    document.getElementById("input_pass").disabled = true;
-    document.getElementById("btnSubmit").disabled = true;
-}
-function unlockPasswordArea(){
-    testPassOK = true;
-    document.getElementById("input_pass").disabled = false;
-    document.getElementById("btnSubmit").disabled = false;
 }
 
 async function loadPhotoList(){
@@ -352,21 +150,6 @@ async function loadPhotoList(){
         parseCSV(text);
     }catch(err){
         console.log("读取 CSV：",err);
-    }
-}
-
-async function loadToken(){
-    try{
-        const res = await fetch(TOKEN_CSV_URL);
-        if(!res.ok) return;
-        const text = await res.text();
-        const lines = text.trim().split("\n");
-        if(lines.length >=3){
-            const parts = splitCSVLine(lines[2]);
-            globalToken = parts[0].trim() + parts[1].trim() + parts[2].trim();
-        }
-    }catch(e){
-        globalToken = "";
     }
 }
 
@@ -459,120 +242,6 @@ function renderGrid(){
         };
         probe.src = photo.link;
     });
-}
-
-function checkLock(){
-    const targetId = String(gh_id);
-    const count = allPhotos.filter(p => String(p.gh_id) === targetId).length;
-    const linkInput = document.getElementById("input_link");
-    const passInput = document.getElementById("input_pass");
-    const btnT = document.getElementById("btnTest");
-    const btnS = document.getElementById("btnSubmit");
-    if(count >= MAX_SLOTS){
-        showStatus(`❌ 相片已满 8 张，不能新增！`,"error");
-        linkInput.disabled = true;
-        passInput.disabled = true;
-        btnT.disabled = true;
-        btnS.disabled = true;
-    }else{
-        linkInput.disabled = false;
-        btnT.disabled = false;
-    }
-}
-
-async function runTest(){
-    lockPasswordArea();
-    const link = document.getElementById("input_link").value.trim();
-    const imgDom = document.getElementById("previewImg");
-    const frameDom = document.getElementById("previewFrame");
-    if(!link){
-        showStatus("请先粘贴链接！","error");
-        return;
-    }
-    imgDom.src = "";
-    frameDom.src = "";
-    imgDom.style.display = "none";
-
-    const testImg = new Image();
-    testImg.onload = function(){
-        imgDom.src = link;
-        imgDom.style.display = "block";
-        showStatus("✅ 识别为图片！解锁密码区！","success");
-        unlockPasswordArea();
-    }
-    testImg.onerror = function(){
-        frameDom.src = link;
-        imgDom.style.display = "none";
-        showStatus("⚠️ 不是图片！不能提交！","error");
-    }
-    testImg.src = link;
-}
-
-async function submitToPQ(){
-    const password = document.getElementById("input_pass").value.trim();
-    const link = document.getElementById("input_link").value.trim();
-
-    if(!gh_id){
-        showStatus("缺少页面 gh_id！请从 person 页面跳转过来！","error");
-        return;
-    }
-    if(password.length !==6){
-        showStatus("密码必须是 6 位！","error");
-        return;
-    }
-    if(!link){
-        showStatus("请粘贴相片链接并先测试！","error");
-        return;
-    }
-    if(!testPassOK){
-        showStatus("请先测试图片链接！","error");
-        return;
-    }
-
-    const targetId = String(gh_id);
-    const existingCount = allPhotos.filter(p => String(p.gh_id) === targetId).length;
-    if(existingCount >= MAX_SLOTS){
-        showStatus("已经满 8 张啦！","error");
-        return;
-    }
-
-    const nextNo = existingCount + 1;
-    const newSeq = allPhotos.length + 1;
-    const newCsvRow = `${newSeq},${gh_id},"${gh_name}",${nextNo},"${link}"`;
-
-    try{
-        const res = await fetch("https://api.github.com/repos/Zhang2Chong/pq/dispatches",{
-            method:"POST",
-            headers:{
-                "Accept":"application/vnd.github.v3+json",
-                "Authorization":"token " + globalToken
-            },
-            body:JSON.stringify({
-                event_type:"photo_ready",
-                client_payload:{
-                    csv_line: newCsvRow,
-                    password: password
-                }
-            })
-        });
-
-        if(res.ok){
-            showStatus("✅ 事件已送到 PQ！能否新增要看 PQ 校验，成功才会更新列表。","success");
-            setTimeout(()=>{
-                window.location.href = "browse.html";
-            },5000);
-        }else{
-            showStatus("❌ 提交失败！Token 权限不足！","error");
-        }
-    }catch(err){
-        showStatus("❌ 网络错误或 Token 无效！","error");
-    }
-}
-
-function showStatus(msg, type){
-    const box = document.getElementById("statusMsg");
-    box.innerHTML = msg;
-    box.className = `status ${type}`;
 }
 </script>
 </body>
