@@ -13,7 +13,7 @@ body{
     padding:16px;
 }
 .wrapper{
-    max-width:600px;
+    max-width:750px;
     margin:0 auto;
     width:100%;
 }
@@ -81,12 +81,14 @@ h2{
     color:#888;
 }
 
-.info-container{
+/* 主容器：左边资料组 + 跨两行黄方块 + 右边大相片区 */
+.info-main-wrap{
     display:flex;
     gap:16px;
+    align-items:flex-start;
     margin-bottom:16px;
 }
-.info-left{
+.info-stack{
     flex:1;
 }
 .info-row{
@@ -110,22 +112,34 @@ h2{
     text-decoration:none;
 }
 
-.son-item a{
-    color:#facc54;
-    text-decoration:none;
-}
-.son-pos{
+/* 跨母亲、妻子两行的黄色方块按钮 */
+.photo-link-cell{
+    display:none;
+    background:#facc54;
+    border-radius:6px;
+    width:96px;
+    /* 刚好覆盖母亲+妻子两行高度 */
+    height: calc( 100% - 6px );
+    min-height: 92px;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    color:#1a1a1a;
     font-size:12px;
-    color:#888;
+    font-weight:bold;
+    cursor:pointer;
+}
+.photo-link-cell:hover{
+    background:#ffd77a;
 }
 
-/* 相片区域样式 */
-.photo-section{
-    width:160px;
-    display:flex;
+/* 右侧独立大相片区 */
+.big-photo-section{
+    display:none;
+    width:170px;
     flex-direction:column;
     align-items:center;
-    gap:6px;
 }
 .photo-box{
     width:100%;
@@ -136,7 +150,7 @@ h2{
     justify-content:center;
     color:#666;
     font-size:14px;
-    min-height:180px;
+    min-height:200px;
     overflow:hidden;
 }
 .photo-box img{
@@ -157,9 +171,9 @@ h2{
     color:#fff;
     border:none;
     border-radius:4px;
-    padding:4px 8px;
+    padding:4px 6px;
     cursor:pointer;
-    font-size:14px;
+    font-size:13px;
 }
 .photo-nav button:disabled{
     opacity:0.3;
@@ -170,21 +184,13 @@ h2{
     color:#888;
 }
 
-/* 看全部相片小格子（黄色） */
-.photo-link-cell{
-    display:none;
-    width:100%;
-    background:#facc54;
-    border-radius:6px;
-    padding:10px 12px;
-    text-align:center;
-    color:#1a1a1a;
-    font-size:14px;
-    font-weight:bold;
-    cursor:pointer;
+.son-item a{
+    color:#facc54;
+    text-decoration:none;
 }
-.photo-link-cell:hover{
-    background:#ffd77a;
+.son-pos{
+    font-size:12px;
+    color:#888;
 }
 
 .note-row{
@@ -221,17 +227,14 @@ h2{
     color:#ddd;
 }
 
-/* 手机隐藏按钮，平板/电脑显示 */
-@media (max-width:600px){
-    .btn-row{display:none !important;}
+/* 手机模式：全部相片相关隐藏 */
+@media (max-width:650px){
+    .big-photo-section{display:none !important;}
     .photo-link-cell{display:none !important;}
+    .info-main-wrap{flex-direction:column;}
 }
-
 @media (max-width:480px){
     .ancestor-grid{grid-template-columns:repeat(2, 1fr);}
-    .info-container{flex-direction:column;}
-    .photo-section{width:100%;}
-    .photo-box{min-height:120px;}
 }
 </style>
 </head>
@@ -253,29 +256,34 @@ h2{
 <div class="ancestor-grid" id="ancestorGrid">
 </div>
 
-<div class="info-container">
-    <div class="info-left">
+<div class="info-main-wrap">
+    <div class="info-stack">
         <div class="info-row">
             <div class="info-label">父亲</div>
             <div class="info-value" id="fatherName">—</div>
         </div>
-        <div class="info-row">
-            <div class="info-label">母亲</div>
-            <div class="info-value" id="motherName">—</div>
-        </div>
-        <div class="info-row">
-            <div class="info-label">妻子</div>
-            <div class="info-value" id="wifeName">—</div>
+        <!-- 母亲这一组：母亲行 + 妻子行，旁边放跨两行黄方块 -->
+        <div style="display:flex;gap:6px;">
+            <div style="flex:1;">
+                <div class="info-row">
+                    <div class="info-label">母亲</div>
+                    <div class="info-value" id="motherName">—</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">妻子</div>
+                    <div class="info-value" id="wifeName">—</div>
+                </div>
+            </div>
+            <div class="photo-link-cell" id="photoLinkCell" onclick="goPhoto01()">看全部相片</div>
         </div>
         <div class="info-row">
             <div class="info-label">儿子</div>
             <div class="info-value" id="sonsName">—</div>
         </div>
     </div>
-    <div class="photo-section">
-        <div class="photo-link-cell" id="photoLinkCell" onclick="goPhoto01()">看全部相片</div>
+    <div class="big-photo-section" id="bigPhotoSec">
         <div class="photo-box" id="photoBox">暂无相片</div>
-        <div class="photo-nav" id="photoNav" style="display:none">
+        <div class="photo-nav" id="photoNav">
             <button id="prevBtn">◀</button>
             <span class="photo-indicator" id="photoIndicator">1/1</span>
             <button id="nextBtn">▶</button>
@@ -335,15 +343,18 @@ function showCurrentPhoto(){
     const prevBtn = document.getElementById("prevBtn");
     const nextBtn = document.getElementById("nextBtn");
     const linkCell = document.getElementById("photoLinkCell");
+    const photoSec = document.getElementById("bigPhotoSec");
 
     if(photoList.length === 0){
         box.innerHTML = "暂无相片";
         nav.style.display = "none";
         if(linkCell) linkCell.style.display = "none";
+        if(photoSec) photoSec.style.display = "none";
         return;
     }
 
-    if(linkCell) linkCell.style.display = "block";
+    if(linkCell) linkCell.style.display = "flex";
+    if(photoSec) photoSec.style.display = "flex";
 
     nav.style.display = "flex";
     box.innerHTML = `<img src="${photoList[currentPhotoIndex]}" alt="相片" onerror="this.parentElement.innerHTML='相片加载失败'">`;
@@ -525,8 +536,8 @@ document.getElementById("addPersonLink").addEventListener("click", function(){
     if(currentPersonId && people[currentPersonId]){
         const p = people[currentPersonId];
         window.location.href = 'add.html?fatherId=' + encodeURIComponent(currentPersonId) +
-        '&fatherName=' + encodeURIComponent(p.name) +
-        '&fatherGen=' + encodeURIComponent(p.gen);
+            '&fatherName=' + encodeURIComponent(p.name) +
+            '&fatherGen=' + encodeURIComponent(p.gen);
     }else{
         alert('请先等待页面加载完成');
     }
@@ -538,12 +549,13 @@ document.getElementById("modifyLink").addEventListener("click", function(){
     }else{
         alert('请先等待页面加载完成');
     }
+    }
 });
 
 document.getElementById("addPhotoLink").addEventListener("click", function(){
     if(currentPersonId && personNameGlobal){
         window.location.href = 'photo.html?gh_id=' + encodeURIComponent(currentPersonId) +
-        '&gh_name=' + encodeURIComponent(personNameGlobal);
+            '&gh_name=' + encodeURIComponent(personNameGlobal);
     }else{
         alert('请等资料加载好再点！');
     }
