@@ -169,6 +169,27 @@ h2{
     color:#888;
 }
 
+/* 看全部相片格子 */
+.photo-link-cell{
+    display:none;
+    width:160px;
+    height:180px;
+    background:#2b2b2b;
+    border:2px dashed #facc54;
+    border-radius:6px;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    color:#facc54;
+    font-size:15px;
+    font-weight:bold;
+    cursor:pointer;
+    margin-top:6px;
+}
+.photo-link-cell:hover{
+    background:#383838;
+}
+
 .note-row{
     background:#2b2b2b;
     border-radius:6px;
@@ -206,6 +227,7 @@ h2{
 /* 手机隐藏按钮，平板/电脑显示 */
 @media (max-width:600px){
     .btn-row{display:none !important;}
+    .photo-link-cell{display:none !important;}
 }
 
 @media (max-width:480px){
@@ -252,6 +274,9 @@ h2{
             <div class="info-label">儿子</div>
             <div class="info-value" id="sonsName">—</div>
         </div>
+
+        <div class="photo-link-cell" id="photoLinkCell" onclick="goPhoto01()">看全部相片</div>
+
     </div>
     <div class="photo-section">
         <div class="photo-box" id="photoBox">暂无相片</div>
@@ -302,18 +327,28 @@ function shuffleArray(arr){
     return arr;
 }
 
+function goPhoto01(){
+    if(!currentPersonId) return;
+    window.location.href = 'photo01.html?gh_id=' + encodeURIComponent(currentPersonId) +
+        '&gh_name=' + encodeURIComponent(personNameGlobal);
+}
+
 function showCurrentPhoto(){
     const box = document.getElementById("photoBox");
     const nav = document.getElementById("photoNav");
     const indicator = document.getElementById("photoIndicator");
     const prevBtn = document.getElementById("prevBtn");
     const nextBtn = document.getElementById("nextBtn");
+    const linkCell = document.getElementById("photoLinkCell");
 
     if(photoList.length === 0){
         box.innerHTML = "暂无相片";
         nav.style.display = "none";
+        if(linkCell) linkCell.style.display = "none";
         return;
     }
+
+    if(linkCell) linkCell.style.display = "flex";
 
     nav.style.display = "flex";
     box.innerHTML = `<img src="${photoList[currentPhotoIndex]}" alt="相片" onerror="this.parentElement.innerHTML='相片加载失败'">`;
