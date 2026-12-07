@@ -117,34 +117,26 @@ body{
 .btn-test:hover{
     background:#ffdd66;
 }
+
+/* 一行 8 格，平分撑满整行 */
 .grid-container{
     display:grid;
-    grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: auto auto auto;
-    gap:12px;
+    grid-template-columns:repeat(8, 1fr);
+    gap:8px;
     margin-bottom:24px;
-}
-.grid-cell:nth-child(n+5):nth-child(-n+6){
-    grid-column: span 2;
-}
-.grid-cell:nth-child(n+7):nth-child(-n+8){
-    grid-column: span 2;
 }
 .grid-cell{
     border:2px dashed #666;
-    border-radius:8px;
+    border-radius:6px;
+    aspect-ratio:1/1;
     display:flex;
     flex-direction:column;
     align-items:center;
     justify-content:center;
-    padding:8px;
+    padding:2px;
     text-align:center;
-}
-.grid-cell:nth-child(-n+4){
-    aspect-ratio:3/4;
-}
-.grid-cell:nth-child(n+5){
-    aspect-ratio:4/3;
+    overflow:hidden;
+    font-size:12px;
 }
 .grid-cell.filled{
     border-color:#facc54;
@@ -152,7 +144,6 @@ body{
 }
 .grid-cell.empty{
     color:#666;
-    font-size:14px;
 }
 .grid-cell img{
     max-width:100%;
@@ -244,7 +235,7 @@ input:disabled,button:disabled{
         height:200px;
     }
     .grid-container{
-        gap:8px;
+        gap:5px;
     }
     .submit-row{
         justify-content:center;
@@ -405,7 +396,7 @@ function splitCSVLine(line){
     return result;
 }
 
-/* ===== 竖图放上排 4 格，横图放下排 4 格 ===== */
+/* ===== 一行 8 格，按顺序填 ===== */
 function renderGrid(){
     const cells = document.querySelectorAll("#photoGrid .grid-cell");
     cells.forEach(cell => {
@@ -418,46 +409,11 @@ function renderGrid(){
     filtered.sort((a,b) => parseInt(a.no_photo) - parseInt(b.no_photo));
     const list = filtered.slice(0, MAX_SLOTS);
 
-    let portraitIdx = 0;
-    let landscapeIdx = 0;
-
-    function fillCell(cellIdx, link){
-        const cell = cells[cellIdx];
+    list.forEach((photo, i) => {
+        const cell = cells[i];
+        if(!cell) return;
         cell.className = "grid-cell filled";
-        cell.innerHTML = `<img src="${link}" alt="相片" onerror="this.style.display='none'">`;
-    }
-
-    list.forEach(photo => {
-        const probe = new Image();
-        probe.onload = function(){
-            const isLandscape = probe.naturalWidth > probe.naturalHeight;
-            if(isLandscape){
-                if(landscapeIdx < 4){
-                    fillCell(4 + landscapeIdx, photo.link);
-                    landscapeIdx++;
-                }else if(portraitIdx < 4){
-                    fillCell(portraitIdx, photo.link);
-                    portraitIdx++;
-                }
-            }else{
-                if(portraitIdx < 4){
-                    fillCell(portraitIdx, photo.link);
-                    portraitIdx++;
-                }else if(landscapeIdx < 4){
-                    fillCell(4 + landscapeIdx, photo.link);
-                    landscapeIdx++;
-                }
-            }
-        };
-        probe.onerror = function(){
-            if(portraitIdx < 4){
-                const cell = cells[portraitIdx];
-                cell.className = "grid-cell filled";
-                cell.innerHTML = "载入失败";
-                portraitIdx++;
-            }
-        };
-        probe.src = photo.link;
+        cell.innerHTML = `<img src="${photo.link}" alt="相片" onerror="this.parentElement.innerHTML='载入失败'">`;
     });
 }
 
@@ -499,12 +455,12 @@ async function runTest(){
         imgDom.style.display = "block";
         showStatus("✅ 识别为图片！解锁密码区！","success");
         unlockPasswordArea();
-    }
+    };
     testImg.onerror = function(){
         frameDom.src = link;
         imgDom.style.display = "none";
         showStatus("⚠️ 不是图片！不能提交！","error");
-    }
+    };
     testImg.src = link;
 }
 
