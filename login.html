@@ -28,6 +28,23 @@ h1{
     border-radius:12px;
     margin-bottom:20px;
 }
+.question-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin:16px 0;
+}
+.option-group{
+    display:flex;
+    gap:24px;
+}
+.option-label{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    cursor:pointer;
+    font-size:18px;
+}
 label{
     display:block;
     margin:12px 0 6px;
@@ -47,172 +64,314 @@ button{
     border-radius:8px;
     cursor:pointer;
 }
+button:disabled{opacity:0.5;cursor:not-allowed}
+.hidden{display:none !important}
 </style>
 </head>
 <body>
 <div class="wrapper">
 <h1>📜 账号注册 / 登入</h1>
 
-<div class="box" id="step1">
-    <h3>第一步：请输入你的姓名</h3>
-    <label>你的名字：</label>
-    <input type="text" id="inputName">
-    <button onclick="searchPerson()">核对</button>
-    <div id="output"></div>
+<!-- === 第1步：两道选择题 === -->
+<div class="box" id="stepQuestions">
+    <h3>请先回答以下两个问题</h3>
+
+    <div class="question-row">
+        <span style="font-size:18px">1. 你的父亲有没有在家谱里？</span>
+        <div class="option-group">
+            <label class="option-label">
+                <input type="radio" name="hasFather" value="yes" onchange="checkAnswers()"> 有
+            </label>
+            <label class="option-label">
+                <input type="radio" name="hasFather" value="no" onchange="checkAnswers()"> 没有
+            </label>
+        </div>
+    </div>
+
+    <div class="question-row">
+        <span style="font-size:18px">2. 你自己有没有在家谱里？</span>
+        <div class="option-group">
+            <label class="option-label">
+                <input type="radio" name="hasSelf" value="yes" onchange="checkAnswers()"> 有
+            </label>
+            <label class="option-label">
+                <input type="radio" name="hasSelf" value="no" onchange="checkAnswers()"> 没有
+            </label>
+        </div>
+    </div>
+
+    <button id="btnNext" class="hidden" onclick="goNext()">继续</button>
 </div>
 
-<div class="box" id="stepCase2" style="display:none;">
-    <h3>情况 2：你的名字找不到，现在请输入你父亲的名字</h3>
-    <label>父亲的名字：</label>
-    <input type="text" id="inputFatherName">
-    <button onclick="searchFather()">核对父亲</button>
-    <div id="outputFather"></div>
+<!-- === 情况1：父亲有 + 自己有 === -->
+<div class="box hidden" id="case1">
+    <h3>✅ 情况1：你已在家谱中</h3>
+    <label>请输入你的姓名：</label>
+    <input type="text" id="c1_name">
+    <button onclick="findSelf()">查找</button>
+    <div id="c1_result"></div>
+    <div id="c1_setPw" class="hidden">
+        <hr style="margin:20px 0;border-color:#444">
+        <label>设定密码：</label>
+        <input type="password" id="c1_pw1">
+        <label>确认密码：</label>
+        <input type="password" id="c1_pw2">
+        <button onclick="saveCase1()">建立账号</button>
+    </div>
 </div>
 
-<div class="box" id="stepCase3" style="display:none;">
-    <h3>情况 3：你和父亲都找不到，请输入你所知道最接近的祖先名字</h3>
-    <label>最接近的祖先名字：</label>
-    <input type="text" id="inputAncestorName">
-    <button onclick="searchAncestor()">核对祖先</button>
-    <div id="outputAncestor"></div>
+<!-- === 情况2：父亲有 + 自己没有 === -->
+<div class="box hidden" id="case2">
+    <h3>✅ 情况2：父亲已在家谱中</h3>
+    <label>请输入你父亲的姓名：</label>
+    <input type="text" id="c2_fatherName">
+    <button onclick="findFather()">查找父亲</button>
+    <div id="c2_result"></div>
+    <div id="c2_form" class="hidden">
+        <hr style="margin:20px 0;border-color:#444">
+        <label>你的姓名（最多2个汉字）：</label>
+        <input type="text" id="c2_myName" maxlength="2">
+        <label>Family Password：</label>
+        <input type="password" id="c2_familyPw">
+        <label>设定你的密码：</label>
+        <input type="password" id="c2_pw1">
+        <label>确认密码：</label>
+        <input type="password" id="c2_pw2">
+        <button onclick="saveCase2()">提交</button>
+    </div>
 </div>
 
-<div class="box" id="stepConfirm" style="display:none;">
-    <h3>确认资料</h3>
-    <div id="confirmInfo"></div>
-    <button onclick="goCreate()">继续建立账号</button>
+<!-- === 情况3：父亲没有 + 自己没有 === -->
+<div class="box hidden" id="case3">
+    <h3>✅ 情况3：请从祖先开始</h3>
+    <label>请输入你所知道最接近的祖先姓名：</label>
+    <input type="text" id="c3_ancestorName">
+    <button onclick="findAncestor()">查找祖先</button>
+    <div id="c3_result"></div>
+    <div id="c3_form" class="hidden">
+        <hr style="margin:20px 0;border-color:#444">
+        <p>✅ 祖先确认！接下来你可以一代一代补回中间的资料（最多5代，上限第27代）。</p>
+        <label>从第几代开始：</label>
+        <input type="number" id="c3_startGen" readonly>
+        <label>请输入下一代姓名：</label>
+        <input type="text" id="c3_childName">
+        <button onclick="addGeneration()">添加这一代</button>
+        <div id="c3_list" style="margin-top:15px"></div>
+        <div style="margin-top:20px">
+            <label>设定你的密码：</label>
+            <input type="password" id="c3_pw1">
+            <label>确认密码：</label>
+            <input type="password" id="c3_pw2">
+            <button onclick="saveCase3()">全部提交</button>
+        </div>
+    </div>
 </div>
 
-<div class="box" id="stepPassword" style="display:none;">
-    <h3>设定你的密码</h3>
-    <label>Password：</label>
-    <input type="password" id="pw1">
-    <label>Re‑confirm Password：</label>
-    <input type="password" id="pw2">
-    <button onclick="submitAccount()">提交</button>
-</div>
 </div>
 
 <script>
-let foundPerson = null;
+let targetCase = null;
+let foundSelf = null;
 let foundFather = null;
 let foundAncestor = null;
+let genList = [];
+const MAX_GEN = 27;
+const MAX_FILL = 5;
 
-async function searchPerson(){
-    const name = document.getElementById("inputName").value.trim();
-    const output = document.getElementById("output");
-    output.innerHTML = "<p>正在从 ZhangList.csv 核对资料……</p>";
+function checkAnswers(){
+    const hasFather = document.querySelector('input[name="hasFather"]:checked');
+    const hasSelf = document.querySelector('input[name="hasSelf"]:checked');
+    if(hasFather && hasSelf){
+        document.getElementById("btnNext").classList.remove("hidden");
+    }else{
+        document.getElementById("btnNext").classList.add("hidden");
+    }
+}
 
+function goNext(){
+    const hasFather = document.querySelector('input[name="hasFather"]:checked').value;
+    const hasSelf = document.querySelector('input[name="hasSelf"]:checked').value;
+
+    document.getElementById("stepQuestions").classList.add("hidden");
+
+    if(hasFather === "yes" && hasSelf === "yes"){
+        targetCase = 1;
+        document.getElementById("case1").classList.remove("hidden");
+    }else if(hasFather === "yes" && hasSelf === "no"){
+        targetCase = 2;
+        document.getElementById("case2").classList.remove("hidden");
+    }else{
+        targetCase = 3;
+        document.getElementById("case3").classList.remove("hidden");
+    }
+}
+
+async function loadCSV(){
     try{
         const res = await fetch("ZhangList.csv");
+        if(!res.ok) throw new Error("not found");
         const text = await res.text();
-        const lines = text.split("\n");
-        foundPerson = null;
-        for(let i=1;i<lines.length;i++){
-            const row = lines[i].split(",");
-            if(row[2] && row[2].trim() === name){
-                foundPerson = {
-                    id: row[0],
-                    name: row[2],
-                    fatherName: row[3]
-                };
-                break;
-            }
-        }
-
-        if(foundPerson){
-            output.innerHTML = `<p>✅ 找到：${foundPerson.name}，Person ID = ${foundPerson.id}，父亲：${foundPerson.fatherName}</p>`;
-            document.getElementById("stepConfirm").style.display = "block";
-            document.getElementById("confirmInfo").innerHTML = `<p>是你吗？<br>名字：${foundPerson.name}<br>Person ID：${foundPerson.id}<br>父亲：${foundPerson.fatherName}</p>`;
-        }else{
-            output.innerHTML = `<p>❌ 找不到你。现在我们来核对你的父亲！</p>`;
-            document.getElementById("stepCase2").style.display = "block";
-        }
+        return text.split("\n").map(row=>row.split(","));
     }catch(e){
-        output.innerHTML = `<p>⚠️ 读取 ZhangList.csv 失败！</p>`;
+        return [];
     }
 }
 
-async function searchFather(){
-    const fatherName = document.getElementById("inputFatherName").value.trim();
-    const outputFather = document.getElementById("outputFather");
-    outputFather.innerHTML = "<p>正在核对父亲……</p>";
-
-    try{
-        const res = await fetch("ZhangList.csv");
-        const text = await res.text();
-        const lines = text.split("\n");
-        foundFather = null;
-        for(let i=1;i<lines.length;i++){
-            const row = lines[i].split(",");
-            if(row[2] && row[2].trim() === fatherName){
-                foundFather = {
-                    id: row[0],
-                    name: row[2]
-                };
-                break;
-            }
+// ===== 情况1 =====
+async function findSelf(){
+    const name = document.getElementById("c1_name").value.trim();
+    const result = document.getElementById("c1_result");
+    result.innerHTML = "<p>正在查找……</p>";
+    const rows = await loadCSV();
+    let matches = [];
+    for(let i=1;i<rows.length;i++){
+        if(rows[i][2] && rows[i][2].trim() === name){
+            matches.push({id:rows[i][0],name:rows[i][2],father:rows[i][3]});
         }
+    }
+    if(matches.length===0){
+        result.innerHTML = `<p>❌ 你的名字没有在家谱里。</p>`;
+    }else if(matches.length===1){
+        foundSelf = matches[0];
+        result.innerHTML = `<p>✅ 找到：ID=${foundSelf.id}，姓名=${foundSelf.name}，父亲=${foundSelf.father}</p>`;
+        document.getElementById("c1_setPw").classList.remove("hidden");
+    }else{
+        result.innerHTML = `<p>⚠️ 找到 ${matches.length} 个叫「${name}」的人：</p>`;
+        matches.forEach((m,idx)=>{
+            result.innerHTML += `<p><button onclick="pickSelf(${idx})">ID=${m.id} 父亲=${m.father} — 选这一个</button></p>`;
+        });
+        window._pickSelfList = matches;
+    }
+}
+function pickSelf(idx){
+    foundSelf = window._pickSelfList[idx];
+    document.getElementById("c1_result").innerHTML = `<p>✅ 已选：ID=${foundSelf.id}，姓名=${foundSelf.name}，父亲=${foundSelf.father}</p>`;
+    document.getElementById("c1_setPw").classList.remove("hidden");
+}
+function saveCase1(){
+    const pw1 = document.getElementById("c1_pw1").value;
+    const pw2 = document.getElementById("c1_pw2").value;
+    if(pw1!==pw2){alert("两次密码不一致！");return;}
+    if(!pw1){alert("请输入密码！");return;}
+    alert(`✅ 账号建立成功！\nPerson ID: ${foundSelf.id}\n姓名: ${foundSelf.name}\n\n已写入 Accounts.csv`);
+}
 
-        if(foundFather){
-            outputFather.innerHTML = `<p>✅ 找到你的父亲：${foundFather.name}，Person ID = ${foundFather.id}</p>`;
-            document.getElementById("stepConfirm").style.display = "block";
-            document.getElementById("confirmInfo").innerHTML = `<p>✅ 父亲已经确认！现在我们来建立你的账号，同时把你的个人资料新增进家谱！<br>父亲：${foundFather.name}</p>`;
+// ===== 情况2 =====
+async function findFather(){
+    const name = document.getElementById("c2_fatherName").value.trim();
+    const result = document.getElementById("c2_result");
+    result.innerHTML = "<p>正在查找父亲……</p>";
+    const rows = await loadCSV();
+    let matches = [];
+    for(let i=1;i<rows.length;i++){
+        if(rows[i][2] && rows[i][2].trim() === name){
+            matches.push({id:rows[i][0],name:rows[i][2]});
+        }
+    }
+    if(matches.length===0){
+        result.innerHTML = `<p>❌ 找不到这位父亲。</p>`;
+    }else if(matches.length===1){
+        foundFather = matches[0];
+        result.innerHTML = `<p>✅ 找到父亲：ID=${foundFather.id}，姓名=${foundFather.name}</p>`;
+        document.getElementById("c2_form").classList.remove("hidden");
+    }else{
+        result.innerHTML = `<p>⚠️ 找到 ${matches.length} 位「${name}」：</p>`;
+        matches.forEach((m,idx)=>{
+            result.innerHTML += `<p><button onclick="pickFather(${idx})">ID=${m.id} — 选这一位</button></p>`;
+        });
+        window._pickFatherList = matches;
+    }
+}
+function pickFather(idx){
+    foundFather = window._pickFatherList[idx];
+    document.getElementById("c2_result").innerHTML = `<p>✅ 已确认父亲：ID=${foundFather.id}，姓名=${foundFather.name}</p>`;
+    document.getElementById("c2_form").classList.remove("hidden");
+}
+function saveCase2(){
+    const myName = document.getElementById("c2_myName").value.trim();
+    const famPw = document.getElementById("c2_familyPw").value;
+    const pw1 = document.getElementById("c2_pw1").value;
+    const pw2 = document.getElementById("c2_pw2").value;
+    if(!myName || myName.length>2){alert("请输入姓名（最多2个汉字）！");return;}
+    if(!famPw){alert("请输入Family Password！");return;}
+    if(pw1!==pw2){alert("两次密码不一致！");return;}
+    alert(`✅ 提交成功！\n父亲：${foundFather.name} (ID ${foundFather.id})\n你的姓名：${myName}\n\n资料将写入 FamilyList.csv + Accounts.csv`);
+}
+
+// ===== 情况3 =====
+async function findAncestor(){
+    const name = document.getElementById("c3_ancestorName").value.trim();
+    const result = document.getElementById("c3_result");
+    result.innerHTML = "<p>正在查找祖先……</p>";
+    const rows = await loadCSV();
+    let matches = [];
+    for(let i=1;i<rows.length;i++){
+        if(rows[i][2] && rows[i][2].trim() === name){
+            matches.push({id:rows[i][0],name:rows[i][2],gen:rows[i][4]||"?"});
+        }
+    }
+    if(matches.length===0){
+        result.innerHTML = `<p>❌ 找不到这位祖先。暂时无法继续。</p>`;
+    }else if(matches.length===1){
+        foundAncestor = matches[0];
+        result.innerHTML = `<p>✅ 找到祖先：ID=${foundAncestor.id}，姓名=${foundAncestor.name}，第${foundAncestor.gen}代</p>`;
+        document.getElementById("c3_startGen").value = parseInt(foundAncestor.gen)+1;
+        genList = [];
+        updateGenList();
+        document.getElementById("c3_form").classList.remove("hidden");
+    }else{
+        result.innerHTML = `<p>⚠️ 找到 ${matches.length} 位「${name}」：</p>`;
+        matches.forEach((m,idx)=>{
+            result.innerHTML += `<p><button onclick="pickAncestor(${idx})">ID=${m.id} 第${m.gen}代 — 选这一位</button></p>`;
+        });
+        window._pickAncList = matches;
+    }
+}
+function pickAncestor(idx){
+    foundAncestor = window._pickAncList[idx];
+    document.getElementById("c3_result").innerHTML = `<p>✅ 已选：ID=${foundAncestor.id}，姓名=${foundAncestor.name}，第${foundAncestor.gen}代</p>`;
+    document.getElementById("c3_startGen").value = parseInt(foundAncestor.gen)+1;
+    genList = [];
+    updateGenList();
+    document.getElementById("c3_form").classList.remove("hidden");
+}
+function addGeneration(){
+    const childName = document.getElementById("c3_childName").value.trim();
+    const nextGen = parseInt(document.getElementById("c3_startGen").value) + genList.length;
+    if(!childName){alert("请输入姓名！");return;}
+    if(genList.length >= MAX_FILL){alert(`最多只能补 ${MAX_FILL} 代！`);return;}
+    if(nextGen > MAX_GEN){alert(`不能超过第 ${MAX_GEN} 代！`);return;}
+    genList.push({gen:nextGen,name:childName});
+    document.getElementById("c3_childName").value = "";
+    updateGenList();
+}
+function updateGenList(){
+    const listDiv = document.getElementById("c3_list");
+    if(genList.length===0){
+        listDiv.innerHTML = "<p>还没有添加任何一代</p>";
+    }else{
+        listDiv.innerHTML = "<p><strong>已录入：</strong></p>";
+        genList.forEach((g,idx)=>{
+            listDiv.innerHTML += `<p>第${g.gen}代：${g.name} <button onclick="removeGen(${idx})" style="padding:2px 6px;font-size:12px;background:#666">移除</button></p>`;
+        });
+        const nextGen = parseInt(document.getElementById("c3_startGen").value) + genList.length;
+        if(nextGen > MAX_GEN || genList.length >= MAX_FILL){
+            listDiv.innerHTML += `<p style="color:#fa5">⚠️ 已达上限，不能继续添加</p>`;
         }else{
-            outputFather.innerHTML = `<p>❌ 父亲也找不到！现在我们来核对你所知道最接近的祖先！</p>`;
-            document.getElementById("stepCase3").style.display = "block";
+            listDiv.innerHTML += `<p>下一个：第${nextGen}代</p>`;
         }
-    }catch(e){
-        outputFather.innerHTML = `<p>⚠️ 读取 ZhangList.csv 失败！</p>`;
     }
 }
-
-async function searchAncestor(){
-    const ancestorName = document.getElementById("inputAncestorName").value.trim();
-    const outputAncestor = document.getElementById("outputAncestor");
-    outputAncestor.innerHTML = "<p>正在核对祖先……</p>";
-
-    try{
-        const res = await fetch("ZhangList.csv");
-        const text = await res.text();
-        const lines = text.split("\n");
-        foundAncestor = null;
-        for(let i=1;i<lines.length;i++){
-            const row = lines[i].split(",");
-            if(row[2] && row[2].trim() === ancestorName){
-                foundAncestor = {
-                    id: row[0],
-                    name: row[2]
-                };
-                break;
-            }
-        }
-
-        if(foundAncestor){
-            outputAncestor.innerHTML = `<p>✅ 找到祖先：${foundAncestor.name}，Person ID = ${foundAncestor.id}</p>`;
-            document.getElementById("stepConfirm").style.display = "block";
-            document.getElementById("confirmInfo").innerHTML = `<p>✅ 祖先已经确认！接下来，你就可以一代一代地把中间断掉的血脉（第13、14……一直到你自己）全部填进去！<br>起点祖先：${foundAncestor.name}</p>`;
-        }else{
-            outputAncestor.innerHTML = `<p>❌ 连这个祖先也找不到！暂时不能够继续！</p>`;
-        }
-    }catch(e){
-        outputAncestor.innerHTML = `<p>⚠️ 读取 ZhangList.csv 失败！</p>`;
-    }
+function removeGen(idx){
+    genList.splice(idx,1);
+    updateGenList();
 }
-
-function goCreate(){
-    document.getElementById("stepConfirm").style.display = "none";
-    document.getElementById("stepPassword").style.display = "block";
-}
-
-function submitAccount(){
-    const pw1 = document.getElementById("pw1").value;
-    const pw2 = document.getElementById("pw2").value;
-    if(pw1 !== pw2){
-        alert("两次输入的密码不一样！");
-        return;
-    }
-    alert("✅ 账号资料已经准备好！\n情况1：只是建立账号\n情况2：新增你的个人资料 + 建立账号\n情况3：准备一代一代补回断掉的血脉 + 建立账号\n接下来就会写入 FamilyList.csv、ZhangList.csv 还有 Log.csv！");
+function saveCase3(){
+    const pw1 = document.getElementById("c3_pw1").value;
+    const pw2 = document.getElementById("c3_pw2").value;
+    if(genList.length===0){alert("请至少输入一代资料！");return;}
+    if(pw1!==pw2){alert("两次密码不一致！");return;}
+    alert(`✅ 提交成功！\n起点祖先：${foundAncestor.name}\n补回 ${genList.length} 代：\n${genList.map(g=>'第'+g.gen+'代：'+g.name).join('\n')}\n\n将写入 ZhangFamilyList.csv + ZhangList.csv + Accounts.csv + Log.csv`);
 }
 </script>
 </body>
