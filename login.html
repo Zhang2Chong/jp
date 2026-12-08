@@ -31,7 +31,7 @@ h1{
 .question-row{
     display:flex;
     align-items:center;
-    justify-content:space-between;
+    gap:24px;
     margin:16px 0;
 }
 .option-group{
@@ -41,7 +41,7 @@ h1{
 .option-label{
     display:flex;
     align-items:center;
-    gap:8px;
+    gap:6px;
     cursor:pointer;
     font-size:18px;
 }
@@ -72,12 +72,12 @@ button:disabled{opacity:0.5;cursor:not-allowed}
 <div class="wrapper">
 <h1>📜 账号注册 / 登入</h1>
 
-<!-- === 第1步：两道选择题 === -->
+<!-- === 第1步：两道选择题 — 永远保留在页面上 === -->
 <div class="box" id="stepQuestions">
     <h3>请先回答以下两个问题</h3>
 
     <div class="question-row">
-        <span style="font-size:18px">1. 你的父亲有没有在家谱里？</span>
+        <span style="font-size:18px;width:240px">1. 你的父亲有没有在家谱里？</span>
         <div class="option-group">
             <label class="option-label">
                 <input type="radio" name="hasFather" value="yes" onchange="checkAnswers()"> 有
@@ -89,7 +89,7 @@ button:disabled{opacity:0.5;cursor:not-allowed}
     </div>
 
     <div class="question-row">
-        <span style="font-size:18px">2. 你自己有没有在家谱里？</span>
+        <span style="font-size:18px;width:240px">2. 你自己有没有在家谱里？</span>
         <div class="option-group">
             <label class="option-label">
                 <input type="radio" name="hasSelf" value="yes" onchange="checkAnswers()"> 有
@@ -192,7 +192,7 @@ function goNext(){
     const hasFather = document.querySelector('input[name="hasFather"]:checked').value;
     const hasSelf = document.querySelector('input[name="hasSelf"]:checked').value;
 
-    document.getElementById("stepQuestions").classList.add("hidden");
+    // ⭐ 上面的问题部分不隐藏，保留在页面上！
 
     if(hasFather === "yes" && hasSelf === "yes"){
         targetCase = 1;
