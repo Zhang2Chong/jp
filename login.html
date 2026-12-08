@@ -52,6 +52,7 @@ button{
 <body>
 <div class="wrapper">
 <h1>📜 账号注册 / 登入</h1>
+
 <div class="box" id="step1">
     <h3>第一步：请输入你的姓名</h3>
     <label>你的名字：</label>
@@ -59,12 +60,30 @@ button{
     <button onclick="searchPerson()">核对</button>
     <div id="output"></div>
 </div>
-<div class="box" id="step2" style="display:none;">
+
+<div class="box" id="stepCase2" style="display:none;">
+    <h3>情况 2：你的名字找不到，现在请输入你父亲的名字</h3>
+    <label>父亲的名字：</label>
+    <input type="text" id="inputFatherName">
+    <button onclick="searchFather()">核对父亲</button>
+    <div id="outputFather"></div>
+</div>
+
+<div class="box" id="stepCase3" style="display:none;">
+    <h3>情况 3：你和父亲都找不到，请输入你所知道最接近的祖先名字</h3>
+    <label>最接近的祖先名字：</label>
+    <input type="text" id="inputAncestorName">
+    <button onclick="searchAncestor()">核对祖先</button>
+    <div id="outputAncestor"></div>
+</div>
+
+<div class="box" id="stepConfirm" style="display:none;">
     <h3>确认资料</h3>
     <div id="confirmInfo"></div>
     <button onclick="goCreate()">继续建立账号</button>
 </div>
-<div class="box" id="step3" style="display:none;">
+
+<div class="box" id="stepPassword" style="display:none;">
     <h3>设定你的密码</h3>
     <label>Password：</label>
     <input type="password" id="pw1">
@@ -76,6 +95,8 @@ button{
 
 <script>
 let foundPerson = null;
+let foundFather = null;
+let foundAncestor = null;
 
 async function searchPerson(){
     const name = document.getElementById("inputName").value.trim();
@@ -101,19 +122,87 @@ async function searchPerson(){
 
         if(foundPerson){
             output.innerHTML = `<p>✅ 找到：${foundPerson.name}，Person ID = ${foundPerson.id}，父亲：${foundPerson.fatherName}</p>`;
-            document.getElementById("step2").style.display = "block";
+            document.getElementById("stepConfirm").style.display = "block";
             document.getElementById("confirmInfo").innerHTML = `<p>是你吗？<br>名字：${foundPerson.name}<br>Person ID：${foundPerson.id}<br>父亲：${foundPerson.fatherName}</p>`;
         }else{
-            output.innerHTML = `<p>❌ 找不到你。接下来我们要核对你的父亲！</p>`;
+            output.innerHTML = `<p>❌ 找不到你。现在我们来核对你的父亲！</p>`;
+            document.getElementById("stepCase2").style.display = "block";
         }
     }catch(e){
         output.innerHTML = `<p>⚠️ 读取 ZhangList.csv 失败！</p>`;
     }
 }
 
+async function searchFather(){
+    const fatherName = document.getElementById("inputFatherName").value.trim();
+    const outputFather = document.getElementById("outputFather");
+    outputFather.innerHTML = "<p>正在核对父亲……</p>";
+
+    try{
+        const res = await fetch("ZhangList.csv");
+        const text = await res.text();
+        const lines = text.split("\n");
+        foundFather = null;
+        for(let i=1;i<lines.length;i++){
+            const row = lines[i].split(",");
+            if(row[2] && row[2].trim() === fatherName){
+                foundFather = {
+                    id: row[0],
+                    name: row[2]
+                };
+                break;
+            }
+        }
+
+        if(foundFather){
+            outputFather.innerHTML = `<p>✅ 找到你的父亲：${foundFather.name}，Person ID = ${foundFather.id}</p>`;
+            document.getElementById("stepConfirm").style.display = "block";
+            document.getElementById("confirmInfo").innerHTML = `<p>✅ 父亲已经确认！现在我们来建立你的账号，同时把你的个人资料新增进家谱！<br>父亲：${foundFather.name}</p>`;
+        }else{
+            outputFather.innerHTML = `<p>❌ 父亲也找不到！现在我们来核对你所知道最接近的祖先！</p>`;
+            document.getElementById("stepCase3").style.display = "block";
+        }
+    }catch(e){
+        outputFather.innerHTML = `<p>⚠️ 读取 ZhangList.csv 失败！</p>`;
+    }
+}
+
+async function searchAncestor(){
+    const ancestorName = document.getElementById("inputAncestorName").value.trim();
+    const outputAncestor = document.getElementById("outputAncestor");
+    outputAncestor.innerHTML = "<p>正在核对祖先……</p>";
+
+    try{
+        const res = await fetch("ZhangList.csv");
+        const text = await res.text();
+        const lines = text.split("\n");
+        foundAncestor = null;
+        for(let i=1;i<lines.length;i++){
+            const row = lines[i].split(",");
+            if(row[2] && row[2].trim() === ancestorName){
+                foundAncestor = {
+                    id: row[0],
+                    name: row[2]
+                };
+                break;
+            }
+        }
+
+        if(foundAncestor){
+            outputAncestor.innerHTML = `<p>✅ 找到祖先：${foundAncestor.name}，Person ID = ${foundAncestor.id}</p>`;
+            document.getElementById("stepConfirm").style.display = "block";
+            document.getElementById("confirmInfo").innerHTML = `<p>✅ 祖先已经确认！接下来，你就可以一代一代地把中间断掉的血脉（第13、14……一直到你自己）全部填进去！<br>起点祖先：${foundAncestor.name}</p>`;
+        }else{
+            outputAncestor.innerHTML = `<p>❌ 连这个祖先也找不到！暂时不能够继续！</p>`;
+        }
+    }catch(e){
+        outputAncestor.innerHTML = `<p>⚠️ 读取 ZhangList.csv 失败！</p>`;
+    }
+}
+
 function goCreate(){
-    document.getElementById("step2").style.display = "none";
-    document.getElementById("step3").style.display = "block";
+    document.getElementById("stepConfirm").style.display = "none";
+    document.getElementById("stepPassword").style.display = "block";
 }
 
 function submitAccount(){
@@ -123,7 +212,7 @@ function submitAccount(){
         alert("两次输入的密码不一样！");
         return;
     }
-    alert("✅ 账号资料已经准备好，接下来我们会写入 Accounts.csv！");
+    alert("✅ 账号资料已经准备好！\n情况1：只是建立账号\n情况2：新增你的个人资料 + 建立账号\n情况3：准备一代一代补回断掉的血脉 + 建立账号\n接下来就会写入 FamilyList.csv、ZhangList.csv 还有 Log.csv！");
 }
 </script>
 </body>
