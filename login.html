@@ -1,1 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account / Login</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+    background:#1a1a1a;
+    color:#facc54;
+    font-family:"Microsoft YaHei",sans-serif;
+    padding:20px;
+}
+.wrapper{
+    max-width:900px;
+    margin:0 auto;
+}
+h1{
+    text-align:center;
+    font-size:26px;
+    margin-bottom:30px;
+    color:#ffcc44;
+}
+.box{
+    background:#222;
+    padding:24px;
+    border-radius:12px;
+    margin-bottom:20px;
+}
+label{
+    display:block;
+    margin:12px 0 6px;
+}
+input{
+    width:100%;
+    padding:10px;
+    font-size:16px;
+}
+button{
+    margin-top:20px;
+    padding:12px 30px;
+    font-size:18px;
+    background:#ffcc44;
+    color:#111;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+<h1>📜 账号注册 / 登入</h1>
+<div class="box">
+    <h3>请输入你的姓名</h3>
+    <label>你的名字：</label>
+    <input type="text" id="username">
+    <button onclick="checkName()">核对</button>
+    <div id="result"></div>
+</div>
+</div>
+<script>
+function checkName(){
+    let name = document.getElementById("username").value;
+    document.getElementById("result").innerHTML = "<p>正在核对："+name+"</p>";
+}
+</script>
+</body>
+</html>
 
