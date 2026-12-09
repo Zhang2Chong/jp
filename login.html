@@ -37,7 +37,7 @@ label{
     margin:12px 0 6px;
     font-size:16px;
 }
-input[type="text"],input[type="password"],input[type="number"]{
+input[type="text"],input[type="password"]{
     width:100%;
     padding:10px;
     font-size:16px;
@@ -127,11 +127,6 @@ button:disabled{opacity:0.4;cursor:not-allowed}
     color:#aaa;
     margin-top:4px;
 }
-hr{
-    border:none;
-    border-top:1px solid #444;
-    margin:20px 0;
-}
 .gen-row{
     display:flex;
     gap:10px;
@@ -159,7 +154,6 @@ hr{
 <div class="wrapper">
 <h1>📜 账号注册 / 登入</h1>
 
-<!-- === 第一步：输入你的姓名 === -->
 <div class="box" id="stepName">
     <h3>请先输入你的姓名</h3>
     <label>你的姓名：</label>
@@ -167,10 +161,8 @@ hr{
     <button onclick="goToQuestions()">下一步</button>
 </div>
 
-<!-- === 第二步：两道问题 + 选择区 === -->
 <div class="box hidden" id="stepQuestions">
     <h3>请回答以下两个问题</h3>
-
     <div class="question-row">
         <span class="question-text">1. 你的父亲有没有在家谱里？</span>
         <div class="option-group">
@@ -182,14 +174,11 @@ hr{
             </label>
         </div>
     </div>
-
-    <!-- 父亲选择区 -->
     <div id="fatherSelectArea" class="hidden select-area">
         <label>请从下面找到并选择你的父亲：</label>
         <div id="fatherList"></div>
         <div id="fatherSelectedInfo" class="hidden success-msg">✅ 已选：<span id="fatherSelectedName"></span></div>
     </div>
-
     <div class="question-row" id="q2Row">
         <span class="question-text">2. 你自己有没有在家谱里？</span>
         <div class="option-group">
@@ -201,8 +190,6 @@ hr{
             </label>
         </div>
     </div>
-
-    <!-- 自己选择区 / 输入名字区 -->
     <div id="selfSelectArea" class="hidden select-area">
         <label>请从下面找到并选择你自己：</label>
         <div id="selfList"></div>
@@ -213,14 +200,10 @@ hr{
         <input type="text" id="myNameInput" placeholder="你的姓名" maxlength="2">
         <p class="tip">最多2个汉字</p>
     </div>
-
     <button id="btnContinue" class="hidden" onclick="showCaseArea()">继续</button>
 </div>
 
-<!-- === 下方统一区域：根据情况自动显示不同内容 === -->
 <div class="box hidden" id="caseArea">
-
-    <!-- 情况1：父亲有 + 自己有 -->
     <div id="case1" class="hidden">
         <h3>✅ 情况确认：你已在家谱中</h3>
         <div style="padding:12px;background:#2a2a2a;border-radius:6px;margin:15px 0">
@@ -233,8 +216,6 @@ hr{
         <input type="password" id="c1_pw2" placeholder="请再次输入密码">
         <button onclick="submitCase1()">提交</button>
     </div>
-
-    <!-- 情况2：父亲有 + 自己没有 -->
     <div id="case2" class="hidden">
         <h3>✅ 情况确认：父亲已在家谱中</h3>
         <div style="padding:12px;background:#2a2a2a;border-radius:6px;margin:15px 0">
@@ -249,8 +230,6 @@ hr{
         <input type="password" id="c2_pw2" placeholder="请再次输入密码">
         <button onclick="submitCase2()">提交</button>
     </div>
-
-    <!-- 情况3：父亲没有 + 自己没有 -->
     <div id="case3" class="hidden">
         <h3>✅ 情况确认：请从祖先开始</h3>
         <label>家谱中最接近你的祖先是谁？</label>
@@ -259,7 +238,6 @@ hr{
         <div id="ancestorConfirmed" class="hidden success-msg">
             ✅ 已选祖先：<span id="ancestorNameDisplay"></span>（第<span id="ancestorGenDisplay"></span>代）
         </div>
-
         <div id="genFillArea" class="hidden" style="margin-top:20px">
             <h4>请一代一代往下填，直到你自己为止</h4>
             <p class="tip">最多补5代，上限到第27代</p>
@@ -269,7 +247,6 @@ hr{
                 <button onclick="addGen()">添加这一代</button>
             </div>
         </div>
-
         <div id="case3PwArea" class="hidden" style="margin-top:25px">
             <label>设定登录密码：</label>
             <input type="password" id="c3_pw1" placeholder="请输入密码">
@@ -278,214 +255,5 @@ hr{
             <button onclick="submitCase3()">提交</button>
         </div>
     </div>
-
 </div>
-
 </div>
-
-<script>
-let yourNameInput = "";
-let selectedFather = null;
-let selectedSelf = null;
-let selectedAncestor = null;
-let genList = [];
-let startGen = 0;
-const MAX_GEN = 27;
-const MAX_FILL = 5;
-
-// ========== 模拟数据库：实际使用时换成 loadCSV() 读取 ZhangList.csv ==========
-const mockPersons = [
-    {id:"P001",name:"张公远",gen:12,photo:"",fatherId:"",children:["P002","P003"]},
-    {id:"P002",name:"张明德",gen:13,photo:"",fatherId:"P001"},
-    {id:"P003",name:"张明明",gen:13,photo:"",fatherId:"P001"},
-    {id:"P004",name:"张大山",gen:14,photo:"",fatherId:"P002"},
-    {id:"P005",name:"张大海",gen:14,photo:"",fatherId:"P002"},
-];
-
-function loadCSV(){
-    // 实际部署时，把下面这段取消注释：
-    /*
-    return fetch("ZhangList.csv")
-        .then(res=>{if(!res.ok)throw new Error("not found");return res.text()})
-        .then(text=>{
-            const lines = text.split("\n").filter(l=>l.trim());
-            return lines.slice(1).map(line=>{
-                const [id,name,fatherId,photo,gen] = line.split(",");
-                return {id,name,fatherId,photo:photo||"",gen:gen||""};
-            });
-        })
-        .catch(()=>{
-            alert("找不到 ZhangList.csv，使用示例数据");
-            return mockPersons;
-        });
-    */
-    return Promise.resolve(mockPersons);
-}
-
-// ========== 第一步：输入姓名 → 进入问题页 ==========
-function goToQuestions(){
-    yourNameInput = document.getElementById("inputYourName").value.trim();
-    if(!yourNameInput){alert("请先输入你的姓名！");return;}
-    document.getElementById("stepName").classList.add("hidden");
-    document.getElementById("stepQuestions").classList.remove("hidden");
-}
-
-// ========== 检查答案，显示对应选择区 ==========
-async function checkAnswers(){
-    const hasFatherEl = document.querySelector('input[name="hasFather"]:checked');
-    const hasSelfEl = document.querySelector('input[name="hasSelf"]:checked');
-    if(!hasFatherEl) return;
-    const hasFather = hasFatherEl.value;
-    const fatherArea = document.getElementById("fatherSelectArea");
-    const q2Row = document.getElementById("q2Row");
-    const selfSelectArea = document.getElementById("selfSelectArea");
-    const selfInputArea = document.getElementById("selfInputArea");
-
-    // 父亲选"没有" → 第二题自动也是"没有"，直接到情况3
-    if(hasFather === "no"){
-        fatherArea.classList.add("hidden");
-        q2Row.style.opacity = "0.4";
-        q2Row.style.pointerEvents = "none";
-        const noSelf = document.querySelector('input[name="hasSelf"][value="no"]');
-        noSelf.checked = true;
-        selfSelectArea.classList.add("hidden");
-        selfInputArea.classList.add("hidden");
-        document.getElementById("btnContinue").classList.remove("hidden");
-        return;
-    }
-
-    // 父亲选"有"
-    q2Row.style.opacity = "1";
-    q2Row.style.pointerEvents = "auto";
-    fatherArea.classList.remove("hidden");
-    if(!selectedFather) loadFatherList();
-
-    if(!hasSelfEl) return;
-    const hasSelf = hasSelfEl.value;
-
-    if(hasSelf === "yes"){
-        selfInputArea.classList.add("hidden");
-        selfSelectArea.classList.remove("hidden");
-        if(!selectedSelf) loadSelfList();
-    }else if(hasSelf === "no"){
-        selfSelectArea.classList.add("hidden");
-        selfInputArea.classList.remove("hidden");
-    }
-
-    // 两个都选好才亮继续按钮
-    if(selectedFather && (hasSelf==="yes" && selectedSelf || hasSelf==="no")){
-        document.getElementById("btnContinue").classList.remove("hidden");
-    }
-}
-
-async function loadFatherList(){
-    const listDiv = document.getElementById("fatherList");
-    listDiv.innerHTML = "<p class='tip'>正在查找……</p>";
-    const persons = await loadCSV();
-    listDiv.innerHTML = "";
-    persons.forEach(p=>{
-        listDiv.innerHTML += createPersonItem(p, "father");
-    });
-}
-
-async function loadSelfList(){
-    const listDiv = document.getElementById("selfList");
-    listDiv.innerHTML = "<p class='tip'>正在查找「"+yourNameInput+"」……</p>";
-    const persons = await loadCSV();
-    const matches = persons.filter(p=>p.name === yourNameInput);
-    listDiv.innerHTML = "";
-    if(matches.length===0){
-        listDiv.innerHTML = "<p class='error-msg'>找不到你输入的名字，请返回选择「没有」</p>";
-    }else{
-        matches.forEach(p=>{
-            listDiv.innerHTML += createPersonItem(p, "self");
-        });
-    }
-}
-
-function createPersonItem(p, type){
-    const photoHtml = p.photo 
-        ? `<img src="${p.photo}" alt="${p.name}">`
-        : "📷";
-    const genText = p.gen ? `第${p.gen}代` : "";
-    const onclick = type==="father" 
-        ? `selectFather('${p.id}','${p.name}','${p.gen||''}')`
-        : `selectSelf('${p.id}','${p.name}','${p.gen||''}')`;
-    return `
-        <div class="person-item" onclick="${onclick}">
-            <div class="person-photo">${photoHtml}</div>
-            <div class="person-info">
-                <div class="person-name">${p.name}</div>
-                <div class="person-detail">ID:${p.id} ${genText}</div>
-            </div>
-        </div>
-    `;
-}
-
-function selectFather(id,name,gen){
-    selectedFather = {id,name,gen};
-    document.getElementById("fatherList").style.display = "none";
-    document.getElementById("fatherSelectedInfo").classList.remove("hidden");
-    document.getElementById("fatherSelectedName").textContent = name;
-    checkAnswers();
-}
-
-function selectSelf(id,name,gen){
-    selectedSelf = {id,name,gen};
-    document.getElementById("selfList").style.display = "none";
-    document.getElementById("selfSelectedInfo").classList.remove("hidden");
-    document.getElementById("selfSelectedName").textContent = name;
-    checkAnswers();
-}
-
-// ========== 显示对应情况 ==========
-function showCaseArea(){
-    const hasFather = document.querySelector('input[name="hasFather"]:checked').value;
-    const hasSelfEl = document.querySelector('input[name="hasSelf"]:checked');
-    const hasSelf = hasSelfEl ? hasSelfEl.value : "no";
-
-    document.getElementById("stepQuestions").classList.add("hidden");
-    document.getElementById("caseArea").classList.remove("hidden");
-
-    // 隐藏全部
-    document.getElementById("case1").classList.add("hidden");
-    document.getElementById("case2").classList.add("hidden");
-    document.getElementById("case3").classList.add("hidden");
-
-    if(hasFather==="yes" && hasSelf==="yes"){
-        showCase1();
-    }else if(hasFather==="yes" && hasSelf==="no"){
-        showCase2();
-    }else{
-        showCase3();
-    }
-}
-
-function showCase1(){
-    document.getElementById("case1").classList.remove("hidden");
-    document.getElementById("c1_fatherName").textContent = selectedFather.name;
-    document.getElementById("c1_selfName").textContent = selectedSelf.name;
-}
-
-function showCase2(){
-    document.getElementById("case2").classList.remove("hidden");
-    document.getElementById("c2_fatherName").textContent = selectedFather.name;
-    const myName = document.getElementById("myNameInput").value.trim() || yourNameInput;
-    document.getElementById("c2_myName").textContent = myName;
-}
-
-function showCase3(){
-    document.getElementById("case3").classList.remove("hidden");
-    genList = [];
-    selectedAncestor = null;
-    document.getElementById("ancestorConfirmed").classList.add("hidden");
-    document.getElementById("genFillArea").classList.add("hidden");
-    document.getElementById("case3PwArea").classList.add("hidden");
-    document.getElementById("ancestorList").innerHTML = "";
-    document.getElementById("genListArea").innerHTML = "";
-}
-
-// ========== 情况3：搜索祖先 ==========
-async function searchAncestor(keyword){
-    if(!keyword.trim()){
-        document.getElementById("
