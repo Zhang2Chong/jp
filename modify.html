@@ -233,6 +233,7 @@ h1{
 
 <script>
 const CSV_URL = "https://raw.githubusercontent.com/zhang2chong/jp/main/ZhangList.csv";
+const TOKEN_CSV_URL = "https://raw.githubusercontent.com/zhang2chong/jp/main/token_seq.csv";
 let targetId = null;
 let people = {};
 let originalData = null;
@@ -382,6 +383,15 @@ window.onload = async function(){
     }
 }
 
+async function fetchKnockToken(){
+    const resp = await fetch(TOKEN_CSV_URL + "?t=" + Date.now());
+    if(!resp.ok) throw new Error("读取 token_seq.csv 失败");
+    const txt = await resp.text();
+    const lines = txt.trim().split("\n");
+    if(lines.length <2) throw new Error("token_seq.csv 不足两行");
+    return lines[1].trim();
+}
+
 document.getElementById('submitBtn').addEventListener('click', async function(){
     const sixPwd = document.getElementById('sixDigitPwd').value;
 
@@ -409,9 +419,15 @@ document.getElementById('submitBtn').addEventListener('click', async function(){
         return;
     }
 
-    // 这里自己替换成你的 knockToken
-    const knockToken = "这里放你的 knockToken";
-    // 这里替换成你的后端接收地址
+    let knockToken;
+    try{
+        knockToken = await fetchKnockToken();
+    }catch(e){
+        showInfo("获取敲门码失败："+e.message,true);
+        return;
+    }
+
+    // ========== 这里记得填上你的 jqModify 后端地址 ==========
     const apiUrl = "你的 jqModify 接收地址";
 
     const submitData = {
