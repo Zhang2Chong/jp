@@ -102,16 +102,19 @@ h1{
 }
 .btn-block{
     margin-top:24px;
+    display:flex;
+    align-items:center;
+    gap:10px;
 }
 .submit-btn{
-    width:100%;
-    padding:14px;
+    padding:14px 24px;
     background:#e62b19;
     color:#fff;
     border:none;
     border-radius:6px;
     font-size:18px;
     cursor:pointer;
+    white-space:nowrap;
 }
 </style>
 </head>
@@ -196,7 +199,11 @@ h1{
             <div class="old-val" id="orig_note">—</div>
         </div>
         <div class="info-box" id="infoBox"></div>
+
+        <!-- ===== 同一行：家族密码 + 6位密码 + 提交 ===== -->
         <div class="btn-block">
+            <input type="password" class="form-input" id="familyPassword" placeholder="🔒 家族密码">
+            <input type="password" class="form-input" id="sixDigitPwd" placeholder="🔑 6位数字密码" maxlength="6">
             <button class="submit-btn" id="submitBtn">提交资料</button>
         </div>
     </div>
@@ -248,7 +255,6 @@ document.getElementById('input_birthYear').addEventListener('input', function(){
         if(num > currentYear){
             this.value = '';
         }
-        // 去世年份 >= 出生年份
         checkDeathGeBirth();
     }
 });
@@ -356,6 +362,9 @@ window.onload = async function(){
 }
 
 document.getElementById('submitBtn').addEventListener('click', function(){
+    const familyPwd = document.getElementById('familyPassword').value;
+    const sixPwd = document.getElementById('sixDigitPwd').value;
+
     const changes = {};
     const newName = document.getElementById('input_name').value.trim();
     const newRank = document.getElementById('input_rank').value.trim();
@@ -379,6 +388,8 @@ document.getElementById('submitBtn').addEventListener('click', function(){
         showInfo("您没有修改任何内容",true);
         return;
     }
+
+    // ✅ 这里以后你就可以改成送到你的 jq modify 货仓！
     window.location.href = "verify.html?type=4" +
         "&id=" + encodeURIComponent(targetId) +
         "&name=" + encodeURIComponent(changes.name || originalData.name) +
