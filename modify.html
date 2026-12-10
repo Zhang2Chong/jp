@@ -225,7 +225,7 @@ h1{
 
         <div class="btn-block">
             <span class="family-pwd-text">家族密码</span>
-            <input type="text" class="six-digit-input" id="sixDigitPwd" placeholder="6位数字密码" maxlength="6">
+            <input type="password" class="six-digit-input" id="sixDigitPwd" placeholder="6位数字密码" maxlength="6">
             <button class="submit-btn" id="submitBtn" disabled>提交资料</button>
         </div>
     </div>
@@ -233,7 +233,6 @@ h1{
 
 <script>
 const CSV_URL = "https://raw.githubusercontent.com/zhang2chong/jp/main/ZhangList.csv";
-const FAMILY_PASSWORD = "这里填你的家族密码";
 let targetId = null;
 let people = {};
 let originalData = null;
@@ -383,7 +382,7 @@ window.onload = async function(){
     }
 }
 
-document.getElementById('submitBtn').addEventListener('click', function(){
+document.getElementById('submitBtn').addEventListener('click', async function(){
     const sixPwd = document.getElementById('sixDigitPwd').value;
 
     const changes = {};
@@ -410,15 +409,36 @@ document.getElementById('submitBtn').addEventListener('click', function(){
         return;
     }
 
+    // 这里自己替换成你的 knockToken
+    const knockToken = "这里放你的 knockToken";
+    // 这里替换成你的后端接收地址
+    const apiUrl = "你的 jqModify 接收地址";
+
     const submitData = {
-        familyPassword: FAMILY_PASSWORD,
         sixDigitPassword: sixPwd,
         package: changes,
-        token: "这里填你的Token",
+        knock_token: knockToken,
         personId: targetId
     };
 
-    console.log("送去 JQ Modified：", submitData);
+    try{
+        this.disabled = true;
+        const resp = await fetch(apiUrl, {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body: JSON.stringify(submitData)
+        });
+        const ret = await resp.json();
+        if(ret.ok){
+            showInfo("提交成功！");
+        }else{
+            showInfo(ret.message || "提交失败", true);
+        }
+    }catch(err){
+        showInfo("网络错误：" + err.message, true);
+    }finally{
+        this.disabled = false;
+    }
 });
 </script>
 </body>
