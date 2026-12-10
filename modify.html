@@ -104,17 +104,40 @@ h1{
     margin-top:24px;
     display:flex;
     align-items:center;
-    gap:10px;
+    gap:12px;
+}
+.family-pwd-text{
+    color:#ff7777;
+    font-size:14px;
+    white-space:nowrap;
+}
+.six-digit-input{
+    max-width:140px;
+    padding:10px 12px;
+    background:#2b2b2b;
+    border:1px solid #555;
+    border-radius:4px;
+    color:#fff;
+    font-size:15px;
+    outline:none;
+}
+.six-digit-input:focus{
+    border-color:#ff9f29;
 }
 .submit-btn{
-    padding:14px 24px;
+    padding:10px 24px;
     background:#e62b19;
     color:#fff;
     border:none;
     border-radius:6px;
-    font-size:18px;
+    font-size:15px;
     cursor:pointer;
     white-space:nowrap;
+}
+.submit-btn:disabled{
+    background:#555;
+    cursor:not-allowed;
+    opacity:0.6;
 }
 </style>
 </head>
@@ -200,17 +223,17 @@ h1{
         </div>
         <div class="info-box" id="infoBox"></div>
 
-        <!-- ===== 同一行：家族密码 + 6位密码 + 提交 ===== -->
         <div class="btn-block">
-            <input type="password" class="form-input" id="familyPassword" placeholder="🔒 家族密码">
-            <input type="password" class="form-input" id="sixDigitPwd" placeholder="🔑 6位数字密码" maxlength="6">
-            <button class="submit-btn" id="submitBtn">提交资料</button>
+            <span class="family-pwd-text">家族密码</span>
+            <input type="text" class="six-digit-input" id="sixDigitPwd" placeholder="6位数字密码" maxlength="6">
+            <button class="submit-btn" id="submitBtn" disabled>提交资料</button>
         </div>
     </div>
 </div>
 
 <script>
 const CSV_URL = "https://raw.githubusercontent.com/zhang2chong/jp/main/ZhangList.csv";
+const FAMILY_PASSWORD = "这里填你的家族密码";
 let targetId = null;
 let people = {};
 let originalData = null;
@@ -224,19 +247,15 @@ function showInfo(msg, isError=false){
     if(isError) setTimeout(()=>box.style.display='none',2500);
 }
 
-// 年份提示
 document.getElementById('tip_birth').textContent = `不可大于${currentYear}`;
 document.getElementById('tip_death').textContent = `不可大于${currentYear}`;
 
-// 名字框：只允许汉字
 document.getElementById('input_name').addEventListener('input', function(){
     this.value = this.value.replace(/[^\u4e00-\u9fa5]/g,'');
 });
-// 妻子框：只允许汉字，最多4字
 document.getElementById('input_wife').addEventListener('input', function(){
     this.value = this.value.replace(/[^\u4e00-\u9fa5]/g,'');
 });
-// 兄弟排行：只允许数字，范围1-19
 document.getElementById('input_rank').addEventListener('input', function(){
     let v = this.value.replace(/[^\d]/g,'');
     if(v !== ''){
@@ -246,7 +265,12 @@ document.getElementById('input_rank').addEventListener('input', function(){
     this.value = v;
 });
 
-// 出生年份：只数字，大于当年则清空本框
+const sixDigitPwdInput = document.getElementById('sixDigitPwd');
+sixDigitPwdInput.addEventListener('input', function(){
+    this.value = this.value.replace(/[^\d]/g,'');
+    document.getElementById('submitBtn').disabled = this.value.length !== 6;
+});
+
 document.getElementById('input_birthYear').addEventListener('input', function(){
     let v = this.value.replace(/[^\d]/g,'');
     this.value = v;
@@ -258,7 +282,6 @@ document.getElementById('input_birthYear').addEventListener('input', function(){
         checkDeathGeBirth();
     }
 });
-// 去世年份：只数字，大于当年则清空本框
 document.getElementById('input_deathYear').addEventListener('input', function(){
     let v = this.value.replace(/[^\d]/g,'');
     this.value = v;
@@ -270,7 +293,6 @@ document.getElementById('input_deathYear').addEventListener('input', function(){
         checkDeathGeBirth();
     }
 });
-// 校验：去世 >= 出生，相等允许
 function checkDeathGeBirth(){
     let bVal = document.getElementById('input_birthYear').value;
     let dVal = document.getElementById('input_deathYear').value;
@@ -362,7 +384,6 @@ window.onload = async function(){
 }
 
 document.getElementById('submitBtn').addEventListener('click', function(){
-    const familyPwd = document.getElementById('familyPassword').value;
     const sixPwd = document.getElementById('sixDigitPwd').value;
 
     const changes = {};
@@ -389,20 +410,15 @@ document.getElementById('submitBtn').addEventListener('click', function(){
         return;
     }
 
-    // ✅ 这里以后你就可以改成送到你的 jq modify 货仓！
-    window.location.href = "verify.html?type=4" +
-        "&id=" + encodeURIComponent(targetId) +
-        "&name=" + encodeURIComponent(changes.name || originalData.name) +
-        "&fatherName=" + encodeURIComponent( (originalData.fatherId && originalData.fatherId !== "0" && people[originalData.fatherId]) ? people[originalData.fatherId].name : "" ) +
-        "&rank=" + encodeURIComponent(changes.rank || originalData.rank) +
-        "&gen=" + encodeURIComponent(originalData.generation) +
-        "&wife=" + encodeURIComponent(changes.wife || originalData.wife) +
-        "&photo=" + encodeURIComponent(originalData.photoLinks) +
-        "&note=" + encodeURIComponent(changes.note || originalData.note) +
-        "&residence=" + encodeURIComponent(changes.residence || originalData.residence) +
-        "&burialPlace=" + encodeURIComponent(changes.burialPlace || originalData.burialPlace) +
-        "&birthYear=" + encodeURIComponent(changes.birthYear || originalData.birthYear) +
-        "&deathYear=" + encodeURIComponent(changes.deathYear || originalData.deathYear);
+    const submitData = {
+        familyPassword: FAMILY_PASSWORD,
+        sixDigitPassword: sixPwd,
+        package: changes,
+        token: "这里填你的Token",
+        personId: targetId
+    };
+
+    console.log("送去 JQ Modified：", submitData);
 });
 </script>
 </body>
