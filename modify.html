@@ -235,6 +235,9 @@ h1{
 <script>
 const CSV_URL = "https://raw.githubusercontent.com/zhang2chong/jp/main/ZhangList.csv";
 const TOKEN_CSV_URL = "https://raw.githubusercontent.com/zhang2chong/jp/main/token_seq.csv";
+const GITHUB_PAT = ""; // 👉 这里放你的 PAT，要有 repo 权限
+const API_URL = "https://api.github.com/repos/Zhang2Chong/jqModify/dispatches";
+
 let targetId = null;
 let people = {};
 let originalData = null;
@@ -428,28 +431,32 @@ document.getElementById('submitBtn').addEventListener('click', async function(){
         return;
     }
 
-    // ========== 这里填上你的 jqModify 后端接收地址 ==========
-    const apiUrl = "https://api.github.com/repos/Zhang2Chong/jqModify/dispatches";
-
     const submitData = {
-        sixDigitPassword: sixPwd,
-        package: changes,
-        knock_token: knockToken,
-        personId: targetId
+        event_type: "jq_modify",
+        client_payload: {
+            sixDigitPassword: sixPwd,
+            package: changes,
+            knock_token: knockToken,
+            personId: targetId
+        }
     };
 
     try{
         this.disabled = true;
-        const resp = await fetch(apiUrl, {
+        const resp = await fetch(API_URL, {
             method:"POST",
-            headers:{"Content-Type":"application/json"},
+            headers:{
+                "Content-Type":"application/json",
+                "Accept": "application/vnd.github.v3+json",
+                "Authorization": "token " + GITHUB_PAT
+            },
             body: JSON.stringify(submitData)
         });
-        const ret = await resp.json();
-        if(ret.ok){
-            showInfo("提交成功！");
+        if(resp.status === 204){
+            showInfo("提交成功！已经触发 workflow");
         }else{
-            showInfo(ret.message || "提交失败", true);
+            const txt = await resp.text();
+            showInfo("提交失败：" + resp.status + " " + txt, true);
         }
     }catch(err){
         showInfo("网络错误：" + err.message, true);
