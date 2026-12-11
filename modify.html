@@ -315,15 +315,15 @@ function parseCSV(text){
         no: header.indexOf('No'),
         fatherId: header.indexOf('父亲编号'),
         rank: header.indexOf('兄弟排名'),
-        generation: header.indexOf('世代'),
         zi: header.indexOf('字辈'),
+        generation: header.indexOf('世代'),
         wife: header.indexOf('妻子'),
-        photoLinks: header.indexOf('相片链接'),
-        note: header.indexOf('备注'),
         residence: header.indexOf('现居地'),
         burialPlace: header.indexOf('安葬地'),
         birthYear: header.indexOf('出生年份'),
-        deathYear: header.indexOf('去世年份')
+        deathYear: header.indexOf('去世年份'),
+        photoLinks: header.indexOf('相片链接'),
+        note: header.indexOf('备注')
     };
     const data = {};
     for(let i=1;i<lines.length;i++){
@@ -335,15 +335,15 @@ function parseCSV(text){
             no: no,
             fatherId: idx.fatherId >=0 ? col[idx.fatherId] : "",
             rank: idx.rank >=0 ? col[idx.rank] : "",
-            generation: idx.generation >=0 ? col[idx.generation] : "",
             zi: idx.zi >=0 ? col[idx.zi] : "",
+            generation: idx.generation >=0 ? col[idx.generation] : "",
             wife: idx.wife >=0 ? col[idx.wife] : "",
-            photoLinks: idx.photoLinks >=0 ? col[idx.photoLinks] : "",
-            note: idx.note >=0 ? col[idx.note] : "",
             residence: idx.residence >=0 ? col[idx.residence] : "",
             burialPlace: idx.burialPlace >=0 ? col[idx.burialPlace] : "",
             birthYear: idx.birthYear >=0 ? col[idx.birthYear] : "",
-            deathYear: idx.deathYear >=0 ? col[idx.deathYear] : ""
+            deathYear: idx.deathYear >=0 ? col[idx.deathYear] : "",
+            photoLinks: idx.photoLinks >=0 ? col[idx.photoLinks] : "",
+            note: idx.note >=0 ? col[idx.note] : ""
         };
     }
     return data;
@@ -428,7 +428,7 @@ document.getElementById('submitBtn').addEventListener('click', async function(){
         return;
     }
 
-    // ========== 这里记得填上你的 jqModify 后端地址 ==========
+    // ========== 这里填上你的 jqModify 后端接收地址 ==========
     const apiUrl = "你的 jqModify 接收地址";
 
     const submitData = {
