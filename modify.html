@@ -256,13 +256,13 @@ document.getElementById('tip_birth').textContent = `不可大于${currentYear}`;
 document.getElementById('tip_death').textContent = `不可大于${currentYear}`;
 
 document.getElementById('input_name').addEventListener('input', function(){
-    this.value = this.value.replace(/[^u4e00-u9fa5]/g,'');
+    this.value = this.value.replace(/[^\u4e00-\u9fa5]/g,'');
 });
 document.getElementById('input_wife').addEventListener('input', function(){
-    this.value = this.value.replace(/[^u4e00-u9fa5]/g,'');
+    this.value = this.value.replace(/[^\u4e00-\u9fa5]/g,'');
 });
 document.getElementById('input_rank').addEventListener('input', function(){
-    let v = this.value.replace(/[^d]/g,'');
+    let v = this.value.replace(/[^\d]/g,'');
     if(v !== ''){
         let n = Number(v);
         if(n>19) v = '19';
@@ -272,12 +272,12 @@ document.getElementById('input_rank').addEventListener('input', function(){
 
 const sixDigitPwdInput = document.getElementById('sixDigitPwd');
 sixDigitPwdInput.addEventListener('input', function(){
-    this.value = this.value.replace(/[^d]/g,'');
+    this.value = this.value.replace(/[^\d]/g,'');
     document.getElementById('submitBtn').disabled = this.value.length !== 6;
 });
 
 document.getElementById('input_birthYear').addEventListener('input', function(){
-    let v = this.value.replace(/[^d]/g,'');
+    let v = this.value.replace(/[^\d]/g,'');
     this.value = v;
     if(v.length === 4){
         let num = Number(v);
@@ -288,7 +288,7 @@ document.getElementById('input_birthYear').addEventListener('input', function(){
     }
 });
 document.getElementById('input_deathYear').addEventListener('input', function(){
-    let v = this.value.replace(/[^d]/g,'');
+    let v = this.value.replace(/[^\d]/g,'');
     this.value = v;
     if(v.length === 4){
         let num = Number(v);
@@ -394,7 +394,8 @@ async function fetchKnockToken(){
     const txt = await resp.text();
     const lines = txt.trim().split("\n");
     if(lines.length <2) throw new Error("token_seq.csv 不足两行");
-    return lines[1].trim();
+    const cols = lines[1].split(",");
+    return (cols[0]||"") + (cols[1]||"") + (cols[2]||"");
 }
 
 document.getElementById('submitBtn').addEventListener('click', async function(){
