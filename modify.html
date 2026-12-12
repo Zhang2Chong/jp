@@ -491,8 +491,9 @@ document.getElementById('submitBtn').addEventListener('click', async function(){
         event_type: "jq_modify",
         client_payload: {
             password: sixPwd,
-            package: changes,
-            number: targetId
+            knock_token: knockToken,
+            number: targetId,
+            package: changes
         }
     };
 
@@ -502,8 +503,7 @@ document.getElementById('submitBtn').addEventListener('click', async function(){
             method:"POST",
             headers:{
                 "Content-Type":"application/json",
-                "Accept": "application/vnd.github.v3+json",
-                "Authorization": "token " + knockToken
+                "Accept": "application/vnd.github.v3+json"
             },
             body: JSON.stringify(submitData)
         });
