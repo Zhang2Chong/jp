@@ -434,10 +434,10 @@ document.getElementById('submitBtn').addEventListener('click', async function(){
     const submitData = {
         event_type: "jq_modify",
         client_payload: {
-            sixDigitPassword: sixPwd,
+            password: sixPwd,
             package: changes,
             knock_token: knockToken,
-            personId: targetId
+            number: targetId
         }
     };
 
