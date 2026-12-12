@@ -235,8 +235,6 @@ h1{
 <script>
 const CSV_URL = "https://raw.githubusercontent.com/zhang2chong/jp/main/ZhangList.csv";
 const TOKEN_CSV_URL = "https://raw.githubusercontent.com/zhang2chong/jp/main/token_seq.csv";
-// ✅ 在这里粘贴你刚生成好的 Classic PAT
-const GITHUB_PAT = "";
 const API_URL = "https://api.github.com/repos/Zhang2Chong/jqModify/dispatches";
 
 let targetId = null;
@@ -449,8 +447,7 @@ document.getElementById('submitBtn').addEventListener('click', async function(){
             method:"POST",
             headers:{
                 "Content-Type":"application/json",
-                "Accept": "application/vnd.github.v3+json",
-                "Authorization": "token " + GITHUB_PAT
+                "Accept": "application/vnd.github.v3+json"
             },
             body: JSON.stringify(submitData)
         });
