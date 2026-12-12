@@ -105,6 +105,7 @@ h1{
     display:flex;
     align-items:center;
     gap:12px;
+    display:none;
 }
 .family-pwd-text{
     color:#ff7777;
@@ -253,11 +254,61 @@ function showInfo(msg, isError=false){
 document.getElementById('tip_birth').textContent = `不可大于${currentYear}`;
 document.getElementById('tip_death').textContent = `不可大于${currentYear}`;
 
+// 所有输入框，用来比对是否有改动
+const inputList = [
+    document.getElementById('input_name'),
+    document.getElementById('input_rank'),
+    document.getElementById('input_wife'),
+    document.getElementById('input_residence'),
+    document.getElementById('input_burialPlace'),
+    document.getElementById('input_birthYear'),
+    document.getElementById('input_deathYear'),
+    document.getElementById('input_note')
+];
+const btnBlock = document.querySelector('.btn-block');
+
+function checkHasChange(){
+    if(!originalData) return false;
+    const newName = document.getElementById('input_name').value.trim();
+    const newRank = document.getElementById('input_rank').value.trim();
+    const newWife = document.getElementById('input_wife').value.trim();
+    const newNote = document.getElementById('input_note').value.trim();
+    const newResidence = document.getElementById('input_residence').value.trim();
+    const newBurialPlace = document.getElementById('input_burialPlace').value.trim();
+    const newBirthYear = document.getElementById('input_birthYear').value.trim();
+    const newDeathYear = document.getElementById('input_deathYear').value.trim();
+
+    let hasChange = false;
+    if(newName && newName !== originalData.name) hasChange = true;
+    if(newRank && newRank !== originalData.rank) hasChange = true;
+    if(newWife !== '' && newWife !== originalData.wife) hasChange = true;
+    if(newNote !== '' && newNote !== originalData.note) hasChange = true;
+    if(newResidence !== '' && newResidence !== originalData.residence) hasChange = true;
+    if(newBurialPlace !== '' && newBurialPlace !== originalData.burialPlace) hasChange = true;
+    if(newBirthYear !== '' && newBirthYear !== originalData.birthYear) hasChange = true;
+    if(newDeathYear !== '' && newDeathYear !== originalData.deathYear) hasChange = true;
+
+    if(hasChange){
+        btnBlock.style.display = 'flex';
+    }else{
+        btnBlock.style.display = 'none';
+        document.getElementById('sixDigitPwd').value = '';
+        document.getElementById('submitBtn').disabled = true;
+    }
+}
+
+// 绑定监听，任意输入变化就检查
+inputList.forEach(el=>{
+    el.addEventListener('input', checkHasChange);
+})
+
 document.getElementById('input_name').addEventListener('input', function(){
     this.value = this.value.replace(/[^\u4e00-\u9fa5]/g,'');
+    checkHasChange();
 });
 document.getElementById('input_wife').addEventListener('input', function(){
     this.value = this.value.replace(/[^\u4e00-\u9fa5]/g,'');
+    checkHasChange();
 });
 document.getElementById('input_rank').addEventListener('input', function(){
     let v = this.value.replace(/[^\d]/g,'');
@@ -266,6 +317,7 @@ document.getElementById('input_rank').addEventListener('input', function(){
         if(n>19) v = '19';
     }
     this.value = v;
+    checkHasChange();
 });
 
 const sixDigitPwdInput = document.getElementById('sixDigitPwd');
@@ -284,6 +336,7 @@ document.getElementById('input_birthYear').addEventListener('input', function(){
         }
         checkDeathGeBirth();
     }
+    checkHasChange();
 });
 document.getElementById('input_deathYear').addEventListener('input', function(){
     let v = this.value.replace(/[^\d]/g,'');
@@ -295,6 +348,7 @@ document.getElementById('input_deathYear').addEventListener('input', function(){
         }
         checkDeathGeBirth();
     }
+    checkHasChange();
 });
 function checkDeathGeBirth(){
     let bVal = document.getElementById('input_birthYear').value;
@@ -306,6 +360,7 @@ function checkDeathGeBirth(){
             document.getElementById('input_deathYear').value = '';
         }
     }
+    checkHasChange();
 }
 
 function parseCSV(text){
@@ -381,6 +436,7 @@ window.onload = async function(){
         document.getElementById('orig_note').textContent = originalData.note || "暂无备注";
         document.getElementById('loadingBox').style.display = "none";
         document.getElementById('formBox').style.display = "block";
+        checkHasChange();
     }catch(err){
         document.getElementById('loadingBox').textContent = "加载失败：" + err.message;
     }
