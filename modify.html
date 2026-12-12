@@ -492,7 +492,6 @@ document.getElementById('submitBtn').addEventListener('click', async function(){
         client_payload: {
             password: sixPwd,
             package: changes,
-            knock_token: knockToken,
             number: targetId
         }
     };
@@ -503,7 +502,8 @@ document.getElementById('submitBtn').addEventListener('click', async function(){
             method:"POST",
             headers:{
                 "Content-Type":"application/json",
-                "Accept": "application/vnd.github.v3+json"
+                "Accept": "application/vnd.github.v3+json",
+                "Authorization": "token " + knockToken
             },
             body: JSON.stringify(submitData)
         });
