@@ -447,8 +447,8 @@ async function fetchKnockToken(){
     if(!resp.ok) throw new Error("读取 token_seq.csv 失败");
     const txt = await resp.text();
     const lines = txt.trim().split("\n");
-    if(lines.length <2) throw new Error("token_seq.csv 不足两行");
-    const cols = lines[1].split(",");
+    if(lines.length <4) throw new Error("token_seq.csv 不足四行");
+    const cols = lines[3].split(",");
     return (cols[0]||"") + (cols[1]||"") + (cols[2]||"");
 }
 
@@ -503,7 +503,8 @@ document.getElementById('submitBtn').addEventListener('click', async function(){
             method:"POST",
             headers:{
                 "Content-Type":"application/json",
-                "Accept": "application/vnd.github.v3+json"
+                "Accept": "application/vnd.github.v3+json",
+                "Authorization": "token " + knockToken
             },
             body: JSON.stringify(submitData)
         });
