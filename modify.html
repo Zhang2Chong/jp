@@ -513,16 +513,16 @@ document.getElementById('submitBtn').addEventListener('click', async function(){
     setTimeout(function(){
         window.location.href = 'person.html?id=' + targetId;
     },5000);
+}else{
+    const txt = await resp.text();
+    showInfo("提交失败：" + resp.status + " " + txt, true);
 }
-        }else{
-            const txt = await resp.text();
-            showInfo("提交失败：" + resp.status + " " + txt, true);
-        }
-    }catch(err){
-        showInfo("网络错误：" + err.message, true);
-    }finally{
-        this.disabled = false;
-    }
+}catch(err){
+    showInfo("网络错误：" + err.message, true);
+}finally{
+    this.disabled = false;
+}
+
 });
 </script>
 </body>
