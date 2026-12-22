@@ -30,7 +30,7 @@ h2{
 .row-two{
     display:flex;
     gap:12px;
-    margin:12px 0 20px;
+    margin:0 0 20px;
 }
 .row-two div{
     flex:1;
@@ -40,29 +40,12 @@ label{
     margin-bottom:6px;
     font-size:15px;
 }
-input{
+input, select{
     width:100%;
     padding:12px;
     font-size:16px;
     border-radius:6px;
     border:none;
-}
-.readonly-box{
-    background:#444;
-    color:#facc54;
-    padding:12px;
-    font-size:16px;
-    border-radius:6px;
-}
-.loginid-display{
-    background:#383838;
-    padding:12px;
-    margin:12px 0 20px;
-    border-radius:6px;
-    border-left:3px solid #ff9f29;
-    font-size:18px;
-    color:#ff9f29;
-    font-weight:bold;
 }
 button{
     width:100%;
@@ -86,11 +69,6 @@ a{
     color:#ff9f29;
     text-decoration:none;
 }
-.tip{
-    font-size:13px;
-    color:#999;
-    margin-top:6px;
-}
 </style>
 </head>
 <body>
@@ -101,20 +79,26 @@ a{
         <div class="row-two">
             <div>
                 <label>你是第几代？</label>
-                <input type="text" id="generation" placeholder="例如：21" oninput="buildLoginID()">
+                <select id="generation">
+                    <option value="">请选择</option>
+                    <option value="20">第20代</option>
+                    <option value="21">第21代</option>
+                    <option value="22">第22代</option>
+                </select>
             </div>
             <div>
                 <label>你的名字</label>
-                <input type="text" id="yourname" placeholder="例如：张官来" oninput="buildLoginID()">
+                <select id="yourname">
+                    <option value="">请先选择世代</option>
+                </select>
             </div>
         </div>
 
-        <label>你的 Login ID</label>
-        <div class="loginid-display" id="loginid-preview">👉 请先填写上面两代资料</div>
-        <div class="tip">💡 Login ID 会在你注册时生成，请记住它！</div>
+        <label>Login ID</label>
+        <input type="text" id="loginid" placeholder="请输入你的 Login ID，例如：2185A">
 
         <label>密码</label>
-        <input type="password" id="password" placeholder="输入你的密码">
+        <input type="password" id="password" placeholder="请输入6位数字密码" maxlength="6">
 
         <button onclick="doLogin()">登录</button>
 
@@ -125,39 +109,68 @@ a{
 </div>
 
 <script>
-// 这个函数先预留着，等你连去 FamilyList.csv 查 Person_ID
-function buildLoginID(){
-    var gen = document.getElementById("generation").value.trim();
-    var name = document.getElementById("yourname").value.trim();
-    var preview = document.getElementById("loginid-preview");
+// 名字列表，之后你可以从 FamilyList.csv 读取
+const namesByGeneration = {
+    "20": ["张某某", "张某某2"],
+    "21": ["张官来", "张子贤", "张达华"],
+    "22": ["张三少"]
+};
+
+// 选择世代后，自动加载该世代的名字
+document.getElementById("generation").addEventListener("change", function(){
+    const gen = this.value;
+    const nameSelect = document.getElementById("yourname");
+    nameSelect.innerHTML = "<option value=\"\">请选择你的名字</option>";
     
-    if(gen === "" || name === ""){
-        preview.innerHTML = "👉 请先填写上面两代资料";
-        return;
+    if(gen && namesByGeneration[gen]){
+        namesByGeneration[gen].forEach(name => {
+            const option = document.createElement("option");
+            option.value = name;
+            option.textContent = name;
+            nameSelect.appendChild(option);
+        });
     }
-    
-    // ⚠️ 这里只是示范！等下你要改成：
-    // 去 FamilyList.csv 找到「第X代 + 名字」→ 拿到 Person_ID → 拼出：世代+Person_ID+A
-    // 现在先显示提示文字给你看
-    preview.innerHTML = "✅ 请到注册页面确认你的完整 Login ID";
-}
+});
 
 function doLogin(){
-    var loginid = prompt("请输入你注册时得到的完整 Login ID：");
+    var loginid = document.getElementById("loginid").value.trim();
     var pwd = document.getElementById("password").value;
     
-    if(!loginid || loginid.trim() === ""){
-        alert("请输入你的 Login ID！\n(例如：2185A)");
+    if(loginid === ""){
+        alert("请输入你的 Login ID！");
         return;
     }
-    if(pwd === ""){
-        alert("请输入密码！");
+    if(pwd === "" || pwd.length !== 6){
+        alert("请输入完整的6位密码！");
         return;
     }
     
-    // 这里之后再连接 Accounts.csv 核对账号密码
-    alert("正在登录：" + loginid);
+    // ⚠️ 这里之后连接 Accounts.csv 核对：
+    // 1. 查 Accounts.csv 中 LoginID 列有没有匹配的记录
+    // 2. 核对 Password_01 是否一致
+    // 3. 核对成功 → 设置登录状态（7天滚动有效期）
+    // localStorage.setItem("is_logged_in", "true");
+    // localStorage.setItem("login_expiry", Date.now() + 7*24*60*60*1000);
+    
+    // 临时提示，等下换成真正的 CSV 核对
+    alert("正在核对：" + loginid + "\n密码：" + pwd + "\n\n核对成功后会记住登录状态7天！");
 }
+
+// 页面加载时检查登录状态（其他页面也可以用这一段来判断要不要显示受保护内容）
+function checkLoginStatus(){
+    const isLoggedIn = localStorage.getItem("is_logged_in");
+    const expiry = localStorage.getItem("login_expiry");
+    
+    if(isLoggedIn === "true" && expiry && Date.now() < parseInt(expiry)){
+        // ✅ 已登录且未过期
+        console.log("已登录");
+    } else {
+        // ❌ 未登录或已过期，清除状态
+        localStorage.removeItem("is_logged_in");
+        localStorage.removeItem("login_expiry");
+    }
+}
+checkLoginStatus();
 </script>
 </body>
 </html>
