@@ -234,7 +234,6 @@ h2{
 
 /* 手机：相片整套隐藏 */
 @media (max-width:600px){
-    .photo-section{display:none !important;}
     .photo-link-cell{display:none !important;}
     .info-container{flex-direction:column;}
 }
@@ -304,7 +303,6 @@ h2{
     <a href="#" class="btn btn-primary" id="addPhotoLink">增加相片</a>
     <div class="btn-group-right">
         <a href="#" class="btn btn-primary" id="modifyLink">修改资料</a>
-        <a href="#" class="btn btn-primary" id="addPersonLink">➕ 添加子孙</a>
     </div>
 </div>
 
@@ -532,15 +530,6 @@ window.onload = async function(){
         console.error("相片CSV读取失败：", errPhoto);
     }
 };
-
-document.getElementById("addPersonLink").addEventListener("click", function(){
-    if(currentPersonId && people[currentPersonId]){
-        const p = people[currentPersonId];
-        window.location.href = 'add.html?fatherId=' + encodeURIComponent(currentPersonId) + '&fatherName=' + encodeURIComponent(p.name) + '&fatherGen=' + encodeURIComponent(p.gen);
-    }else{
-        alert('请先等待页面加载完成');
-    }
-});
 
 document.getElementById("modifyLink").addEventListener("click", function(){
     if(currentPersonId){
