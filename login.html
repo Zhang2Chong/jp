@@ -19,17 +19,50 @@ body{
 h2{
     text-align:center;
     margin-bottom:30px;
+    color:#ff9f29;
+    font-size:28px;
 }
 .form-box{
     background:#2a2a2a;
     padding:24px;
     border-radius:12px;
 }
+.row-two{
+    display:flex;
+    gap:12px;
+    margin:12px 0 20px;
+}
+.row-two div{
+    flex:1;
+}
+label{
+    display:block;
+    margin-bottom:6px;
+    font-size:15px;
+}
 input{
     width:100%;
     padding:12px;
-    margin:12px 0 20px;
     font-size:16px;
+    border-radius:6px;
+    border:none;
+}
+.readonly-box{
+    background:#444;
+    color:#facc54;
+    padding:12px;
+    font-size:16px;
+    border-radius:6px;
+}
+.loginid-display{
+    background:#383838;
+    padding:12px;
+    margin:12px 0 20px;
+    border-radius:6px;
+    border-left:3px solid #ff9f29;
+    font-size:18px;
+    color:#ff9f29;
+    font-weight:bold;
 }
 button{
     width:100%;
@@ -37,9 +70,13 @@ button{
     background:#ff9f29;
     color:#000;
     font-size:18px;
+    font-weight:bold;
     border:none;
     border-radius:8px;
     cursor:pointer;
+}
+button:hover{
+    background:#e68e20;
 }
 .link{
     text-align:center;
@@ -49,32 +86,77 @@ a{
     color:#ff9f29;
     text-decoration:none;
 }
+.tip{
+    font-size:13px;
+    color:#999;
+    margin-top:6px;
+}
 </style>
 </head>
 <body>
 <div class="wrapper">
     <div class="form-box">
-        <h2>登录</h2>
-        <label>Login ID</label>
-        <input type="text" id="loginid" placeholder="例如：2185A">
+        <h2>登 录</h2>
+
+        <div class="row-two">
+            <div>
+                <label>你是第几代？</label>
+                <input type="text" id="generation" placeholder="例如：21" oninput="buildLoginID()">
+            </div>
+            <div>
+                <label>你的名字</label>
+                <input type="text" id="yourname" placeholder="例如：张官来" oninput="buildLoginID()">
+            </div>
+        </div>
+
+        <label>你的 Login ID</label>
+        <div class="loginid-display" id="loginid-preview">👉 请先填写上面两代资料</div>
+        <div class="tip">💡 Login ID 会在你注册时生成，请记住它！</div>
+
         <label>密码</label>
         <input type="password" id="password" placeholder="输入你的密码">
+
         <button onclick="doLogin()">登录</button>
+
         <div class="link">
             <a href="register.html">还没有账号？点击这里注册</a>
         </div>
     </div>
 </div>
+
 <script>
-function doLogin(){
-    var lid = document.getElementById("loginid").value.trim();
-    var pwd = document.getElementById("password").value;
-    if(lid === "" || pwd === ""){
-        alert("请输入 Login ID 和密码！");
+// 这个函数先预留着，等你连去 FamilyList.csv 查 Person_ID
+function buildLoginID(){
+    var gen = document.getElementById("generation").value.trim();
+    var name = document.getElementById("yourname").value.trim();
+    var preview = document.getElementById("loginid-preview");
+    
+    if(gen === "" || name === ""){
+        preview.innerHTML = "👉 请先填写上面两代资料";
         return;
     }
-    // 这里之后再连接到你的 Python / CSV 去核对账号
-    alert("正在提交登录：" + lid);
+    
+    // ⚠️ 这里只是示范！等下你要改成：
+    // 去 FamilyList.csv 找到「第X代 + 名字」→ 拿到 Person_ID → 拼出：世代+Person_ID+A
+    // 现在先显示提示文字给你看
+    preview.innerHTML = "✅ 请到注册页面确认你的完整 Login ID";
+}
+
+function doLogin(){
+    var loginid = prompt("请输入你注册时得到的完整 Login ID：");
+    var pwd = document.getElementById("password").value;
+    
+    if(!loginid || loginid.trim() === ""){
+        alert("请输入你的 Login ID！\n(例如：2185A)");
+        return;
+    }
+    if(pwd === ""){
+        alert("请输入密码！");
+        return;
+    }
+    
+    // 这里之后再连接 Accounts.csv 核对账号密码
+    alert("正在登录：" + loginid);
 }
 </script>
 </body>
