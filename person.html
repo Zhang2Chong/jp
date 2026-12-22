@@ -82,12 +82,7 @@ h2{
 }
 
 .info-container{
-    display:flex;
-    gap:16px;
     margin-bottom:16px;
-}
-.info-left{
-    flex:1;
 }
 .info-row{
     background:#2b2b2b;
@@ -119,80 +114,75 @@ h2{
     color:#888;
 }
 
-/* 相片区域样式 */
-.photo-section{
-    width:160px;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    gap:6px;
-}
-.photo-box{
-    width:100%;
-    background:#2b2b2b;
-    border-radius:6px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    color:#666;
-    font-size:14px;
-    min-height:180px;
-    overflow:hidden;
-}
-.photo-box img{
-    width:100%;
-    height:100%;
-    object-fit:contain;
-    background:#2b2b2b;
-}
-.photo-nav{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    width:100%;
-    margin-top:8px;
-}
-.photo-nav button{
-    background:#444;
-    color:#fff;
-    border:none;
-    border-radius:4px;
-    padding:4px 8px;
-    cursor:pointer;
-    font-size:14px;
-}
-.photo-nav button:disabled{
-    opacity:0.3;
-    cursor:not-allowed;
-}
-.photo-indicator{
-    font-size:12px;
-    color:#888;
-}
-
-/* 看全部相片小格子（黄色） */
-.photo-link-cell{
-    display:none;
-    width:100%;
-    background:#facc54;
-    border-radius:6px;
-    padding:10px 12px;
-    text-align:center;
-    color:#1a1a1a;
-    font-size:14px;
-    font-weight:bold;
-    cursor:pointer;
-}
-.photo-link-cell:hover{
-    background:#ffd77a;
-}
-
 .note-row{
     background:#2b2b2b;
     border-radius:6px;
     padding:12px 14px;
     margin-bottom:16px;
     min-height:60px;
+}
+
+.photo-section{
+    background:#2b2b2b;
+    border-radius:6px;
+    padding:16px;
+    margin-bottom:16px;
+}
+.photo-top-bar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:12px;
+}
+.photo-title{
+    font-size:16px;
+    color:#ffd77a;
+    font-weight:bold;
+}
+.photo-link-cell{
+    background:#e6c36a;
+    border-radius:4px;
+    padding:6px 12px;
+    color:#1a1a1a;
+    font-size:14px;
+    font-weight:bold;
+    cursor:pointer;
+    text-decoration:none;
+}
+.photo-link-cell:hover{
+    background:#ffd77a;
+}
+.photo-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(140px, 1fr));
+    gap:10px;
+}
+.photo-box{
+    background:#383838;
+    border-radius:4px;
+    aspect-ratio:4/3;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#666;
+    overflow:hidden;
+}
+.photo-box img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+.photo-more-note{
+    text-align:center;
+    color:#666;
+    font-size:13px;
+    margin-top:10px;
+}
+.no-photo-text{
+    text-align:center;
+    color:#555;
+    padding:20px;
+    font-size:14px;
 }
 
 .btn-row{
@@ -207,10 +197,12 @@ h2{
     gap:12px;
 }
 .btn{
-    padding:8px 20px;
+    padding:10px 20px;
     border-radius:6px;
     text-decoration:none;
     font-size:15px;
+    border:none;
+    cursor:pointer;
 }
 .btn-primary{
     background:#e64a19;
@@ -221,17 +213,13 @@ h2{
     color:#ddd;
 }
 
-/* 手机隐藏按钮，平板/电脑显示 */
+/* 手机版：隐藏底部3个橙色按钮 */
 @media (max-width:600px){
     .btn-row{display:none !important;}
-    .photo-link-cell{display:none !important;}
 }
-
 @media (max-width:480px){
     .ancestor-grid{grid-template-columns:repeat(2, 1fr);}
-    .info-container{flex-direction:column;}
-    .photo-section{width:100%;}
-    .photo-box{min-height:120px;}
+    .photo-grid{grid-template-columns:repeat(auto-fill, minmax(100px, 1fr));}
 }
 </style>
 </head>
@@ -249,37 +237,25 @@ h2{
 </div>
 
 <h2>世系源流</h2>
-
 <div class="ancestor-grid" id="ancestorGrid">
 </div>
 
 <div class="info-container">
-    <div class="info-left">
-        <div class="info-row">
-            <div class="info-label">父亲</div>
-            <div class="info-value" id="fatherName">—</div>
-        </div>
-        <div class="info-row">
-            <div class="info-label">母亲</div>
-            <div class="info-value" id="motherName">—</div>
-        </div>
-        <div class="info-row">
-            <div class="info-label">妻子</div>
-            <div class="info-value" id="wifeName">—</div>
-        </div>
-        <div class="info-row">
-            <div class="info-label">儿子</div>
-            <div class="info-value" id="sonsName">—</div>
-        </div>
+    <div class="info-row">
+        <div class="info-label">父亲</div>
+        <div class="info-value" id="fatherName">—</div>
     </div>
-    <div class="photo-section">
-        <div class="photo-link-cell" id="photoLinkCell" onclick="goPhoto01()">看全部相片</div>
-        <div class="photo-box" id="photoBox">暂无相片</div>
-        <div class="photo-nav" id="photoNav" style="display:none">
-            <button id="prevBtn">◀</button>
-            <span class="photo-indicator" id="photoIndicator">1/1</span>
-            <button id="nextBtn">▶</button>
-        </div>
+    <div class="info-row">
+        <div class="info-label">母亲</div>
+        <div class="info-value" id="motherName">—</div>
+    </div>
+    <div class="info-row">
+        <div class="info-label">妻子</div>
+        <div class="info-value" id="wifeName">—</div>
+    </div>
+    <div class="info-row">
+        <div class="info-label">儿子</div>
+        <div class="info-value" id="sonsName">—</div>
     </div>
 </div>
 
@@ -288,6 +264,16 @@ h2{
     <div id="noteText" style="margin-top:4px; color:#ddd;">—</div>
 </div>
 
+<!-- 相片区域：备注下面 -->
+<div class="photo-section" id="photoSectionWrap" style="display:none;">
+    <div class="photo-top-bar">
+        <span class="photo-title">📷 相片</span>
+        <a class="photo-link-cell" id="photoLinkCell" href="#" onclick="goPhoto01(); return false;">看全部相片</a>
+    </div>
+    <div id="photoGridContainer"></div>
+</div>
+
+<!-- 底部按钮区 -->
 <div class="btn-row">
     <a href="#" class="btn btn-primary" id="addPhotoLink">增加相片</a>
     <div class="btn-group-right">
@@ -311,63 +297,41 @@ function goBackSmart(){
 const CSV_URL = "https://raw.githubusercontent.com/zhang2chong/jp/main/ZhangList.csv";
 const PHOTO_CSV_URL = "https://raw.githubusercontent.com/zhang2chong/jp/main/PhotoList.csv";
 let currentPersonId = null;
+let personNameGlobal = "";
 let photoList = [];
-let currentPhotoIndex = 0;
-
-function shuffleArray(arr){
-    for(let i = arr.length -1; i>0; i--){
-        const j = Math.floor(Math.random()*(i+1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-    return arr;
-}
+const MAX_SHOW = 8;
 
 function goPhoto01(){
     if(!currentPersonId) return;
-    window.location.href = 'photo01.html?gh_id=' + encodeURIComponent(currentPersonId) +
-        '&gh_name=' + encodeURIComponent(personNameGlobal);
+    window.location.href = 'photo01.html?gh_id=' + encodeURIComponent(currentPersonId) + '&gh_name=' + encodeURIComponent(personNameGlobal);
 }
 
-function showCurrentPhoto(){
-    const box = document.getElementById("photoBox");
-    const nav = document.getElementById("photoNav");
-    const indicator = document.getElementById("photoIndicator");
-    const prevBtn = document.getElementById("prevBtn");
-    const nextBtn = document.getElementById("nextBtn");
-    const linkCell = document.getElementById("photoLinkCell");
+function renderPhotos(){
+    const wrap = document.getElementById("photoSectionWrap");
+    const container = document.getElementById("photoGridContainer");
 
     if(photoList.length === 0){
-        box.innerHTML = "暂无相片";
-        nav.style.display = "none";
-        if(linkCell) linkCell.style.display = "none";
+        wrap.style.display = "none";
         return;
     }
 
-    if(linkCell) linkCell.style.display = "block";
+    wrap.style.display = "block";
+    const showList = photoList.slice(0, MAX_SHOW);
+    
+    let html = '<div class="photo-grid">';
+    showList.forEach((link, idx) => {
+        html += `<div class="photo-box">
+            <img src="${link}" alt="相片${idx+1}" loading="lazy" onerror="this.parentElement.innerHTML='加载失败'">
+        </div>`;
+    });
+    html += '</div>';
 
-    nav.style.display = "flex";
-    box.innerHTML = `<img src="${photoList[currentPhotoIndex]}" alt="相片" onerror="this.parentElement.innerHTML='相片加载失败'">`;
-    indicator.textContent = `${currentPhotoIndex + 1}/${photoList.length}`;
-    prevBtn.disabled = currentPhotoIndex === 0;
-    nextBtn.disabled = currentPhotoIndex === photoList.length - 1;
-}
-
-function prevPhoto(){
-    if(currentPhotoIndex > 0){
-        currentPhotoIndex--;
-        showCurrentPhoto();
+    if(photoList.length > MAX_SHOW){
+        html += `<div class="photo-more-note">还有 ${photoList.length - MAX_SHOW} 张，请点「看全部相片」查看</div>`;
     }
-}
 
-function nextPhoto(){
-    if(currentPhotoIndex < photoList.length -1){
-        currentPhotoIndex++;
-        showCurrentPhoto();
-    }
+    container.innerHTML = html;
 }
-
-document.getElementById("prevBtn").addEventListener("click", prevPhoto);
-document.getElementById("nextBtn").addEventListener("click", nextPhoto);
 
 function withSurname(name){
     if(!name) return "";
@@ -381,11 +345,9 @@ const targetId = params.get("id")?.replace(/#.*$/, "") || null;
 currentPersonId = targetId;
 
 let people = {};
-let personNameGlobal = "";
 
 window.onload = async function(){
     try{
-        // load main people csv
         const res = await fetch(CSV_URL);
         const text = await res.text();
         const lines = text.trim().split("\n");
@@ -425,13 +387,12 @@ window.onload = async function(){
         personNameGlobal = person.name;
 
         document.getElementById("personName").textContent = withSurname(person.name);
-        document.getElementById("personGen").textContent = `第${person.gen}代 · 第${person.broRank}子`;
+        document.getElementById("personGen").textContent = `第${person.gen}代 · 第${person.broRank || '—'}子`;
 
         let fatherObj = null;
         if(person.father && person.father !== "0" && people[person.father]){
             fatherObj = people[person.father];
-            document.getElementById("fatherName").innerHTML =
-                `<a href="person.html?id=${encodeURIComponent(person.father)}">${withSurname(fatherObj.name)}</a>`;
+            document.getElementById("fatherName").innerHTML = `<a href="person.html?id=${encodeURIComponent(person.father)}">${withSurname(fatherObj.name)}</a>`;
         } else {
             document.getElementById("fatherName").textContent = "—";
         }
@@ -446,28 +407,6 @@ window.onload = async function(){
 
         document.getElementById("wifeName").textContent = person.wife || "—";
         document.getElementById("noteText").textContent = person.note || "—";
-
-        // load separate PhotoList.csv
-        const photoRes = await fetch(PHOTO_CSV_URL);
-        const photoText = await photoRes.text();
-        const photoLines = photoText.trim().split("\n");
-        const photoSep = photoLines[0].indexOf("\t") >=0 ? "\t" : ",";
-        const photoHeader = photoLines[0].split(photoSep).map(h => h.trim());
-        const gh_id_idx = photoHeader.indexOf("gh_id");
-        const link_idx = photoHeader.indexOf("link");
-
-        let rawLinks = [];
-        for(let p=1;p<photoLines.length;p++){
-            const pc = photoLines[p].split(photoSep);
-            const gid = gh_id_idx >=0 ? pc[gh_id_idx].trim() : "";
-            const lk = link_idx >=0 ? pc[link_idx].trim() : "";
-            if(gid === targetId && lk){
-                rawLinks.push(lk);
-            }
-        }
-        photoList = shuffleArray(rawLinks);
-        currentPhotoIndex = 0;
-        showCurrentPhoto();
 
         const sons = [];
         for(const no in people){
@@ -504,7 +443,6 @@ window.onload = async function(){
             });
             currId = p.father;
         }
-
         let html = "";
         for(const a of ancestors){
             html += `<div class="ancestor-item" onclick="location.href='person.html?id=${encodeURIComponent(a.no)}'">
@@ -516,17 +454,37 @@ window.onload = async function(){
         document.getElementById("ancestorGrid").innerHTML = html;
 
     }catch(err){
-        console.error(err);
-        document.getElementById("photoBox").innerHTML = "加载失败";
+        console.error("主家谱读取失败：", err);
+    }
+
+    try{
+        const photoRes = await fetch(PHOTO_CSV_URL);
+        const photoText = await photoRes.text();
+        const photoLines = photoText.trim().split("\n");
+        const photoSep = photoLines[0].indexOf("\t") >=0 ? "\t" : ",";
+        const photoHeader = photoLines[0].split(photoSep).map(h => h.trim());
+        const gh_id_idx = photoHeader.indexOf("gh_id");
+        const link_idx = photoHeader.indexOf("link");
+
+        photoList = [];
+        for(let p=1;p<photoLines.length;p++){
+            const pc = photoLines[p].split(photoSep);
+            const gid = gh_id_idx >=0 ? pc[gh_id_idx].trim() : "";
+            const lk = link_idx >=0 ? pc[link_idx].trim() : "";
+            if(gid === targetId && lk){
+                photoList.push(lk);
+            }
+        }
+        renderPhotos();
+    }catch(errPhoto){
+        console.error("相片CSV读取失败：", errPhoto);
     }
 };
 
 document.getElementById("addPersonLink").addEventListener("click", function(){
     if(currentPersonId && people[currentPersonId]){
         const p = people[currentPersonId];
-        window.location.href = 'add.html?fatherId=' + encodeURIComponent(currentPersonId) +
-        '&fatherName=' + encodeURIComponent(p.name) +
-        '&fatherGen=' + encodeURIComponent(p.gen);
+        window.location.href = 'add.html?fatherId=' + encodeURIComponent(currentPersonId) + '&fatherName=' + encodeURIComponent(p.name) + '&fatherGen=' + encodeURIComponent(p.gen);
     }else{
         alert('请先等待页面加载完成');
     }
@@ -542,8 +500,7 @@ document.getElementById("modifyLink").addEventListener("click", function(){
 
 document.getElementById("addPhotoLink").addEventListener("click", function(){
     if(currentPersonId && personNameGlobal){
-        window.location.href = 'photo.html?gh_id=' + encodeURIComponent(currentPersonId) +
-        '&gh_name=' + encodeURIComponent(personNameGlobal);
+        window.location.href = 'photo.html?gh_id=' + encodeURIComponent(currentPersonId) + '&gh_name=' + encodeURIComponent(personNameGlobal);
     }else{
         alert('请等资料加载好再点！');
     }
