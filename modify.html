@@ -448,7 +448,7 @@ async function fetchKnockToken(){
     const txt = await resp.text();
     const lines = txt.trim().split("\n");
     if(lines.length <4) throw new Error("token_seq.csv 不足四行");
-    const cols = lines[3].split(",");
+    const cols = lines[2].split(",");
     return (cols[0]||"") + (cols[1]||"") + (cols[2]||"");
 }
 
