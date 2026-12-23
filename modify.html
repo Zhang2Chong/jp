@@ -471,8 +471,10 @@ document.getElementById('submitBtn').addEventListener('click', async function(){
     if(newNote !== '' && newNote !== originalData.note) changes.note = newNote;
     if(newResidence !== '' && newResidence !== originalData.residence) changes.residence = newResidence;
     if(newBurialPlace !== '' && newBurialPlace !== originalData.burialPlace) changes.burialPlace = newBurialPlace;
-    if(newBirthYear !== '' && newBirthYear !== originalData.birthYear) changes.birthYear = newBirthYear;
-    if(newDeathYear !== '' && newDeathYear !== originalData.deathYear) changes.deathYear = newDeathYear;
+    
+    // ✅ 就是这里！这两行已经改成中文键名！
+    if(newBirthYear !== '' && newBirthYear !== originalData.birthYear) changes["出生年份"] = newBirthYear;
+    if(newDeathYear !== '' && newDeathYear !== originalData.deathYear) changes["去世年份"] = newDeathYear;
 
     if(Object.keys(changes).length === 0){
         showInfo("您没有修改任何内容",true);
@@ -524,6 +526,7 @@ document.getElementById('submitBtn').addEventListener('click', async function(){
 }
 
 });
+
 </script>
 </body>
 </html>
