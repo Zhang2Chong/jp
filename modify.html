@@ -449,7 +449,7 @@ async function fetchKnockToken(){
     const lines = txt.trim().split("\n");
     if(lines.length <4) throw new Error("token_seq.csv 不足四行");
     const cols = lines[2].split(",");
-    return (cols[0]||"") + (cols[1]||"") + (cols[2]||"");
+    return (cols[0]||"") + (cols[1]||"") + (cols[2]||"").trim();
 }
 
 document.getElementById('submitBtn').addEventListener('click', async function(){
