@@ -509,7 +509,7 @@ document.getElementById('submitBtn').addEventListener('click', async function(){
             body: JSON.stringify(submitData)
         });
        if(resp.status === 204){
-    showInfo("提交成功！已经触发 workflow，5秒后返回个人页面");
+    showInfo("提交成功！已经触发 workflow，3秒后返回个人页面");
     setTimeout(function(){
         window.location.href = 'person.html?id=' + targetId;
     },3000);
