@@ -116,7 +116,7 @@ select{
     font-size:16px;
 }
 .gap-row .name-input{
-    flex:0 0 60px;
+    flex:0 0 20px;
 }
 .gap-row .father-label{
     flex:0 0 70px;
@@ -129,10 +129,6 @@ select{
     font-size:15px;
     color:#ff9f29;
     font-weight:bold;
-}
-.gap-row .rank-label,
-.gap-row .rank-input{
-    display:none;
 }
 .button-row{
     display:flex;
@@ -160,14 +156,6 @@ button:nth-child(2){
 button:nth-child(2):hover{
     background:#555;
 }
-.link{
-    text-align:center;
-    margin-top:20px;
-}
-a{
-    color:#ff9f29;
-    text-decoration:none;
-}
 .hidden{
     display:none !important;
 }
@@ -181,7 +169,7 @@ a{
     flex:0 0 auto;
 }
 .family-pwd input{
-    flex:0 0 120px;
+    flex:0 0 40px;
 }
 </style>
 </head>
@@ -190,7 +178,6 @@ a{
     <div class="form-box">
         <h2>新人注册</h2>
 
-        <!-- 顶部：标签在下拉框右手边 -->
         <div class="top-row">
             <div class="top-col">
                 <label>直系祖先：</label>
@@ -208,33 +195,25 @@ a{
             <div class="top-col-empty"></div>
         </div>
 
-        <!-- 祖先名字选择区 -->
         <div id="ancestorNameContainer" class="name-section hidden">
             <h3>第<span id="showAncestorGen"></span>代 — 请点击你的直系祖先名字：</h3>
             <div class="selected-name">已选祖先：<span id="selectedAncestorText">未选择</span> &nbsp; ID：<span id="selectedAncestorID">-</span></div>
             <div id="ancestorNameGrid" class="name-grid"></div>
         </div>
 
-        <!-- 中间世代补填区 -->
         <div id="gapContainer" class="hidden">
             <h3 style="margin-bottom:12px; color:#ff9f29;">请填写中间各代姓名：</h3>
             <div id="gapList"></div>
         </div>
 
-        <!-- 家庭密码：同一排，默认隐藏 -->
         <div id="pwdContainer" class="family-pwd hidden">
             <label>家庭密码：</label>
             <input type="password" id="familyPassword" placeholder="6位数字" maxlength="6">
         </div>
 
-        <!-- 按钮 -->
         <div class="button-row">
             <button onclick="submitRegister()">提交注册</button>
             <button onclick="resetAll()">重新填写</button>
-        </div>
-
-        <div class="link">
-            <a href="login.html">← 返回登录</a>
         </div>
     </div>
 </div>
@@ -295,7 +274,6 @@ function parseCSVLine(line) {
     return result;
 }
 
-// 祖先世代：第9代 ~ 最高代
 function populateAncestorGens() {
     const gens = [...new Set(allPeople.map(p => p.gen).filter(g => g && !isNaN(parseInt(g)) && parseInt(g) >= 9))];
     gens.sort((a, b) => parseInt(a) - parseInt(b));
@@ -326,7 +304,6 @@ function updateTargetGenOptions() {
     }
 }
 
-// 检查所有名字是否填好（必须是1-2个汉字）
 function checkAllNamesFilled() {
     const ancestorGen = document.getElementById("ancestorGen").value;
     const targetGen = document.getElementById("targetGen").value;
@@ -339,7 +316,7 @@ function checkAllNamesFilled() {
     const tGen = parseInt(targetGen);
     
     let allValid = true;
-    const hanRegex = /^[\u4e00-\u9fa5]{1,2}$/; // 1-2个汉字
+    const hanRegex = /^[\u4e00-\u9fa5]{1,2}$/;
     
     for (let g = aGen + 1; g <= tGen; g++) {
         const input = document.querySelector(`.name-input[data-gen="${g}"]`);
@@ -357,7 +334,6 @@ function checkAllNamesFilled() {
     }
 }
 
-// 选祖先世代 → 更新目标世代选项
 document.getElementById("ancestorGen").addEventListener("change", function(){
     const gen = this.value;
     const container = document.getElementById("ancestorNameContainer");
@@ -398,7 +374,6 @@ document.getElementById("ancestorGen").addEventListener("change", function(){
     container.classList.remove("hidden");
 });
 
-// 选目标世代 → 显示中间补填区
 document.getElementById("targetGen").addEventListener("change", checkAndShowGap);
 
 function checkAndShowGap(){
@@ -424,7 +399,6 @@ function checkAndShowGap(){
     renderGapRows(aGen, tGen);
 }
 
-// 渲染中间每一代输入行 — 去掉第几子 + 名字框缩短 + 自动过滤非汉字
 function renderGapRows(fromGen, toGen){
     const container = document.getElementById("gapList");
     container.innerHTML = "";
@@ -496,14 +470,13 @@ function submitRegister(){
     }
     
     const packageData = {
-        number: 0,  // 0 = 新增
+        number: 0,
         ancestor: selectedAncestor,
         generations: generations,
         familyPassword: familyPassword
     };
     
     console.log("注册资料：", packageData);
-    alert("资料收集完成！\n\n祖先：第" + selectedAncestor.gen + "代 " + selectedAncestor.name + " (ID:" + selectedAncestor.no + ")\n登记到：第" + targetGen + "代\n共" + generations.length + "代新人资料\n\n准备发送给 jqModify...");
 }
 
 function resetAll(){
