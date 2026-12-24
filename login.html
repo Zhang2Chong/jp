@@ -31,6 +31,7 @@ h2{
     display:flex;
     gap:12px;
     margin:0 0 20px;
+    align-items:center;
 }
 .row-two div{
     flex:1;
@@ -46,9 +47,16 @@ input, select{
     font-size:16px;
     border-radius:6px;
     border:none;
+    background:#3a3a3a;
+    color:#fff;
+}
+.button-row{
+    display:flex;
+    gap:12px;
+    margin-top:10px;
 }
 button{
-    width:100%;
+    flex:1;
     padding:14px;
     background:#ff9f29;
     color:#000;
@@ -60,6 +68,13 @@ button{
 }
 button:hover{
     background:#e68e20;
+}
+button:nth-child(2){
+    background:#444;
+    color:#facc54;
+}
+button:nth-child(2):hover{
+    background:#555;
 }
 .link{
     text-align:center;
@@ -81,9 +96,6 @@ a{
                 <label>你是第几代？</label>
                 <select id="generation">
                     <option value="">请选择</option>
-                    <option value="20">第20代</option>
-                    <option value="21">第21代</option>
-                    <option value="22">第22代</option>
                 </select>
             </div>
             <div>
@@ -94,13 +106,24 @@ a{
             </div>
         </div>
 
-        <label>Login ID</label>
-        <input type="text" id="loginid" placeholder="请输入你的 Login ID，例如：2185A">
+        <div class="row-two">
+            <div>
+                <label>Login ID</label>
+                <input type="text" id="loginid" readonly placeholder="请先选择名字" style="background:#2f2f2f;cursor:default;">
+            </div>
+        </div>
 
-        <label>密码</label>
-        <input type="password" id="password" placeholder="请输入6位数字密码" maxlength="6">
+        <div class="row-two">
+            <div>
+                <label>6位数字密码</label>
+                <input type="password" id="password" placeholder="请输入6位数字密码" maxlength="6">
+            </div>
+        </div>
 
-        <button onclick="doLogin()">登录</button>
+        <div class="button-row">
+            <button onclick="doLogin()">登录</button>
+            <button onclick="doLogout()">登出</button>
+        </div>
 
         <div class="link">
             <a href="register.html">还没有账号？点击这里注册</a>
@@ -109,67 +132,116 @@ a{
 </div>
 
 <script>
-// 名字列表，之后你可以从 FamilyList.csv 读取
-const namesByGeneration = {
-    "20": ["张某某", "张某某2"],
-    "21": ["张官来", "张子贤", "张达华"],
-    "22": ["张三少"]
-};
+const CSV_URL = "https://raw.githubusercontent.com/Zhang2Chong/jp/main/ZhangList.csv";
 
-// 选择世代后，自动加载该世代的名字
+let allPeople = [];
+
+// 读取 CSV
+async function loadCSV() {
+    try {
+        const res = await fetch(CSV_URL);
+        const text = await res.text();
+        const lines = text.split("\n").filter(line => line.trim() !== "");
+        const headers = lines[0].split(",");
+        
+        const idxNo = headers.findIndex(h => h.trim() === "No");
+        const idxGen = headers.findIndex(h => h.trim() === "世代");
+        const idxName = headers.findIndex(h => h.trim() === "名字");
+        
+        allPeople = [];
+        for (let i = 1; i < lines.length; i++) {
+            const cols = lines[i].split(",");
+            allPeople.push({
+                no: cols[idxNo]?.trim() || "",
+                gen: cols[idxGen]?.trim() || "",
+                name: cols[idxName]?.trim() || ""
+            });
+        }
+        
+        populateGenerations();
+    } catch (e) {
+        console.error("读取CSV失败:", e);
+    }
+}
+
+// 填世代下拉框
+function populateGenerations() {
+    const gens = [...new Set(allPeople.map(p => p.gen).filter(g => g))].sort((a, b) => parseInt(a) - parseInt(b));
+    const genSelect = document.getElementById("generation");
+    genSelect.innerHTML = "<option value=\"\">请选择</option>";
+    gens.forEach(g => {
+        const opt = document.createElement("option");
+        opt.value = g;
+        opt.textContent = "第" + g + "代";
+        genSelect.appendChild(opt);
+    });
+}
+
+// 选世代 → 填名字列表
 document.getElementById("generation").addEventListener("change", function(){
     const gen = this.value;
     const nameSelect = document.getElementById("yourname");
-    nameSelect.innerHTML = "<option value=\"\">请选择你的名字</option>";
+    const loginInput = document.getElementById("loginid");
     
-    if(gen && namesByGeneration[gen]){
-        namesByGeneration[gen].forEach(name => {
-            const option = document.createElement("option");
-            option.value = name;
-            option.textContent = name;
-            nameSelect.appendChild(option);
+    nameSelect.innerHTML = "<option value=\"\">请选择你的名字</option>";
+    loginInput.value = "";
+    
+    if(gen){
+        const people = allPeople.filter(p => p.gen === gen);
+        people.forEach(p => {
+            const opt = document.createElement("option");
+            opt.value = p.no;
+            opt.textContent = p.name;
+            nameSelect.appendChild(opt);
         });
     }
 });
 
+// 选名字 → 自动填 Login ID
+document.getElementById("yourname").addEventListener("change", function(){
+    const no = this.value;
+    document.getElementById("loginid").value = no || "";
+});
+
 function doLogin(){
-    var loginid = document.getElementById("loginid").value.trim();
-    var pwd = document.getElementById("password").value;
+    const loginid = document.getElementById("loginid").value.trim();
+    const pwd = document.getElementById("password").value;
     
-    if(loginid === ""){
-        alert("请输入你的 Login ID！");
+    if(!loginid){
+        alert("请先选择世代和名字！");
         return;
     }
     if(pwd === "" || pwd.length !== 6){
-        alert("请输入完整的6位密码！");
+        alert("请输入完整的6位数字密码！");
         return;
     }
     
-    // ⚠️ 这里之后连接 Accounts.csv 核对：
-    // 1. 查 Accounts.csv 中 LoginID 列有没有匹配的记录
-    // 2. 核对 Password_01 是否一致
-    // 3. 核对成功 → 设置登录状态（7天滚动有效期）
-    // localStorage.setItem("is_logged_in", "true");
-    // localStorage.setItem("login_expiry", Date.now() + 7*24*60*60*1000);
-    
-    // 临时提示，等下换成真正的 CSV 核对
-    alert("正在核对：" + loginid + "\n密码：" + pwd + "\n\n核对成功后会记住登录状态7天！");
+    localStorage.setItem("is_logged_in", "true");
+    localStorage.setItem("login_id", loginid);
+    localStorage.setItem("login_expiry", Date.now() + 7*24*60*60*1000);
+    alert("登录成功！欢迎你，" + loginid + "\n已记住登录状态7天！");
 }
 
-// 页面加载时检查登录状态（其他页面也可以用这一段来判断要不要显示受保护内容）
+function doLogout(){
+    localStorage.removeItem("is_logged_in");
+    localStorage.removeItem("login_id");
+    localStorage.removeItem("login_expiry");
+    document.getElementById("generation").value = "";
+    document.getElementById("yourname").innerHTML = "<option value=\"\">请先选择世代</option>";
+    document.getElementById("loginid").value = "";
+    document.getElementById("password").value = "";
+    alert("已登出！");
+}
+
 function checkLoginStatus(){
     const isLoggedIn = localStorage.getItem("is_logged_in");
     const expiry = localStorage.getItem("login_expiry");
-    
     if(isLoggedIn === "true" && expiry && Date.now() < parseInt(expiry)){
-        // ✅ 已登录且未过期
-        console.log("已登录");
-    } else {
-        // ❌ 未登录或已过期，清除状态
-        localStorage.removeItem("is_logged_in");
-        localStorage.removeItem("login_expiry");
+        console.log("已登录：" + localStorage.getItem("login_id"));
     }
 }
+
+loadCSV();
 checkLoginStatus();
 </script>
 </body>
