@@ -136,9 +136,10 @@ async function loadCSV() {
         const lines = text.split("\n").filter(line => line.trim() !== "");
         if (lines.length < 2) return;
         
-        const headers = lines[0].split(",").map(h => h.trim());
-        const idxGen = headers.findIndex(h => h === "世代");
-        const idxName = headers.findIndex(h => h === "名字");
+        const headers = parseCSVLine(lines[0]);
+        const idxGen = headers.findIndex(h => h.trim() === "世代");
+        const idxName = headers.findIndex(h => h.trim() === "姓名");
+        const idxNo = headers.findIndex(h => h.trim() === "No");
         
         allPeople = [];
         for (let i = 1; i < lines.length; i++) {
@@ -146,7 +147,8 @@ async function loadCSV() {
             if (cols.length < Math.max(idxGen, idxName) + 1) continue;
             allPeople.push({
                 gen: cols[idxGen]?.trim() || "",
-                name: cols[idxName]?.trim() || ""
+                name: cols[idxName]?.trim() || "",
+                no: cols[idxNo]?.trim() || ""
             });
         }
         
@@ -156,7 +158,7 @@ async function loadCSV() {
     }
 }
 
-// 简单解析CSV行
+// 正确解析CSV行（处理含逗号的引号内容）
 function parseCSVLine(line) {
     const result = [];
     let current = "";
@@ -190,19 +192,19 @@ function populateGenerations() {
     });
 }
 
-// 选世代 → 只显示该世代的名字
+// 选世代 → 只显示该世代的姓名
 document.getElementById("generation").addEventListener("change", function(){
     const gen = this.value;
     const nameSelect = document.getElementById("yourname");
     nameSelect.innerHTML = "<option value=\"\">请选择你的名字</option>";
     
     if(gen){
-        const names = [...new Set(allPeople.filter(p => p.gen === gen).map(p => p.name).filter(n => n))];
-        names.sort();
-        names.forEach(name => {
+        const people = allPeople.filter(p => p.gen === gen && p.name);
+        people.sort((a, b) => parseInt(a.no) - parseInt(b.no));
+        people.forEach(p => {
             const opt = document.createElement("option");
-            opt.value = name;
-            opt.textContent = name;
+            opt.value = p.no;
+            opt.textContent = p.name;
             nameSelect.appendChild(opt);
         });
     }
@@ -210,7 +212,8 @@ document.getElementById("generation").addEventListener("change", function(){
 
 function doLogin(){
     const gen = document.getElementById("generation").value;
-    const name = document.getElementById("yourname").value;
+    const nameSelect = document.getElementById("yourname");
+    const nameText = nameSelect.options[nameSelect.selectedIndex]?.text || "";
     const loginid = document.getElementById("loginid").value.trim();
     const pwd = document.getElementById("password").value;
     
@@ -218,7 +221,7 @@ function doLogin(){
         alert("请选择你是第几代！");
         return;
     }
-    if(!name){
+    if(!nameSelect.value){
         alert("请选择你的名字！");
         return;
     }
@@ -231,14 +234,13 @@ function doLogin(){
         return;
     }
     
-    // ✅ 登录成功：存入浏览器，有效期7天
     localStorage.setItem("is_logged_in", "true");
     localStorage.setItem("login_gen", gen);
-    localStorage.setItem("login_name", name);
+    localStorage.setItem("login_name", nameText);
     localStorage.setItem("login_id", loginid);
-    localStorage.setItem("login_expiry", Date.now() + 7*24*60*60*1000); // 7天有效期
+    localStorage.setItem("login_expiry", Date.now() + 7*24*60*60*1000);
     
-    alert("登录成功！\n第" + gen + "代 · " + name + "\n有效期7天");
+    alert("登录成功！\n第" + gen + "代 · " + nameText + "\n有效期7天");
 }
 
 function doLogout(){
@@ -256,22 +258,14 @@ function doLogout(){
     alert("已登出！");
 }
 
-// 检查登录状态：页面每次加载自动检查，过期自动清除
 function checkLoginStatus(){
     const isLoggedIn = localStorage.getItem("is_logged_in");
     const expiry = localStorage.getItem("login_expiry");
     
     if(isLoggedIn === "true" && expiry && Date.now() < parseInt(expiry)){
-        // ✅ 还在有效期内
-        const name = localStorage.getItem("login_name");
-        console.log("已登录：" + name);
+        console.log("已登录：" + localStorage.getItem("login_name"));
     } else {
-        // ❌ 过期或未登录，清除干净
-        localStorage.removeItem("is_logged_in");
-        localStorage.removeItem("login_gen");
-        localStorage.removeItem("login_name");
-        localStorage.removeItem("login_id");
-        localStorage.removeItem("login_expiry");
+        localStorage.clear();
     }
 }
 
