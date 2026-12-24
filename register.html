@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>注册</title>
+<title>新人注册</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{
@@ -18,7 +18,7 @@ body{
 }
 h2{
     text-align:center;
-    margin-bottom:30px;
+    margin-bottom:24px;
     color:#ff9f29;
     font-size:28px;
 }
@@ -27,23 +27,22 @@ h2{
     padding:24px;
     border-radius:12px;
 }
-.row-two{
+.top-row{
     display:flex;
-    gap:12px;
-    margin:0 0 20px;
-    align-items:center;
+    gap:24px;
+    margin-bottom:20px;
 }
-.row-two div{
-    flex:1;
+.top-col{
+    flex:0 0 25%;
 }
 label{
     display:block;
     margin-bottom:6px;
     font-size:15px;
 }
-input, select{
+select, input{
     width:100%;
-    padding:12px;
+    padding:10px;
     font-size:16px;
     border-radius:6px;
     border:none;
@@ -81,10 +80,46 @@ input, select{
     color:#000;
     font-weight:bold;
 }
+.selected-name{
+    margin:10px 0;
+    padding:8px 12px;
+    background:#3a3a3a;
+    border-radius:4px;
+    font-size:15px;
+}
+.gap-row{
+    display:flex;
+    gap:8px;
+    align-items:center;
+    margin:8px 0;
+    padding:10px 12px;
+    background:#333;
+    border-radius:6px;
+}
+.gap-row .gen-label{
+    flex:0 0 80px;
+    font-size:15px;
+    color:#ff9f29;
+}
+.gap-row .fixed-name{
+    flex:0 0 30px;
+    font-size:16px;
+}
+.gap-row .name-input{
+    flex:0 0 90px;
+}
+.gap-row .number-label{
+    flex:0 0 60px;
+    font-size:13px;
+    color:#aaa;
+}
+.gap-row .number-input{
+    flex:0 0 60px;
+}
 .button-row{
     display:flex;
     gap:12px;
-    margin-top:20px;
+    margin-top:24px;
 }
 button{
     flex:1;
@@ -118,47 +153,53 @@ a{
 .hidden{
     display:none !important;
 }
-.selected-name{
-    margin:10px 0;
-    padding:8px 12px;
-    background:#3a3a3a;
-    border-radius:4px;
-    font-size:15px;
+.family-pwd{
+    margin-top:20px;
 }
 </style>
 </head>
 <body>
 <div class="wrapper">
     <div class="form-box">
-        <h2>新 人 注 册</h2>
+        <h2>新人注册</h2>
 
-        <div class="row-two">
-            <div>
+        <!-- 顶部两个下拉框，各占1/4宽度 -->
+        <div class="top-row">
+            <div class="top-col">
                 <label>直系祖先是第几代？</label>
                 <select id="ancestorGen">
+                    <option value="">请选择</option>
+                </select>
+            </div>
+            <div class="top-col">
+                <label>你是第几代？</label>
+                <select id="targetGen">
                     <option value="">请选择</option>
                 </select>
             </div>
             <div style="flex:1;"></div>
         </div>
 
+        <!-- 祖先名字选择区 -->
         <div id="ancestorNameContainer" class="name-section hidden">
             <h3>第<span id="showAncestorGen"></span>代 — 请点击你的直系祖先名字：</h3>
-            <div class="selected-name">已选祖先：<span id="selectedAncestorText">未选择</span></div>
+            <div class="selected-name">已选祖先：<span id="selectedAncestorText">未选择</span> &nbsp; ID：<span id="selectedAncestorID">-</span></div>
             <div id="ancestorNameGrid" class="name-grid"></div>
         </div>
 
-        <div id="registerInputContainer" class="hidden">
-            <label>和这位祖先相差几代？</label>
-            <input type="number" id="genDiff" placeholder="例如：相差1代就是他的儿子">
+        <!-- 中间世代补填区 -->
+        <div id="gapContainer" class="hidden">
+            <h3 style="margin-bottom:12px; color:#ff9f29;">请填写中间各代姓名：</h3>
+            <div id="gapList"></div>
+        </div>
 
-            <label>新人姓名</label>
-            <input type="text" id="newName" placeholder="请填写新人的姓名">
-
+        <!-- 家庭密码 -->
+        <div id="pwdContainer" class="family-pwd hidden">
             <label>家庭密码</label>
             <input type="password" id="familyPassword" placeholder="请输入家庭密码">
         </div>
 
+        <!-- 按钮 -->
         <div class="button-row">
             <button onclick="submitRegister()">提交注册</button>
             <button onclick="resetAll()">重新填写</button>
@@ -174,6 +215,7 @@ a{
 const ZHANGLIST_URL = "https://raw.githubusercontent.com/Zhang2Chong/jp/main/ZhangList.csv";
 let allPeople = [];
 let selectedAncestor = null;
+let maxGeneration = 0;
 
 async function loadZhangList() {
     try {
@@ -191,13 +233,17 @@ async function loadZhangList() {
         for (let i = 1; i < lines.length; i++) {
             const cols = parseCSVLine(lines[i]);
             if (cols.length < Math.max(idxGen, idxName) + 1) continue;
+            const gen = cols[idxGen]?.trim() || "";
             allPeople.push({
-                gen: cols[idxGen]?.trim() || "",
+                gen: gen,
                 name: cols[idxName]?.trim() || "",
                 no: cols[idxNo]?.trim() || ""
             });
+            const genNum = parseInt(gen);
+            if (!isNaN(genNum) && genNum > maxGeneration) maxGeneration = genNum;
         }
-        populateAncestorGenerations();
+        
+        populateAncestorGens();
     } catch (e) {
         console.error("读取ZhangList.csv失败:", e);
     }
@@ -221,8 +267,9 @@ function parseCSVLine(line) {
     return result;
 }
 
-function populateAncestorGenerations() {
-    const gens = [...new Set(allPeople.map(p => p.gen).filter(g => g && !isNaN(parseInt(g))))];
+// 祖先世代：第9代 ~ 最高代
+function populateAncestorGens() {
+    const gens = [...new Set(allPeople.map(p => p.gen).filter(g => g && !isNaN(parseInt(g)) && parseInt(g) >= 9))];
     gens.sort((a, b) => parseInt(a) - parseInt(b));
     const genSelect = document.getElementById("ancestorGen");
     genSelect.innerHTML = "<option value=\"\">请选择</option>";
@@ -232,20 +279,32 @@ function populateAncestorGenerations() {
         opt.textContent = "第" + g + "代";
         genSelect.appendChild(opt);
     });
+    // 目标世代：第9代 ~ 最高代+3
+    const targetSelect = document.getElementById("targetGen");
+    targetSelect.innerHTML = "<option value=\"\">请选择</option>";
+    const maxTarget = maxGeneration + 3;
+    for (let g = 9; g <= maxTarget; g++) {
+        const opt = document.createElement("option");
+        opt.value = g;
+        opt.textContent = "第" + g + "代";
+        targetSelect.appendChild(opt);
+    }
 }
 
+// 选祖先世代 → 显示该世代所有人名
 document.getElementById("ancestorGen").addEventListener("change", function(){
     const gen = this.value;
-    const ancestorNameContainer = document.getElementById("ancestorNameContainer");
-    const registerInputContainer = document.getElementById("registerInputContainer");
-    const ancestorNameGrid = document.getElementById("ancestorNameGrid");
+    const container = document.getElementById("ancestorNameContainer");
+    const grid = document.getElementById("ancestorNameGrid");
     document.getElementById("selectedAncestorText").textContent = "未选择";
+    document.getElementById("selectedAncestorID").textContent = "-";
     selectedAncestor = null;
-    ancestorNameGrid.innerHTML = "";
-    registerInputContainer.classList.add("hidden");
+    grid.innerHTML = "";
+    document.getElementById("gapContainer").classList.add("hidden");
+    document.getElementById("pwdContainer").classList.add("hidden");
     
     if(!gen){
-        ancestorNameContainer.classList.add("hidden");
+        container.classList.add("hidden");
         return;
     }
     document.getElementById("showAncestorGen").textContent = gen;
@@ -255,7 +314,7 @@ document.getElementById("ancestorGen").addEventListener("change", function(){
     people.forEach(p => {
         const item = document.createElement("div");
         item.className = "name-item";
-        item.textContent = p.name;
+        item.textContent = p.name + (p.no ? ` (${p.no})` : "");
         item.dataset.name = p.name;
         item.dataset.no = p.no;
         item.onclick = function(){
@@ -263,30 +322,98 @@ document.getElementById("ancestorGen").addEventListener("change", function(){
             this.classList.add("selected");
             selectedAncestor = { name: p.name, no: p.no, gen: gen };
             document.getElementById("selectedAncestorText").textContent = p.name;
-            registerInputContainer.classList.remove("hidden");
+            document.getElementById("selectedAncestorID").textContent = p.no || "-";
+            checkAndShowGap();
         };
-        ancestorNameGrid.appendChild(item);
+        grid.appendChild(item);
     });
-    ancestorNameContainer.classList.remove("hidden");
+    container.classList.remove("hidden");
 });
 
+// 选目标世代 → 检查并显示中间补填区
+document.getElementById("targetGen").addEventListener("change", checkAndShowGap);
+
+function checkAndShowGap(){
+    const ancestorGen = document.getElementById("ancestorGen").value;
+    const targetGen = document.getElementById("targetGen").value;
+    if(!ancestorGen || !targetGen || !selectedAncestor){
+        document.getElementById("gapContainer").classList.add("hidden");
+        document.getElementById("pwdContainer").classList.add("hidden");
+        return;
+    }
+    
+    const aGen = parseInt(ancestorGen);
+    const tGen = parseInt(targetGen);
+    
+    if(tGen <= aGen){
+        alert("「你是第几代？」必须大于祖先的世代！");
+        document.getElementById("targetGen").value = "";
+        document.getElementById("gapContainer").classList.add("hidden");
+        document.getElementById("pwdContainer").classList.add("hidden");
+        return;
+    }
+    
+    renderGapRows(aGen, tGen);
+}
+
+// 渲染中间每一代输入行
+function renderGapRows(fromGen, toGen){
+    const container = document.getElementById("gapList");
+    container.innerHTML = "";
+    
+    for(let g = fromGen + 1; g <= toGen; g++){
+        const row = document.createElement("div");
+        row.className = "gap-row";
+        row.innerHTML = `
+            <div class="gen-label">第${g}代：</div>
+            <div class="fixed-name">张</div>
+            <input type="text" class="name-input" data-gen="${g}" placeholder="名字" maxlength="2">
+            <div class="number-label">第几子：</div>
+            <input type="number" class="number-input" data-gen="${g}" placeholder="No" min="1" max="99">
+        `;
+        container.appendChild(row);
+    }
+    
+    document.getElementById("gapContainer").classList.remove("hidden");
+    document.getElementById("pwdContainer").classList.remove("hidden");
+}
+
 function submitRegister(){
-    const genDiff = document.getElementById("genDiff").value;
-    const newName = document.getElementById("newName").value.trim();
+    const ancestorGen = document.getElementById("ancestorGen").value;
+    const targetGen = document.getElementById("targetGen").value;
     const familyPassword = document.getElementById("familyPassword").value;
     
     if(!selectedAncestor){
         alert("请先选择你的直系祖先！");
         return;
     }
-    if(!genDiff || parseInt(genDiff) < 1){
-        alert("请填写相差的世代！必须大于或等于1！");
+    if(!targetGen){
+        alert("请选择你要登记到第几代！");
         return;
     }
-    if(!newName){
-        alert("请填写新人的姓名！");
-        return;
+    
+    const aGen = parseInt(ancestorGen);
+    const tGen = parseInt(targetGen);
+    
+    // 收集所有中间世代资料
+    const generations = [];
+    for(let g = aGen + 1; g <= tGen; g++){
+        const nameInput = document.querySelector(`.name-input[data-gen="${g}"]`);
+        const numInput = document.querySelector(`.number-input[data-gen="${g}"]`);
+        const name = nameInput?.value.trim();
+        const number = numInput?.value;
+        
+        if(!name){
+            alert(`请填写第${g}代的姓名！`);
+            return;
+        }
+        if(!number){
+            alert(`请填写第${g}代是第几号儿子！`);
+            return;
+        }
+        generations.push({ gen: g, name: "张" + name, number: number });
     }
+    
     if(!familyPassword){
         alert("请输入家庭密码！");
         return;
@@ -294,24 +421,26 @@ function submitRegister(){
     
     const packageData = {
         ancestor: selectedAncestor,
-        generationDiff: parseInt(genDiff),
-        newPersonName: newName,
+        generations: generations,
         familyPassword: familyPassword
     };
-    console.log("准备送去jqModify的资料：", packageData);
-    alert("资料收集完成！\n祖先：第" + selectedAncestor.gen + "代 " + selectedAncestor.name + "\n相差：" + genDiff + "代\n新人姓名：" + newName);
+    
+    console.log("注册资料：", packageData);
+    alert("资料收集完成！\n\n祖先：第" + selectedAncestor.gen + "代 " + selectedAncestor.name + " (ID:" + selectedAncestor.no + ")\n登记到：第" + targetGen + "代\n共" + generations.length + "代新人资料");
 }
 
 function resetAll(){
     selectedAncestor = null;
     document.getElementById("ancestorGen").value = "";
+    document.getElementById("targetGen").value = "";
     document.getElementById("ancestorNameGrid").innerHTML = "";
     document.getElementById("selectedAncestorText").textContent = "未选择";
-    document.getElementById("genDiff").value = "";
-    document.getElementById("newName").value = "";
+    document.getElementById("selectedAncestorID").textContent = "-";
+    document.getElementById("gapList").innerHTML = "";
     document.getElementById("familyPassword").value = "";
     document.getElementById("ancestorNameContainer").classList.add("hidden");
-    document.getElementById("registerInputContainer").classList.add("hidden");
+    document.getElementById("gapContainer").classList.add("hidden");
+    document.getElementById("pwdContainer").classList.add("hidden");
 }
 
 loadZhangList();
