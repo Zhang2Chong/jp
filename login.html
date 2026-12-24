@@ -13,7 +13,7 @@ body{
     padding:20px;
 }
 .wrapper{
-    max-width:500px;
+    max-width:520px;
     margin:0 auto;
 }
 h2{
@@ -50,10 +50,41 @@ input, select{
     background:#3a3a3a;
     color:#fff;
 }
+.name-section{
+    margin:20px 0;
+}
+.name-section h3{
+    font-size:15px;
+    margin-bottom:10px;
+    color:#facc54;
+    font-weight:normal;
+}
+.name-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:8px;
+}
+.name-item{
+    padding:8px 6px;
+    background:#3a3a3a;
+    border-radius:4px;
+    text-align:center;
+    cursor:pointer;
+    font-size:14px;
+    transition:background 0.2s;
+}
+.name-item:hover{
+    background:#4a4a4a;
+}
+.name-item.selected{
+    background:#ff9f29;
+    color:#000;
+    font-weight:bold;
+}
 .button-row{
     display:flex;
     gap:12px;
-    margin-top:10px;
+    margin-top:20px;
 }
 button{
     flex:1;
@@ -84,6 +115,16 @@ a{
     color:#ff9f29;
     text-decoration:none;
 }
+.hidden{
+    display:none !important;
+}
+.selected-name{
+    margin:10px 0;
+    padding:8px 12px;
+    background:#3a3a3a;
+    border-radius:4px;
+    font-size:15px;
+}
 </style>
 </head>
 <body>
@@ -98,19 +139,27 @@ a{
                     <option value="">请选择</option>
                 </select>
             </div>
-            <div>
-                <label>你的名字</label>
-                <select id="yourname">
-                    <option value="">请先选择世代</option>
-                </select>
-            </div>
+            <div style="flex:1;"></div>
         </div>
 
-        <label>Login ID</label>
-        <input type="text" id="loginid" placeholder="请输入你的 Login ID">
+        <div id="nameContainer" class="name-section hidden">
+            <h3>第<span id="showGen"></span>代 — 请点击你的名字：</h3>
+            <div class="selected-name">已选：<span id="selectedNameText">未选择</span></div>
+            <div id="nameGrid" class="name-grid"></div>
+        </div>
 
-        <label>6位数字密码</label>
-        <input type="password" id="password" placeholder="请输入6位数字密码" maxlength="6">
+        <div id="inputContainer" class="hidden">
+            <div class="row-two">
+                <div>
+                    <label>Login ID</label>
+                    <input type="text" id="loginid" placeholder="请输入你的 Login ID">
+                </div>
+                <div>
+                    <label>6位数字密码</label>
+                    <input type="password" id="password" placeholder="请输入6位数字密码" maxlength="6">
+                </div>
+            </div>
+        </div>
 
         <div class="button-row">
             <button onclick="doLogin()">登录</button>
@@ -124,14 +173,17 @@ a{
 </div>
 
 <script>
-const CSV_URL = "https://raw.githubusercontent.com/Zhang2Chong/jp/main/ZhangList.csv";
+const ZHANGLIST_URL = "https://raw.githubusercontent.com/Zhang2Chong/jp/main/ZhangList.csv";
+const ACCOUNTS_URL = "https://raw.githubusercontent.com/Zhang2Chong/Account/main/Accounts.csv";
 
 let allPeople = [];
+let allAccounts = [];
+let selectedPerson = null;
 
-// 读取 CSV
-async function loadCSV() {
+// 读取 ZhangList.csv
+async function loadZhangList() {
     try {
-        const res = await fetch(CSV_URL);
+        const res = await fetch(ZHANGLIST_URL);
         const text = await res.text();
         const lines = text.split("\n").filter(line => line.trim() !== "");
         if (lines.length < 2) return;
@@ -154,11 +206,43 @@ async function loadCSV() {
         
         populateGenerations();
     } catch (e) {
-        console.error("读取CSV失败:", e);
+        console.error("读取ZhangList.csv失败:", e);
     }
 }
 
-// 正确解析CSV行（处理含逗号的引号内容）
+// 读取 Accounts.csv
+async function loadAccounts() {
+    try {
+        const res = await fetch(ACCOUNTS_URL);
+        const text = await res.text();
+        const lines = text.split("\n").filter(line => line.trim() !== "");
+        if (lines.length < 2) return;
+        
+        const headers = parseCSVLine(lines[0]);
+        const idxLoginID = headers.findIndex(h => h.trim() === "Login_ID");
+        const idxPass = headers.findIndex(h => h.trim() === "Login_Pass");
+        const idxName = headers.findIndex(h => h.trim() === "姓名");
+        const idxGen = headers.findIndex(h => h.trim() === "世代");
+        const idxType = headers.findIndex(h => h.trim() === "Account_type");
+        
+        allAccounts = [];
+        for (let i = 1; i < lines.length; i++) {
+            const cols = parseCSVLine(lines[i]);
+            if (cols.length < Math.max(idxLoginID, idxPass) + 1) continue;
+            allAccounts.push({
+                loginID: cols[idxLoginID]?.trim() || "",
+                password: cols[idxPass]?.trim() || "",
+                name: cols[idxName]?.trim() || "",
+                gen: cols[idxGen]?.trim() || "",
+                type: cols[idxType]?.trim() || ""
+            });
+        }
+    } catch (e) {
+        console.error("读取Accounts.csv失败:", e);
+    }
+}
+
+// 正确解析CSV行
 function parseCSVLine(line) {
     const result = [];
     let current = "";
@@ -177,9 +261,9 @@ function parseCSVLine(line) {
     return result;
 }
 
-// 只显示实际有数据的世代，按数字排序
+// 世代下拉：只从第20代开始
 function populateGenerations() {
-    const gens = [...new Set(allPeople.map(p => p.gen).filter(g => g && !isNaN(parseInt(g))))];
+    const gens = [...new Set(allPeople.map(p => p.gen).filter(g => g && !isNaN(parseInt(g)) && parseInt(g) >= 20))];
     gens.sort((a, b) => parseInt(a) - parseInt(b));
     
     const genSelect = document.getElementById("generation");
@@ -192,84 +276,116 @@ function populateGenerations() {
     });
 }
 
-// 选世代 → 只显示该世代的姓名
+// 选世代 → 显示该世代所有人名
 document.getElementById("generation").addEventListener("change", function(){
     const gen = this.value;
-    const nameSelect = document.getElementById("yourname");
-    nameSelect.innerHTML = "<option value=\"\">请选择你的名字</option>";
-    
-    if(gen){
-        const people = allPeople.filter(p => p.gen === gen && p.name);
-        people.sort((a, b) => parseInt(a.no) - parseInt(b.no));
-        people.forEach(p => {
-            const opt = document.createElement("option");
-            opt.value = p.no;
-            opt.textContent = p.name;
-            nameSelect.appendChild(opt);
-        });
-    }
-});
-
-function doLogin(){
-    const gen = document.getElementById("generation").value;
-    const nameSelect = document.getElementById("yourname");
-    const nameText = nameSelect.options[nameSelect.selectedIndex]?.text || "";
-    const loginid = document.getElementById("loginid").value.trim();
-    const pwd = document.getElementById("password").value;
+    const nameContainer = document.getElementById("nameContainer");
+    const inputContainer = document.getElementById("inputContainer");
+    const nameGrid = document.getElementById("nameGrid");
+    document.getElementById("selectedNameText").textContent = "未选择";
+    selectedPerson = null;
+    nameGrid.innerHTML = "";
     
     if(!gen){
-        alert("请选择你是第几代！");
+        nameContainer.classList.add("hidden");
+        inputContainer.classList.add("hidden");
         return;
     }
-    if(!nameSelect.value){
-        alert("请选择你的名字！");
+    
+    document.getElementById("showGen").textContent = gen;
+    const people = allPeople.filter(p => p.gen === gen && p.name);
+    people.sort((a, b) => parseInt(a.no) - parseInt(b.no));
+    
+    people.forEach(p => {
+        const item = document.createElement("div");
+        item.className = "name-item";
+        item.textContent = p.name;
+        item.dataset.name = p.name;
+        item.dataset.no = p.no;
+        item.onclick = function(){
+            // 清除其他选中
+            document.querySelectorAll(".name-item").forEach(el => el.classList.remove("selected"));
+            // 标记当前
+            this.classList.add("selected");
+            selectedPerson = { name: p.name, no: p.no, gen: gen };
+            document.getElementById("selectedNameText").textContent = p.name;
+            inputContainer.classList.remove("hidden");
+        };
+        nameGrid.appendChild(item);
+    });
+    
+    nameContainer.classList.remove("hidden");
+    inputContainer.classList.add("hidden");
+});
+
+// 登录
+function doLogin(){
+    const loginid = document.getElementById("loginid").value.trim();
+    const password = document.getElementById("password").value;
+    
+    if(!selectedPerson){
+        alert("请先选择你的名字！");
         return;
     }
     if(!loginid){
         alert("请输入你的 Login ID！");
         return;
     }
-    if(pwd.length !== 6){
+    if(password.length !== 6){
         alert("请输入完整的6位数字密码！");
         return;
     }
     
+    // 核对 Accounts.csv
+    const account = allAccounts.find(a => a.loginID === loginid && a.password === password);
+    if(!account){
+        alert("Login ID 或 密码 错误！");
+        return;
+    }
+    
+    // 登录成功：保存状态，每次访问刷新7天有效期
     localStorage.setItem("is_logged_in", "true");
-    localStorage.setItem("login_gen", gen);
-    localStorage.setItem("login_name", nameText);
+    localStorage.setItem("login_name", selectedPerson.name);
+    localStorage.setItem("login_gen", selectedPerson.gen);
+    localStorage.setItem("login_type", account.type);
     localStorage.setItem("login_id", loginid);
     localStorage.setItem("login_expiry", Date.now() + 7*24*60*60*1000);
     
-    alert("登录成功！\n第" + gen + "代 · " + nameText + "\n有效期7天");
+    alert("登录成功！\n第" + selectedPerson.gen + "代 · " + selectedPerson.name + "\n账号类型：" + account.type + "\n有效期7天");
 }
 
+// 登出
 function doLogout(){
-    localStorage.removeItem("is_logged_in");
-    localStorage.removeItem("login_gen");
-    localStorage.removeItem("login_name");
-    localStorage.removeItem("login_id");
-    localStorage.removeItem("login_expiry");
-    
+    localStorage.clear();
+    selectedPerson = null;
     document.getElementById("generation").value = "";
-    document.getElementById("yourname").innerHTML = "<option value=\"\">请先选择世代</option>";
+    document.getElementById("nameGrid").innerHTML = "";
+    document.getElementById("selectedNameText").textContent = "未选择";
     document.getElementById("loginid").value = "";
     document.getElementById("password").value = "";
-    
+    document.getElementById("nameContainer").classList.add("hidden");
+    document.getElementById("inputContainer").classList.add("hidden");
     alert("已登出！");
 }
 
+// 检查登录状态：页面加载时检查，刷新有效期
 function checkLoginStatus(){
     const isLoggedIn = localStorage.getItem("is_logged_in");
     const expiry = localStorage.getItem("login_expiry");
     
     if(isLoggedIn === "true" && expiry && Date.now() < parseInt(expiry)){
-        console.log("已登录：" + localStorage.getItem("login_name"));
+        // ✅ 还在有效期：刷新7天倒计时
+        localStorage.setItem("login_expiry", Date.now() + 7*24*60*60*1000);
+        console.log("已登录：" + localStorage.getItem("login_name") + "，有效期已刷新");
     } else {
+        // ❌ 过期或未登录：清除干净
         localStorage.clear();
     }
 }
 
-loadCSV();
+// 页面加载
+loadZhangList();
+loadAccounts();
 checkLoginStatus();
 </script>
 </body>
