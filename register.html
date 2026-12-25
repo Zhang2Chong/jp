@@ -469,14 +469,17 @@ function submitRegister(){
         return;
     }
     
-    const packageData = {
+    const sendData = {
         number: 0,
-        ancestor: selectedAncestor,
-        generations: generations,
-        familyPassword: familyPassword
+        familyPassword: familyPassword,
+        knock_token: localStorage.getItem("knock_token"),
+        package: {
+            ancestor: selectedAncestor,
+            generations: generations
+        }
     };
     
-    console.log("注册资料：", packageData);
+    console.log("准备发送：", sendData);
 }
 
 function resetAll(){
