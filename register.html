@@ -171,12 +171,22 @@ button:nth-child(2):hover{
 .family-pwd input{
     flex:0 0 40px;
 }
+.success-message{
+    text-align:center;
+    margin:16px 0;
+    padding:12px;
+    background:#224422;
+    color:#77dd77;
+    border-radius:6px;
+    font-size:16px;
+}
 </style>
 </head>
 <body>
 <div class="wrapper">
     <div class="form-box">
         <h2>新人注册</h2>
+        <div id="successMsg" class="success-message hidden">提交成功！正在处理注册资料，请稍候……</div>
 
         <div class="top-row">
             <div class="top-col">
@@ -480,6 +490,12 @@ function submitRegister(){
     };
     
     console.log("准备发送：", sendData);
+    
+    document.getElementById("successMsg").classList.remove("hidden");
+    
+    setTimeout(function(){
+        window.location.href = "index01.html";
+    }, 3000);
 }
 
 function resetAll(){
@@ -491,6 +507,7 @@ function resetAll(){
     document.getElementById("selectedAncestorID").textContent = "-";
     document.getElementById("gapList").innerHTML = "";
     document.getElementById("familyPassword").value = "";
+    document.getElementById("successMsg").classList.add("hidden");
     document.getElementById("ancestorNameContainer").classList.add("hidden");
     document.getElementById("gapContainer").classList.add("hidden");
     document.getElementById("pwdContainer").classList.add("hidden");
