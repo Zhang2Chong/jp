@@ -173,7 +173,7 @@ button:nth-child(2):hover{
 }
 .success-message{
     text-align:center;
-    margin:16px 0 0 0;
+    margin:16px 0;
     padding:12px;
     background:#224422;
     color:#77dd77;
@@ -186,6 +186,7 @@ button:nth-child(2):hover{
 <div class="wrapper">
     <div class="form-box">
         <h2>新人注册</h2>
+        <div id="successMsg" class="success-message hidden">提交成功！正在处理注册资料，请稍候……</div>
 
         <div class="top-row">
             <div class="top-col">
@@ -224,8 +225,6 @@ button:nth-child(2):hover{
             <button onclick="submitRegister()">提交注册</button>
             <button onclick="resetAll()">重新填写</button>
         </div>
-        
-        <div id="successMsg" class="success-message hidden">提交成功！正在处理注册资料，请稍候……</div>
     </div>
 </div>
 
@@ -435,7 +434,7 @@ function renderGapRows(fromGen, toGen){
     document.getElementById("pwdContainer").classList.add("hidden");
 }
 
-async function submitRegister(){
+function submitRegister(){
     const ancestorGen = document.getElementById("ancestorGen").value;
     const targetGen = document.getElementById("targetGen").value;
     const familyPassword = document.getElementById("familyPassword").value;
@@ -492,20 +491,6 @@ async function submitRegister(){
     
     console.log("准备发送：", sendData);
     
-    // ====== 真正发送 repository_dispatch 送去 jqModify ======
-    const dispatchUrl = "https://api.github.com/repos/Zhang2Chong/jqModify/dispatches";
-    await fetch(dispatchUrl, {
-        method: "POST",
-        headers: {
-            "Accept": "application/vnd.github.v3+json",
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            event_type: "jqfamily-receive",
-            client_payload: sendData
-        })
-    });
-    
     document.getElementById("successMsg").classList.remove("hidden");
     
     setTimeout(function(){
@@ -527,7 +512,8 @@ function resetAll(){
     document.getElementById("gapContainer").classList.add("hidden");
     document.getElementById("pwdContainer").classList.add("hidden");
 }
-    
+
+loadZhangList();
 </script>
 </body>
 </html>
