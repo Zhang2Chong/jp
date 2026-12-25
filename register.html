@@ -480,55 +480,44 @@ async function submitRegister(){
         return;
     }
     
-    const sendData = {
-        number: 0,
-        familyPassword: familyPassword,
-        knock_token: localStorage.getItem("knock_token"),
-        package: {
-            ancestor: selectedAncestor,
-            generations: generations
+   const submitData = {
+        event_type: "jq_modify",
+        client_payload: {
+            password: sixPwd,
+            knock_token: knockToken,
+            number: targetId,
+            package: changes
         }
     };
-    
-    console.log("准备发送：", sendData);
-    
-    // ====== 真正发送 repository_dispatch 送去 jqModify ======
-    const dispatchUrl = "https://api.github.com/repos/Zhang2Chong/jqModify/dispatches";
-    await fetch(dispatchUrl, {
-        method: "POST",
-        headers: {
-            "Accept": "application/vnd.github.v3+json",
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            event_type: "jqFamilyAdd",
-            client_payload: sendData
-        })
-    });
-    
-    document.getElementById("successMsg").classList.remove("hidden");
-    
+
+    try{
+        this.disabled = true;
+        const resp = await fetch(API_URL, {
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json",
+                "Accept": "application/vnd.github.v3+json",
+                "Authorization": "token " + knockToken
+            },
+            body: JSON.stringify(submitData)
+        });
+       if(resp.status === 204){
+    showInfo("提交成功！已经触发 workflow，3秒后返回个人页面");
     setTimeout(function(){
-        window.location.href = "index01.html";
-    }, 3000);
+        window.location.href = 'person.html?id=' + targetId;
+    },3000);
+}else{
+    const txt = await resp.text();
+    showInfo("提交失败：" + resp.status + " " + txt, true);
+}
+}catch(err){
+    showInfo("网络错误：" + err.message, true);
+}finally{
+    this.disabled = false;
 }
 
-function resetAll(){
-    selectedAncestor = null;
-    document.getElementById("ancestorGen").value = "";
-    document.getElementById("targetGen").innerHTML = "<option value=\"\">请选择</option>";
-    document.getElementById("ancestorNameGrid").innerHTML = "";
-    document.getElementById("selectedAncestorText").textContent = "未选择";
-    document.getElementById("selectedAncestorID").textContent = "-";
-    document.getElementById("gapList").innerHTML = "";
-    document.getElementById("familyPassword").value = "";
-    document.getElementById("successMsg").classList.add("hidden");
-    document.getElementById("ancestorNameContainer").classList.add("hidden");
-    document.getElementById("gapContainer").classList.add("hidden");
-    document.getElementById("pwdContainer").classList.add("hidden");
-}
-
-loadZhangList();
+});
+    
 </script>
 </body>
 </html>
