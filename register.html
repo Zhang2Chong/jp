@@ -366,9 +366,9 @@ document.getElementById("ancestorGen").addEventListener("change", function(){
             this.classList.add("selected");
             selectedAncestor = { name: p.name, no: p.no, gen: gen };
             document.getElementById("selectedAncestorText").textContent = p.name;
-            document.getElementById("selectedAncestorText").style.color = "#c94c7c";
+            document.getElementById("selectedAncestorText").style.color = "#9e3b60";
             document.getElementById("selectedAncestorID").textContent = p.no || "-";
-            document.getElementById("selectedAncestorID").style.color = "#c94c7c";
+            document.getElementById("selectedAncestorID").style.color = "#9e3b60";
             checkAndShowGap();
         };
         grid.appendChild(item);
