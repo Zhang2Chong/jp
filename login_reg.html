@@ -1,1 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>注册账号</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+    background:#1a1a1a;
+    color:#facc54;
+    font-family:"Microsoft YaHei",sans-serif;
+    padding:20px;
+}
+.wrapper{
+    max-width:520px;
+    margin:0 auto;
+}
+h2{
+    text-align:center;
+    margin-bottom:24px;
+    color:#ff9f29;
+    font-size:28px;
+}
+.form-box{
+    background:#2a2a2a;
+    padding:24px;
+    border-radius:12px;
+}
+.top-row{
+    display:flex;
+    gap:12px;
+    margin-bottom:20px;
+    align-items:center;
+}
+.top-col{
+    flex:0 0 50%;
+    display:flex;
+    align-items:center;
+    gap:6px;
+}
+label{
+    font-size:14px;
+    white-space:nowrap;
+    margin-bottom:0;
+}
+select, input{
+    padding:8px 6px;
+    font-size:15px;
+    border-radius:6px;
+    border:none;
+    background:#3a3a3a;
+    color:#fff;
+}
+select{
+    flex:1;
+}
+.name-section{
+    margin:20px 0;
+}
+.name-section h3{
+    font-size:15px;
+    margin-bottom:10px;
+    color:#facc54;
+    font-weight:normal;
+}
+.name-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:8px;
+}
+.name-item{
+    padding:8px 6px;
+    background:#3a3a3a;
+    border-radius:4px;
+    text-align:center;
+    cursor:pointer;
+    font-size:14px;
+    transition:background 0.2s;
+}
+.name-item:hover{
+    background:#4a4a4a;
+}
+.name-item.selected{
+    background:#ff9f29;
+    color:#000;
+    font-weight:bold;
+}
+.selected-name{
+    margin:10px 0;
+    padding:8px 12px;
+    background:#3a3a3a;
+    border-radius:4px;
+    font-size:15px;
+}
+.input-row{
+    margin:14px 0;
+}
+.input-row label{
+    display:block;
+    margin-bottom:6px;
+}
+.button-row{
+    display:flex;
+    gap:12px;
+    margin-top:24px;
+}
+button{
+    flex:1;
+    padding:14px;
+    background:#ff9f29;
+    color:#000;
+    font-size:18px;
+    font-weight:bold;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+button:hover{
+    background:#e68e20;
+}
+button:nth-child(2){
+    background:#444;
+    color:#facc54;
+}
+button:nth-child(2):hover{
+    background:#555;
+}
+.hidden{
+    display:none !important;
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+    <div class="form-box">
+        <h2>注册账号</h2>
+
+        <div class="top-row">
+            <div class="top-col">
+                <label>你是第几代：</label>
+                <select id="targetGen">
+                    <option value="">请选择</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="nameContainer" class="name-section hidden">
+            <h3>第<span id="showGen"></span>代 — 请点击你的名字：</h3>
+            <div class="selected-name">已选：<span id="selectedText";">未选择</span> &nbsp; ID：<span id="selectedID">-</span></div>
+            <div id="nameGrid" class="name-grid"></div>
+        </div>
+
+        <div id="inputContainer" class="hidden">
+            <div class="input-row">
+                <label>电话号码：</label>
+                <input type="text" id="phoneNumber" placeholder="+60123456789" maxlength="15">
+            </div>
+            <div class="input-row">
+                <label>设置密码：</label>
+                <input type="password" id="pass1" placeholder="请输入密码">
+            </div>
+            <div class="input-row">
+                <label>确认密码：</label>
+                <input type="password" id="pass2" placeholder="请再次输入密码">
+            </div>
+        </div>
+
+        <div class="button-row">
+            <button onclick="submitAccount()">提交注册账号</button>
+            <button onclick="resetAll()">重新填写</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const ZHANGLIST_URL = "https://raw.githubusercontent.com/Zhang2Chong/jp/main/ZhangList.csv";
+const API_URL = "https://api.github.com/repos/Zhang2Chong/Account/dispatches";
+
+let allPeople = [];
+let selectedPerson = null;
+
+async function loadZhangList() {
+    try {
+        const res = await fetch(ZHANGLIST_URL);
+        const text = await res.text();
+        const lines = text.split("\n").filter(line => line.trim() !== "");
+        if (lines.length < 2) return;
+        
+        const headers = parseCSVLine(lines[0]);
+        const idxGen = headers.findIndex(h => h.trim() === "世代");
+        const idxName = headers.findIndex(h => h.trim() === "姓名");
+        const idxNo = headers.findIndex(h => h.trim() === "No");
+        
+        allPeople = [];
+        for (let i = 1; i < lines.length; i++) {
+            const cols = parseCSVLine(lines[i]);
+            if (cols.length < Math.max(idxGen, idxName) + 1) continue;
+            const gen = cols[idxGen]?.trim() || "";
+            allPeople.push({
+                gen: gen,
+                name: cols[idxName]?.trim() || "",
+                no: cols[idxNo]?.trim() || ""
+            });
+        }
+        
+        populateGens();
+    } catch (e) {
+        console.error("读取ZhangList.csv失败:", e);
+    }
+}
+
+function parseCSVLine(line) {
+    const result = [];
+    let current = "";
+    let inQuote = false;
+    for (let ch of line) {
+        if (ch === '"') {
+            inQuote = !inQuote;
+        } else if (ch === "," && !inQuote) {
+            result.push(current);
+            current = "";
+        } else {
+            current += ch;
+        }
+    }
+    result.push(current);
+    return result;
+}
+
+function populateGens() {
+    const gens = [...new Set(allPeople.map(p => p.gen).filter(g => g && !isNaN(parseInt(g))))];
+    gens.sort((a, b) => parseInt(a) - parseInt(b));
+    const genSelect = document.getElementById("targetGen");
+    genSelect.innerHTML = "<option value=\"\">请选择</option>";
+    gens.forEach(g => {
+        const opt = document.createElement("option");
+        opt.value = g;
+        opt.textContent = "第" + g + "代";
+        genSelect.appendChild(opt);
+    });
+}
+
+document.getElementById("targetGen").addEventListener("change", function(){
+    const gen = this.value;
+    const container = document.getElementById("nameContainer");
+    const grid = document.getElementById("nameGrid");
+    document.getElementById("selectedText").textContent = "未选择";
+    document.getElementById("selectedID").textContent = "-";
+    selectedPerson = null;
+    grid.innerHTML = "";
+    document.getElementById("inputContainer").classList.add("hidden");
+    
+    if (!gen) {
+        container.classList.add("hidden");
+        return;
+    }
+    document.getElementById("showGen").textContent = gen;
+    const people = allPeople.filter(p => p.gen === gen && p.name);
+    people.sort((a, b) => parseInt(a.no) - parseInt(b.no));
+    
+    people.forEach(p => {
+        const item = document.createElement("div");
+        item.className = "name-item";
+        item.textContent = p.name + (p.no ? ` (${p.no})` : "");
+        item.dataset.name = p.name;
+        item.dataset.no = p.no;
+        item.dataset.gen = p.gen;
+        item.onclick = function(){
+            document.querySelectorAll(".name-item").forEach(el => el.classList.remove("selected"));
+            this.classList.add("selected");
+            selectedPerson = { name: p.name, no: p.no, gen: p.gen };
+            document.getElementById("selectedText").textContent = p.name;
+            document.getElementById("selectedID").textContent = p.no || "-";
+            document.getElementById("inputContainer").classList.remove("hidden");
+        };
+        grid.appendChild(item);
+    });
+    container.classList.remove("hidden");
+});
+
+async function submitAccount(){
+    if (!selectedPerson) {
+        alert("请先点击你的名字！");
+        return;
+    }
+    const phone = document.getElementById("phoneNumber").value.trim();
+    const p1 = document.getElementById("pass1").value.trim();
+    const p2 = document.getElementById("pass2").value.trim();
+    
+    if (!phone) {
+        alert("请填写电话号码！");
+        return;
+    }
+    if (p1 !== p2) {
+        alert("两次输入的密码不一样！");
+        return;
+    }
+    if (!p1) {
+        alert("请设置密码！");
+        return;
+    }
+
+    const submitData = {
+        event_type: "account-activate",
+        client_payload: {
+            name: selectedPerson.name,
+            no: selectedPerson.no,
+            gen: selectedPerson.gen,
+            phone: phone,
+            login_pass: p1
+        }
+    };
+
+    try{
+        const resp = await fetch(API_URL, {
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json",
+                "Accept": "application/vnd.github.v3+json",
+                "Authorization": "token a1b2c3d4e5"
+            },
+            body: JSON.stringify(submitData)
+        });
+        if(resp.status === 204){
+            alert("提交成功！正在处理，3秒后自动刷新...");
+            setTimeout(function(){
+                location.reload();
+            },3000);
+            }else{
+            const txt = await resp.text();
+            alert("提交失败：" + resp.status + " " + txt);
+        }
+    }catch(err){
+        alert("网络错误：" + err.message);
+    }
+}
+
+function resetAll(){
+    selectedPerson = null;
+    document.getElementById("targetGen").value = "";
+    document.getElementById("nameGrid").innerHTML = "";
+    document.getElementById("selectedText").textContent = "未选择";
+    document.getElementById("selectedID").textContent = "-";
+    document.getElementById("phoneNumber").value = "";
+    document.getElementById("pass1").value = "";
+    document.getElementById("pass2").value = "";
+    document.getElementById("nameContainer").classList.add("hidden");
+    document.getElementById("inputContainer").classList.add("hidden");
+}
+
+loadZhangList();
+</script>
+</body>
+</html>
 
