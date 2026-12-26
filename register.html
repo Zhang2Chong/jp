@@ -368,6 +368,7 @@ document.getElementById("ancestorGen").addEventListener("change", function(){
             document.getElementById("selectedAncestorText").textContent = p.name;
             document.getElementById("selectedAncestorText").style.color = "#ff0000";
             document.getElementById("selectedAncestorID").textContent = p.no || "-";
+            document.getElementById("selectedAncestorID").style.color = "#ff0000";
             checkAndShowGap();
         };
         grid.appendChild(item);
