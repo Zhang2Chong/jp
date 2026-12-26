@@ -366,7 +366,7 @@ document.getElementById("ancestorGen").addEventListener("change", function(){
             this.classList.add("selected");
             selectedAncestor = { name: p.name, no: p.no, gen: gen };
             document.getElementById("selectedAncestorText").textContent = p.name;
-            document.getElementById("selectedAncestorText").style.color = "#e6b800";
+            document.getElementById("selectedAncestorText").style.color = "#ff0000";
             document.getElementById("selectedAncestorID").textContent = p.no || "-";
             checkAndShowGap();
         };
