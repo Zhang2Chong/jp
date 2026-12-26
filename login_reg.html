@@ -185,10 +185,30 @@ button:hover{
 
 <script>
 const ZHANGLIST_URL = "https://raw.githubusercontent.com/Zhang2Chong/jp/main/ZhangList.csv";
+const TOKEN_CSV_URL = "https://raw.githubusercontent.com/Zhang2Chong/jp/main/token_seq.csv";
 const API_URL = "https://api.github.com/repos/Zhang2Chong/Account/dispatches";
 
 let allPeople = [];
 let selectedPerson = null;
+let githubToken = "";
+
+async function loadToken() {
+    try {
+        const res = await fetch(TOKEN_CSV_URL + "?t=" + Date.now());
+        const text = await res.text();
+        const lines = text.trim().split("\n").filter(line => line.trim() !== "");
+        if (lines.length < 6) {
+            console.error("token_seq.csv 不足6行");
+            return;
+        }
+        // 第6行，3列拼接
+        const cols = parseCSVLine(lines[5]);
+        githubToken = (cols[0] || "") + (cols[1] || "") + (cols[2] || "");
+        console.log("Token读取成功");
+    } catch (e) {
+        console.error("读取token_seq.csv失败:", e);
+    }
+}
 
 async function loadZhangList() {
     try {
@@ -282,7 +302,6 @@ document.getElementById("targetGen").addEventListener("change", function(){
             selectedPerson = { name: p.name, no: p.no, gen: p.gen };
             document.getElementById("selectedText").textContent = p.name;
             document.getElementById("selectedID").textContent = p.no || "-";
-            // 自动生成账号：世代 + No + A
             const loginId = p.gen + p.no + "A";
             document.getElementById("loginIdDisplay").textContent = loginId;
             document.getElementById("inputContainer").classList.remove("hidden");
@@ -295,6 +314,10 @@ document.getElementById("targetGen").addEventListener("change", function(){
 async function submitAccount(){
     if (!selectedPerson) {
         alert("请先点击你的名字！");
+        return;
+    }
+    if (!githubToken) {
+        alert("读取Token失败，请刷新页面重试！");
         return;
     }
     const phone = document.getElementById("phoneNumber").value.trim();
@@ -334,7 +357,7 @@ async function submitAccount(){
             headers:{
                 "Content-Type":"application/json",
                 "Accept": "application/vnd.github.v3+json",
-                "Authorization": "token a1b2c3d4e5"
+                "Authorization": "token " + githubToken
             },
             body: JSON.stringify(submitData)
         });
@@ -352,7 +375,11 @@ async function submitAccount(){
     }
 }
 
-loadZhangList();
+// 页面加载时同时读取token和名单
+(async function init(){
+    await loadToken();
+    await loadZhangList();
+})();
 </script>
 </body>
 </html>
