@@ -201,7 +201,6 @@ async function loadToken() {
             console.error("token_seq.csv 不足6行");
             return;
         }
-        // 第6行，3列拼接
         const cols = parseCSVLine(lines[5]);
         githubToken = (cols[0] || "") + (cols[1] || "") + (cols[2] || "");
         console.log("Token读取成功");
@@ -342,12 +341,10 @@ async function submitAccount(){
     const submitData = {
         event_type: "account-activate",
         client_payload: {
-            name: selectedPerson.name,
-            no: selectedPerson.no,
-            gen: selectedPerson.gen,
-            login_id: loginId,
-            phone: phone,
-            login_pass: p1
+            "No": selectedPerson.no,
+            "Login_ID": loginId,
+            "Login_Pass": p1,
+            "Phone_number": phone
         }
     };
 
@@ -375,7 +372,6 @@ async function submitAccount(){
     }
 }
 
-// 页面加载时同时读取token和名单
 (async function init(){
     await loadToken();
     await loadZhangList();
