@@ -44,7 +44,7 @@ label{
     white-space:nowrap;
     margin-bottom:0;
 }
-select, input{
+select, input, .display-text{
     padding:8px 6px;
     font-size:15px;
     border-radius:6px;
@@ -54,6 +54,9 @@ select, input{
 }
 select{
     flex:1;
+}
+.display-text{
+    color:#aaa;
 }
 .name-section{
     margin:20px 0;
@@ -94,11 +97,19 @@ select{
     font-size:15px;
 }
 .input-row{
+    display:flex;
+    gap:12px;
     margin:14px 0;
+    align-items:center;
 }
-.input-row label{
+.input-col{
+    flex:0 0 50%;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+}
+.input-col label{
     display:block;
-    margin-bottom:6px;
 }
 .button-row{
     display:flex;
@@ -118,13 +129,6 @@ button{
 }
 button:hover{
     background:#e68e20;
-}
-button:nth-child(2){
-    background:#444;
-    color:#facc54;
-}
-button:nth-child(2):hover{
-    background:#555;
 }
 .hidden{
     display:none !important;
@@ -147,28 +151,34 @@ button:nth-child(2):hover{
 
         <div id="nameContainer" class="name-section hidden">
             <h3>第<span id="showGen"></span>代 — 请点击你的名字：</h3>
-            <div class="selected-name">已选：<span id="selectedText";">未选择</span> &nbsp; ID：<span id="selectedID">-</span></div>
+            <div class="selected-name">已选：<span id="selectedText">未选择</span> &nbsp; ID：<span id="selectedID">-</span></div>
             <div id="nameGrid" class="name-grid"></div>
         </div>
 
         <div id="inputContainer" class="hidden">
             <div class="input-row">
-                <label>电话号码：</label>
-                <input type="text" id="phoneNumber" placeholder="+60123456789" maxlength="15">
+                <div class="input-col">
+                    <label>你的账号：</label>
+                    <div id="loginIdDisplay" class="display-text">——</div>
+                </div>
+                <div class="input-col">
+                    <label>电话号码：</label>
+                    <input type="text" id="phoneNumber" placeholder="+60123456789" maxlength="15">
+                </div>
             </div>
             <div class="input-row">
-                <label>设置密码：</label>
-                <input type="password" id="pass1" placeholder="请输入密码">
+                <div class="input-col">
+                    <label>设置密码：</label>
+                    <input type="password" id="pass1" placeholder="请输入密码">
+                </div>
+                <div class="input-col">
+                    <label>确认密码：</label>
+                    <input type="password" id="pass2" placeholder="请再次输入密码">
+                </div>
             </div>
-            <div class="input-row">
-                <label>确认密码：</label>
-                <input type="password" id="pass2" placeholder="请再次输入密码">
+            <div class="button-row">
+                <button onclick="submitAccount()">提交注册账号</button>
             </div>
-        </div>
-
-        <div class="button-row">
-            <button onclick="submitAccount()">提交注册账号</button>
-            <button onclick="resetAll()">重新填写</button>
         </div>
     </div>
 </div>
@@ -272,6 +282,9 @@ document.getElementById("targetGen").addEventListener("change", function(){
             selectedPerson = { name: p.name, no: p.no, gen: p.gen };
             document.getElementById("selectedText").textContent = p.name;
             document.getElementById("selectedID").textContent = p.no || "-";
+            // 自动生成账号：世代 + No + A
+            const loginId = p.gen + p.no + "A";
+            document.getElementById("loginIdDisplay").textContent = loginId;
             document.getElementById("inputContainer").classList.remove("hidden");
         };
         grid.appendChild(item);
@@ -301,12 +314,15 @@ async function submitAccount(){
         return;
     }
 
+    const loginId = selectedPerson.gen + selectedPerson.no + "A";
+
     const submitData = {
         event_type: "account-activate",
         client_payload: {
             name: selectedPerson.name,
             no: selectedPerson.no,
             gen: selectedPerson.gen,
+            login_id: loginId,
             phone: phone,
             login_pass: p1
         }
@@ -327,7 +343,7 @@ async function submitAccount(){
             setTimeout(function(){
                 location.reload();
             },3000);
-            }else{
+        }else{
             const txt = await resp.text();
             alert("提交失败：" + resp.status + " " + txt);
         }
@@ -336,21 +352,7 @@ async function submitAccount(){
     }
 }
 
-function resetAll(){
-    selectedPerson = null;
-    document.getElementById("targetGen").value = "";
-    document.getElementById("nameGrid").innerHTML = "";
-    document.getElementById("selectedText").textContent = "未选择";
-    document.getElementById("selectedID").textContent = "-";
-    document.getElementById("phoneNumber").value = "";
-    document.getElementById("pass1").value = "";
-    document.getElementById("pass2").value = "";
-    document.getElementById("nameContainer").classList.add("hidden");
-    document.getElementById("inputContainer").classList.add("hidden");
-}
-
 loadZhangList();
 </script>
 </body>
 </html>
-
