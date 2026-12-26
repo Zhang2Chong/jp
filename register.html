@@ -171,15 +171,6 @@ button:nth-child(2):hover{
 .family-pwd input{
     flex:0 0 40px;
 }
-.success-message{
-    text-align:center;
-    margin:16px 0 0 0;
-    padding:12px;
-    background:#224422;
-    color:#77dd77;
-    border-radius:6px;
-    font-size:16px;
-}
 </style>
 </head>
 <body>
@@ -224,8 +215,6 @@ button:nth-child(2):hover{
             <button onclick="submitRegister()">提交注册</button>
             <button onclick="resetAll()">重新填写</button>
         </div>
-        
-        <div id="successMsg" class="success-message hidden">提交成功！正在处理注册资料，请稍候……</div>
     </div>
 </div>
 
@@ -435,7 +424,7 @@ function renderGapRows(fromGen, toGen){
     document.getElementById("pwdContainer").classList.add("hidden");
 }
 
-async function submitRegister(){
+function submitRegister(){
     const ancestorGen = document.getElementById("ancestorGen").value;
     const targetGen = document.getElementById("targetGen").value;
     const familyPassword = document.getElementById("familyPassword").value;
@@ -491,26 +480,6 @@ async function submitRegister(){
     };
     
     console.log("准备发送：", sendData);
-    
-    // ====== 真正发送 repository_dispatch 送去 jqModify ======
-    const dispatchUrl = "https://api.github.com/repos/Zhang2Chong/jqModify/dispatches";
-    await fetch(dispatchUrl, {
-        method: "POST",
-        headers: {
-            "Accept": "application/vnd.github.v3+json",
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            event_type: "jqFamilyAdd",
-            client_payload: sendData
-        })
-    });
-    
-    document.getElementById("successMsg").classList.remove("hidden");
-    
-    setTimeout(function(){
-        window.location.href = "index01.html";
-    }, 3000);
 }
 
 function resetAll(){
@@ -522,6 +491,12 @@ function resetAll(){
     document.getElementById("selectedAncestorID").textContent = "-";
     document.getElementById("gapList").innerHTML = "";
     document.getElementById("familyPassword").value = "";
-    document.getElementById("successMsg").classList.add("hidden");
     document.getElementById("ancestorNameContainer").classList.add("hidden");
-    document.getElementById
+    document.getElementById("gapContainer").classList.add("hidden");
+    document.getElementById("pwdContainer").classList.add("hidden");
+}
+
+loadZhangList();
+</script>
+</body>
+</html>
