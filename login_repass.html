@@ -58,6 +58,10 @@ select{
 .display-text{
     color:#aaa;
 }
+.strike{
+    text-decoration:line-through;
+    color:#777;
+}
 .name-section{
     margin:20px 0;
 }
@@ -171,8 +175,12 @@ button:hover{
             <hr style="border-color:#444;margin:20px 0;">
             <div class="input-row">
                 <div class="input-col">
-                    <label>你的账号：</label>
-                    <div id="loginIdDisplay" class="display-text">——</div>
+                    <label>旧账号：</label>
+                    <div id="oldLoginIdDisplay" class="display-text strike">——</div>
+                </div>
+                <div class="input-col">
+                    <label>新账号：</label>
+                    <div id="newLoginIdDisplay" class="display-text">——</div>
                 </div>
             </div>
             <div class="input-row">
@@ -261,7 +269,10 @@ async function loadAccounts() {
         const idxNo = headers.findIndex(h => h.trim() === "No");
         const idxGen = headers.findIndex(h => h.trim() === "世代");
         const idxLoginID = headers.findIndex(h => h.trim() === "Login_ID");
-        const idxVerifyCode = headers.findIndex(h => h.trim() === "Verify_code");
+        const idxFirstName = headers.findIndex(h => h.trim() === "姓名");
+        const idxFirstPower = headers.findIndex(h => h.trim() === "FirstPower");
+        const idxStatus = headers.findIndex(h => h.trim() === "Status");
+        const idxPhone = headers.findIndex(h => h.trim() === "Phone_number");
         allAccounts = [];
         for(let i=1;i<lines.length;i++){
             const cols = parseCSVLine(lines[i]);
@@ -269,7 +280,10 @@ async function loadAccounts() {
                 No: cols[idxNo]?.trim() || "",
                 gen: cols[idxGen]?.trim() || "",
                 Login_ID: cols[idxLoginID]?.trim() || "",
-                Verify_code: cols[idxVerifyCode]?.trim() || ""
+                Name: cols[idxFirstName]?.trim() || "",
+                FirstPower: cols[idxFirstPower]?.trim() || "",
+                Status: cols[idxStatus]?.trim() || "",
+                Phone_number: cols[idxPhone]?.trim() || ""
             });
         }
     } catch (e) {
@@ -293,6 +307,13 @@ function parseCSVLine(line) {
     }
     result.push(current);
     return result;
+}
+
+function getNewLoginID(oldId){
+    const base = oldId.slice(0,-1);
+    const suffix = oldId.slice(-1);
+    const newSuffix = String.fromCharCode(suffix.charCodeAt(0)+1);
+    return base + newSuffix;
 }
 
 function populateGens() {
@@ -358,11 +379,11 @@ async function verifyPerson(){
     }
     await loadAccounts();
     const inputCode = document.getElementById("checkCode").value.trim();
-    // ✅ 三重核对：No + 世代 + 身份核对号码
+    // ✅ 三重核对：No + 世代 + Phone_number
     const found = allAccounts.find(acc => 
         acc.No === selectedPerson.no && 
         acc.gen === selectedPerson.gen && 
-        acc.Verify_code === inputCode
+        acc.Phone_number === inputCode
     );
     if(!found){
         alert("核对失败！资料不对！");
@@ -370,7 +391,9 @@ async function verifyPerson(){
         return;
     }
     verifiedAccount = found;
-    document.getElementById("loginIdDisplay").textContent = found.Login_ID;
+    const newLogin = getNewLoginID(found.Login_ID);
+    document.getElementById("oldLoginIdDisplay").textContent = found.Login_ID;
+    document.getElementById("newLoginIdDisplay").textContent = newLogin;
     document.getElementById("resetContainer").classList.remove("hidden");
 }
 
@@ -393,12 +416,19 @@ async function submitResetPassword(){
         alert("请设置新密码！");
         return;
     }
+    const newLoginId = getNewLoginID(verifiedAccount.Login_ID);
     const submitData = {
         event_type: "account-reset",
         client_payload: {
-            "No": selectedPerson.no,
-            "Login_ID": verifiedAccount.Login_ID,
-            "Login_Pass": p1
+            "Name": verifiedAccount.Name,
+            "No": verifiedAccount.No,
+            "世代": verifiedAccount.gen,
+            "Old_Login_ID": verifiedAccount.Login_ID,
+            "New_Login_ID": newLoginId,
+            "Login_Pass": p1,
+            "FirstPower": verifiedAccount.FirstPower,
+            "Status": verifiedAccount.Status,
+            "Phone_number": verifiedAccount.Phone_number
         }
     };
     try{
