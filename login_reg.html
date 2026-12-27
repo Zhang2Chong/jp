@@ -260,6 +260,10 @@ function parseCSVLine(line) {
 function populateGens() {
     const gens = [...new Set(allPeople.map(p => p.gen).filter(g => g && !isNaN(parseInt(g))))];
     gens.sort((a, b) => parseInt(a) - parseInt(b));
+
+    // ✅ 只保留 20代及以上
+    const filteredGens = gens.filter(g => parseInt(g) >= 20);
+    
     const genSelect = document.getElementById("targetGen");
     genSelect.innerHTML = "<option value=\"\">请选择</option>";
     gens.forEach(g => {
