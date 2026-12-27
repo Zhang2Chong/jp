@@ -266,7 +266,7 @@ function populateGens() {
     
     const genSelect = document.getElementById("targetGen");
     genSelect.innerHTML = "<option value=\"\">请选择</option>";
-    gens.forEach(g => {
+    filteredGens.forEach(g => {
         const opt = document.createElement("option");
         opt.value = g;
         opt.textContent = "第" + g + "代";
