@@ -133,10 +133,6 @@ button:hover{
 .hidden{
     display:none !important;
 }
-.strike{
-    text-decoration:line-through;
-    color:#777;
-}
 </style>
 </head>
 <body>
@@ -159,11 +155,11 @@ button:hover{
             <div id="nameGrid" class="name-grid"></div>
         </div>
 
-        <div id="phoneCheckContainer" class="hidden">
+        <div id="checkContainer" class="hidden">
             <div class="input-row">
                 <div class="input-col">
-                    <label>电话号码（用来核对身份）：</label>
-                    <input type="text" id="checkPhone" placeholder="+60123456789" maxlength="15">
+                    <label>身份核对号码：</label>
+                    <input type="text" id="checkCode" placeholder="请输入6-8位核对号码" minlength="6" maxlength="8">
                 </div>
             </div>
             <div class="button-row">
@@ -175,12 +171,8 @@ button:hover{
             <hr style="border-color:#444;margin:20px 0;">
             <div class="input-row">
                 <div class="input-col">
-                    <label>旧账号：</label>
-                    <div id="oldLoginIdDisplay" class="display-text strike">——</div>
-                </div>
-                <div class="input-col">
-                    <label>新账号：</label>
-                    <div id="newLoginIdDisplay" class="display-text">——</div>
+                    <label>你的账号：</label>
+                    <div id="loginIdDisplay" class="display-text">——</div>
                 </div>
             </div>
             <div class="input-row">
@@ -269,7 +261,7 @@ async function loadAccounts() {
         const idxNo = headers.findIndex(h => h.trim() === "No");
         const idxGen = headers.findIndex(h => h.trim() === "世代");
         const idxLoginID = headers.findIndex(h => h.trim() === "Login_ID");
-        const idxPhone = headers.findIndex(h => h.trim() === "Phone_number");
+        const idxVerifyCode = headers.findIndex(h => h.trim() === "Verify_code");
         allAccounts = [];
         for(let i=1;i<lines.length;i++){
             const cols = parseCSVLine(lines[i]);
@@ -277,7 +269,7 @@ async function loadAccounts() {
                 No: cols[idxNo]?.trim() || "",
                 gen: cols[idxGen]?.trim() || "",
                 Login_ID: cols[idxLoginID]?.trim() || "",
-                Phone_number: cols[idxPhone]?.trim() || ""
+                Verify_code: cols[idxVerifyCode]?.trim() || ""
             });
         }
     } catch (e) {
@@ -327,7 +319,7 @@ document.getElementById("targetGen").addEventListener("change", function(){
     selectedPerson = null;
     verifiedAccount = null;
     grid.innerHTML = "";
-    document.getElementById("phoneCheckContainer").classList.add("hidden");
+    document.getElementById("checkContainer").classList.add("hidden");
     document.getElementById("resetContainer").classList.add("hidden");
     
     if (!gen) {
@@ -351,7 +343,7 @@ document.getElementById("targetGen").addEventListener("change", function(){
             selectedPerson = { name: p.name, no: p.no, gen: p.gen };
             document.getElementById("selectedText").textContent = p.name;
             document.getElementById("selectedID").textContent = p.no || "-";
-            document.getElementById("phoneCheckContainer").classList.remove("hidden");
+            document.getElementById("checkContainer").classList.remove("hidden");
             document.getElementById("resetContainer").classList.add("hidden");
         };
         grid.appendChild(item);
@@ -359,25 +351,18 @@ document.getElementById("targetGen").addEventListener("change", function(){
     container.classList.remove("hidden");
 });
 
-function getNewLoginID(oldId){
-    const base = oldId.slice(0,-1);
-    const suffix = oldId.slice(-1);
-    const newSuffix = String.fromCharCode(suffix.charCodeAt(0)+1);
-    return base + newSuffix;
-}
-
 async function verifyPerson(){
     if(!selectedPerson){
         alert("请先点击你的名字！");
         return;
     }
     await loadAccounts();
-    const inputPhone = document.getElementById("checkPhone").value.trim();
-    // ✅ 三重核对：No + 世代 + 电话号码
+    const inputCode = document.getElementById("checkCode").value.trim();
+    // ✅ 三重核对：No + 世代 + 身份核对号码
     const found = allAccounts.find(acc => 
         acc.No === selectedPerson.no && 
         acc.gen === selectedPerson.gen && 
-        acc.Phone_number === inputPhone
+        acc.Verify_code === inputCode
     );
     if(!found){
         alert("核对失败！资料不对！");
@@ -385,9 +370,7 @@ async function verifyPerson(){
         return;
     }
     verifiedAccount = found;
-    const newLogin = getNewLoginID(found.Login_ID);
-    document.getElementById("oldLoginIdDisplay").textContent = found.Login_ID;
-    document.getElementById("newLoginIdDisplay").textContent = newLogin;
+    document.getElementById("loginIdDisplay").textContent = found.Login_ID;
     document.getElementById("resetContainer").classList.remove("hidden");
 }
 
@@ -410,13 +393,11 @@ async function submitResetPassword(){
         alert("请设置新密码！");
         return;
     }
-    const newLoginId = getNewLoginID(verifiedAccount.Login_ID);
     const submitData = {
         event_type: "account-reset",
         client_payload: {
             "No": selectedPerson.no,
-            "Old_Login_ID": verifiedAccount.Login_ID,
-            "New_Login_ID": newLoginId,
+            "Login_ID": verifiedAccount.Login_ID,
             "Login_Pass": p1
         }
     };
