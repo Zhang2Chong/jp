@@ -267,6 +267,7 @@ async function loadAccounts() {
         if (lines.length < 2) return;
         const headers = parseCSVLine(lines[0]);
         const idxNo = headers.findIndex(h => h.trim() === "No");
+        const idxGen = headers.findIndex(h => h.trim() === "世代");
         const idxLoginID = headers.findIndex(h => h.trim() === "Login_ID");
         const idxPhone = headers.findIndex(h => h.trim() === "Phone_number");
         allAccounts = [];
@@ -274,6 +275,7 @@ async function loadAccounts() {
             const cols = parseCSVLine(lines[i]);
             allAccounts.push({
                 No: cols[idxNo]?.trim() || "",
+                gen: cols[idxGen]?.trim() || "",
                 Login_ID: cols[idxLoginID]?.trim() || "",
                 Phone_number: cols[idxPhone]?.trim() || ""
             });
@@ -371,9 +373,14 @@ async function verifyPerson(){
     }
     await loadAccounts();
     const inputPhone = document.getElementById("checkPhone").value.trim();
-    const found = allAccounts.find(acc => acc.No === selectedPerson.no && acc.Phone_number === inputPhone);
+    // ✅ 三重核对：No + 世代 + 电话号码
+    const found = allAccounts.find(acc => 
+        acc.No === selectedPerson.no && 
+        acc.gen === selectedPerson.gen && 
+        acc.Phone_number === inputPhone
+    );
     if(!found){
-        alert("核对失败！电话号码不对！");
+        alert("核对失败！资料不对！");
         document.getElementById("resetContainer").classList.add("hidden");
         return;
     }
