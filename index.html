@@ -26,7 +26,7 @@ h1{
 }
 .author{
     font-size:clamp(20px,5vw,24px);
-    margin-bottom:90px; /* ✅ 标题区域拉高，从60改成90 */
+    margin-bottom:90px;
     color:#e2b558;
 }
 .btn{
@@ -44,7 +44,7 @@ h1{
 }
 .btn-1{background:#ff8800}
 .btn-2{background:#2288ff}
-.btn-3{background:#ff8800}
+.btn-3{background:#ff8800; display:block;}
 
 .download-row{
     display:flex;
@@ -98,9 +98,7 @@ h1{
         flex-wrap:wrap;
         justify-content:center;
     }
-    .btn-3{
-        display:none !important; /* ✅ 手机版隐藏第三个按钮 */
-    }
+    /* ❌ 删掉了这里的 .btn-3 { display:none !important; } */
 }
 </style>
 </head>
@@ -111,7 +109,7 @@ h1{
 
 <a class="btn btn-1" href="browse.html">📖 浏览世代族谱</a>
 <a class="btn btn-2" href="compare.html">⚖️ 两人血缘对比</a>
-<a class="btn btn-3" href="index_system.html">🔐 家谱系统</a> <!-- ✅ 新增的第三个按钮 -->
+<a id="systemBtn" class="btn btn-3" href="index_system.html">🔐 家谱系统</a>
 
 <div class="download-row">
     <div class="qr-area">
@@ -146,9 +144,21 @@ h1{
 </div>
 
 <script>
-// ✅ 只看屏幕短边！设备是什么就是什么，横竖旋转、窗口大小都不变！
 const shortSide = Math.min(screen.width, screen.height);
 const ua = navigator.userAgent;
+const systemBtn = document.getElementById("systemBtn");
+
+// ✅ 判断规则：只有手机才隐藏，平板和Windows都显示
+let isWindows = ua.includes("Windows NT");
+let isTablet = shortSide >= 600; // 调低到600，确保所有平板都看得见
+let isPhone = !isWindows && !isTablet;
+
+// 手机版才隐藏家谱系统按钮
+if(isPhone){
+    systemBtn.style.display = "none";
+}else{
+    systemBtn.style.display = "block";
+}
 
 // 获取所有元素
 const androidPhoneCard = document.getElementById("androidPhoneCard");
@@ -175,10 +185,6 @@ function checkZhangLogo(isTablet){
         zhangLogo.style.display = "none";
     }
 }
-
-// 🎯 分界点：短边≥758=平板，否则=手机！简单、稳定、不乱跳！
-let isWindows = ua.includes("Windows NT");
-let isTablet = shortSide >= 758;
 
 // 显示对应卡片
 hideAllCard();
