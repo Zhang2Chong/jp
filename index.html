@@ -26,7 +26,7 @@ h1{
 }
 .author{
     font-size:clamp(20px,5vw,24px);
-    margin-bottom:60px;
+    margin-bottom:90px; /* ✅ 标题区域拉高，从60改成90 */
     color:#e2b558;
 }
 .btn{
@@ -44,6 +44,7 @@ h1{
 }
 .btn-1{background:#ff8800}
 .btn-2{background:#2288ff}
+.btn-3{background:#ff8800}
 
 .download-row{
     display:flex;
@@ -97,6 +98,9 @@ h1{
         flex-wrap:wrap;
         justify-content:center;
     }
+    .btn-3{
+        display:none !important; /* ✅ 手机版隐藏第三个按钮 */
+    }
 }
 </style>
 </head>
@@ -107,6 +111,7 @@ h1{
 
 <a class="btn btn-1" href="browse.html">📖 浏览世代族谱</a>
 <a class="btn btn-2" href="compare.html">⚖️ 两人血缘对比</a>
+<a class="btn btn-3" href="index-system.html">🔐 家谱系统</a> <!-- ✅ 新增的第三个按钮 -->
 
 <div class="download-row">
     <div class="qr-area">
