@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>家谱系统首页</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+    background:#1a1a1a;
+    color:#facc54;
+    font-family:"Microsoft YaHei",sans-serif;
+    padding:30px 20px;
+}
+.wrapper{
+    max-width:600px;
+    margin:0 auto;
+}
+h2{
+    text-align:center;
+    margin-bottom:30px;
+    color:#ff9f29;
+    font-size:30px;
+}
+.grid-container{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:16px;
+}
+.box{
+    background:#2a2a2a;
+    padding:40px 20px;
+    border-radius:12px;
+    text-align:center;
+    cursor:pointer;
+    transition: all 0.2s;
+    border:2px solid #3a3a3a;
+}
+.box:hover{
+    background:#333333;
+    border-color:#ff9f29;
+}
+.box h3{
+    font-size:22px;
+    color:#ff9f29;
+    margin-bottom:8px;
+}
+.box p{
+    font-size:14px;
+    color:#cccccc;
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+    <h2>家谱系统</h2>
+    <div class="grid-container">
+        <div class="box" onclick="location.href='login.html'">
+            <h3>登录账号</h3>
+            <p>已经注册的用户从这里登录</p>
+        </div>
+        <div class="box" onclick="location.href='register.html'">
+            <h3>新增新人注册</h3>
+            <p>添加新的家族成员</p>
+        </div>
+        <div class="box" onclick="location.href='login_repass.html'">
+            <h3>修改密码</h3>
+            <p>忘记或者需要重置密码</p>
+        </div>
+        <div class="box" onclick="location.href='login_reg.html'">
+            <h3>注册账号</h3>
+            <p>为家族成员激活账号</p>
+        </div>
+    </div>
+</div>
+</body>
+</html>
