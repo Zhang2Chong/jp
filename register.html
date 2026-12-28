@@ -510,7 +510,7 @@ async function submitRegister(){
     };
 
     try{
-        const resp = await fetch(API_URL, {
+        const resp = await fetch(API_URLS.jqModify, {
             method:"POST",
             headers:{
                 "Content-Type":"application/json",
