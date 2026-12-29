@@ -16,6 +16,15 @@ body{
     max-width:520px;
     margin:0 auto;
 }
+.back-home{
+    text-align:left;
+    margin-bottom:16px;
+}
+.back-home a{
+    font-size:18px;
+    color:#ff9f29;
+    text-decoration:none;
+}
 h2{
     text-align:center;
     margin-bottom:30px;
@@ -129,6 +138,9 @@ a{
 </head>
 <body>
 <div class="wrapper">
+    <div class="back-home">
+        <a href="index.html">← 返回主页</a>
+    </div>
     <div class="form-box">
         <h2>登 录</h2>
 
@@ -223,7 +235,7 @@ async function loadAccounts() {
         const idxPass = headers.findIndex(h => h.trim() === "Login_Pass");
         const idxName = headers.findIndex(h => h.trim() === "姓名");
         const idxGen = headers.findIndex(h => h.trim() === "世代");
-        const idxType = headers.findIndex(h => h.trim() === "Account_type");
+        const idxFirstPower = headers.findIndex(h => h.trim() === "FirstPower");
         
         allAccounts = [];
         for (let i = 1; i < lines.length; i++) {
@@ -234,7 +246,7 @@ async function loadAccounts() {
                 password: cols[idxPass]?.trim() || "",
                 name: cols[idxName]?.trim() || "",
                 gen: cols[idxGen]?.trim() || "",
-                type: cols[idxType]?.trim() || ""
+                firstPower: cols[idxFirstPower]?.trim() || ""
             });
         }
     } catch (e) {
@@ -346,12 +358,14 @@ function doLogin(){
     // 登录成功：保存状态，每次访问刷新7天有效期
     localStorage.setItem("is_logged_in", "true");
     localStorage.setItem("login_name", selectedPerson.name);
+    localStorage.setItem("login_no", selectedPerson.no);
     localStorage.setItem("login_gen", selectedPerson.gen);
-    localStorage.setItem("login_type", account.type);
+    localStorage.setItem("first_power", account.firstPower);
     localStorage.setItem("login_id", loginid);
     localStorage.setItem("login_expiry", Date.now() + 7*24*60*60*1000);
     
-    alert("登录成功！\n第" + selectedPerson.gen + "代 · " + selectedPerson.name + "\n账号类型：" + account.type + "\n有效期7天");
+    alert("登录成功！\n第" + selectedPerson.gen + "代 · " + selectedPerson.name + "\nFirstPower：" + account.firstPower + "\n正在跳转到系统页面...");
+    window.location.href = "index_01.html";
 }
 
 // 登出
