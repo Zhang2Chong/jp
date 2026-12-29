@@ -16,6 +16,19 @@ body{
     max-width:520px;
     margin:0 auto;
 }
+.back-home{
+    text-align:left;
+    margin-bottom:16px;
+}
+.back-home a{
+    display:inline-block;
+    font-size:18px;
+    color:#ff9f29;
+    text-decoration:none;
+}
+.back-home a:hover{
+    color:#fff;
+}
 h2{
     text-align:center;
     margin-bottom:24px;
@@ -116,7 +129,7 @@ select{
     font-size:16px;
 }
 .gap-row .name-input{
-    flex:0 0 20px;
+    flex:0 0 80px;
 }
 .gap-row .father-label{
     flex:0 0 70px;
@@ -146,7 +159,12 @@ button{
     border-radius:8px;
     cursor:pointer;
 }
-button:hover{
+button:disabled{
+    background:#886622;
+    cursor:not-allowed;
+    opacity:0.7;
+}
+button:hover:not(:disabled){
     background:#e68e20;
 }
 button:nth-child(2){
@@ -169,12 +187,15 @@ button:nth-child(2):hover{
     flex:0 0 auto;
 }
 .family-pwd input{
-    flex:0 0 40px;
+    flex:0 0 80px;
 }
 </style>
 </head>
 <body>
 <div class="wrapper">
+    <div class="back-home">
+        <a href="index.html">← 返回主页</a>
+    </div>
     <div class="form-box">
         <h2>新人注册</h2>
 
@@ -197,7 +218,7 @@ button:nth-child(2):hover{
 
         <div id="ancestorNameContainer" class="name-section hidden">
             <h3>第<span id="showAncestorGen"></span>代 — 请点击你的直系祖先名字：</h3>
-            <div class="selected-name">已选祖先：<span id="selectedAncestorText";">未选择</span> &nbsp; ID：<span id="selectedAncestorID">-</span></div>
+            <div class="selected-name">已选祖先：<span id="selectedAncestorText">未选择</span> &nbsp; ID：<span id="selectedAncestorID">-</span></div>
             <div id="ancestorNameGrid" class="name-grid"></div>
         </div>
 
@@ -212,7 +233,7 @@ button:nth-child(2):hover{
         </div>
 
         <div class="button-row">
-            <button onclick="submitRegister()">提交注册</button>
+            <button id="submitBtn" onclick="submitRegister()">提交注册</button>
             <button onclick="resetAll()">重新填写</button>
         </div>
     </div>
@@ -222,12 +243,13 @@ button:nth-child(2):hover{
 const ZHANGLIST_URL = "https://raw.githubusercontent.com/Zhang2Chong/jp/main/ZhangList.csv";
 const TOKEN_CSV_URL = "https://raw.githubusercontent.com/Zhang2Chong/jp/main/token_seq.csv";
 const API_URLS = {
-  jqModify: "https://api.github.com/repos/Zhang2Chong/jqModify/dispatches",
+    jqModify: "https://api.github.com/repos/Zhang2Chong/jqModify/dispatches",
 };
 
 let allPeople = [];
 let selectedAncestor = null;
 let maxGeneration = 0;
+let isSubmitting = false;
 
 async function loadZhangList() {
     try {
@@ -371,9 +393,7 @@ document.getElementById("ancestorGen").addEventListener("change", function(){
             this.classList.add("selected");
             selectedAncestor = { name: p.name, no: p.no, gen: gen };
             document.getElementById("selectedAncestorText").textContent = p.name;
-            document.getElementById("selectedAncestorText").style.color = "#ff0000";
             document.getElementById("selectedAncestorID").textContent = p.no || "-";
-            document.getElementById("selectedAncestorID").style.color = "#ff0000";
             checkAndShowGap();
         };
         grid.appendChild(item);
@@ -442,16 +462,28 @@ async function fetchKnockToken(){
 }
 
 async function submitRegister(){
+    if (isSubmitting) return;
+    isSubmitting = true;
+    const submitBtn = document.getElementById("submitBtn");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "提交中...";
+
     const ancestorGen = document.getElementById("ancestorGen").value;
     const targetGen = document.getElementById("targetGen").value;
     const familyPassword = document.getElementById("familyPassword").value;
     
     if (!selectedAncestor) {
         alert("请先选择你的直系祖先！");
+        isSubmitting = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = "提交注册";
         return;
     }
     if (!targetGen) {
         alert("请选择你要登记到第几代！");
+        isSubmitting = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = "提交注册";
         return;
     }
     
@@ -468,10 +500,16 @@ async function submitRegister(){
         
         if (!name) {
             alert(`请填写第${g}代的姓名！`);
+            isSubmitting = false;
+            submitBtn.disabled = false;
+            submitBtn.textContent = "提交注册";
             return;
         }
         if (!hanRegex.test(name)) {
             alert(`第${g}代姓名只能填1-2个汉字！`);
+            isSubmitting = false;
+            submitBtn.disabled = false;
+            submitBtn.textContent = "提交注册";
             return;
         }
         generations.push({ 
@@ -483,14 +521,20 @@ async function submitRegister(){
     
     if (!familyPassword) {
         alert("请输入家庭密码！");
+        isSubmitting = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = "提交注册";
         return;
     }
 
     let knockToken;
-    try{
+        try{
         knockToken = await fetchKnockToken();
     }catch(e){
         alert("获取敲门码失败："+e.message);
+        isSubmitting = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = "提交注册";
         return;
     }
 
@@ -522,13 +566,17 @@ async function submitRegister(){
             setTimeout(function(){
                 location.reload();
             },3000);
-            }else{
+        }else{
             const txt = await resp.text();
             alert("提交失败：" + resp.status + " " + txt);
         }
     }catch(err){
         alert("网络错误：" + err.message);
     }
+
+    isSubmitting = false;
+    submitBtn.disabled = false;
+    submitBtn.textContent = "提交注册";
 }
 
 function resetAll(){
@@ -549,4 +597,3 @@ loadZhangList();
 </script>
 </body>
 </html>
-
