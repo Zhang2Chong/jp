@@ -132,6 +132,26 @@ h1{
     font-size:12px;
     margin-top:6px;
 }
+.user-display{
+    background:#252525;
+    border:1px solid #ff9f29;
+    border-radius:6px;
+    padding:12px 10px;
+    text-align:center;
+    color:#ffdd66;
+    font-size:16px;
+    font-weight:bold;
+}
+.user-display button{
+    background:#ff4444;
+    color:#fff;
+    border:none;
+    border-radius:4px;
+    padding:6px 12px;
+    margin-top:8px;
+    cursor:pointer;
+    font-size:13px;
+}
 @media (max-width:900px){
     .main-layout{
         flex-direction:column;
@@ -166,6 +186,10 @@ h1{
             </div>
         </div>
         <div class="side-column">
+            <div class="user-display" id="userDisplayBlock">
+                <div id="showLoginName"></div>
+                <button onclick="systemLogout()">注销</button>
+            </div>
             <div class="side-slot-auth" id="authBlock">
                 <div id="auth-step1">
                     <div>🔐 操作身份确认</div>
@@ -223,6 +247,23 @@ function getCurrentUser(){ return currentUser; }
     </div>
 </div>
 <script>
+// ✅ 读取登录名字 & 注销
+function showLoginUser(){
+    const userName = localStorage.getItem("login_name");
+    const displayDiv = document.getElementById("showLoginName");
+    if(userName){
+        displayDiv.textContent = "欢迎：" + userName;
+    }else{
+        displayDiv.textContent = "未登录";
+    }
+}
+function systemLogout(){
+    localStorage.clear();
+    alert("✅ 已经注销！页面即将刷新！");
+    location.reload();
+}
+showLoginUser();
+
 const PHOTO_CSV_URL = "https://raw.githubusercontent.com/Zhang2Chong/JP/main/PhotoList.csv";
 let allPhotos = [];
 let currentPhotoIndex = -1;
