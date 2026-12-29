@@ -16,6 +16,15 @@ body{
     max-width:520px;
     margin:0 auto;
 }
+.back-home{
+    text-align:left;
+    margin-bottom:16px;
+}
+.back-home a{
+    font-size:18px;
+    color:#ff9f29;
+    text-decoration:none;
+}
 h2{
     text-align:center;
     margin-bottom:24px;
@@ -146,6 +155,9 @@ button:disabled{
 </head>
 <body>
 <div class="wrapper">
+    <div class="back-home">
+        <a href="index.html">← 返回主页</a>
+    </div>
     <div class="form-box">
         <h2>注册账号</h2>
 
@@ -178,11 +190,11 @@ button:disabled{
             <div class="input-row">
                 <div class="input-col">
                     <label>设置密码：</label>
-                    <input type="password" id="pass1" placeholder="6个数字">
+                    <input type="password" id="pass1" placeholder="6个数字" maxlength="6">
                 </div>
                 <div class="input-col">
                     <label>确认密码：</label>
-                    <input type="password" id="pass2" placeholder="6个数字">
+                    <input type="password" id="pass2" placeholder="6个数字" maxlength="6">
                 </div>
             </div>
             <div class="button-row">
@@ -200,6 +212,17 @@ const API_URL = "https://api.github.com/repos/Zhang2Chong/Account/dispatches";
 let allPeople = [];
 let selectedPerson = null;
 let githubToken = "";
+
+// ✅ 实时拦截，只允许输入数字
+document.getElementById("phoneNumber").addEventListener("input", function(){
+    this.value = this.value.replace(/[^0-9]/g, "");
+});
+document.getElementById("pass1").addEventListener("input", function(){
+    this.value = this.value.replace(/[^0-9]/g, "");
+});
+document.getElementById("pass2").addEventListener("input", function(){
+    this.value = this.value.replace(/[^0-9]/g, "");
+});
 
 async function loadToken() {
     try {
