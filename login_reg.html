@@ -89,6 +89,11 @@ select{
     color:#000;
     font-weight:bold;
 }
+.name-item.disabled{
+    background:#222;
+    cursor:not-allowed;
+    color:#666;
+}
 .selected-name{
     margin:10px 0;
     padding:8px 12px;
@@ -130,6 +135,10 @@ button{
 button:hover{
     background:#e68e20;
 }
+button:disabled{
+    background:#886622;
+    cursor:not-allowed;
+}
 .hidden{
     display:none !important;
 }
@@ -169,11 +178,11 @@ button:hover{
             <div class="input-row">
                 <div class="input-col">
                     <label>设置密码：</label>
-                    <input type="password" id="pass1" placeholder="请输入密码">
+                    <input type="password" id="pass1" placeholder="6个数字">
                 </div>
                 <div class="input-col">
                     <label>确认密码：</label>
-                    <input type="password" id="pass2" placeholder="请再次输入密码">
+                    <input type="password" id="pass2" placeholder="6个数字">
                 </div>
             </div>
             <div class="button-row">
@@ -300,6 +309,10 @@ document.getElementById("targetGen").addEventListener("change", function(){
         item.dataset.no = p.no;
         item.dataset.gen = p.gen;
         item.onclick = function(){
+            if(this.classList.contains("disabled")){
+                alert("这个人账号已经被激活，不可以再次注册！");
+                return;
+            }
             document.querySelectorAll(".name-item").forEach(el => el.classList.remove("selected"));
             this.classList.add("selected");
             selectedPerson = { name: p.name, no: p.no, gen: p.gen };
@@ -323,20 +336,24 @@ async function submitAccount(){
         alert("读取Token失败，请刷新页面重试！");
         return;
     }
-    const phone = document.getElementById("phoneNumber").value.trim();
+    const masterID = document.getElementById("phoneNumber").value.trim();
     const p1 = document.getElementById("pass1").value.trim();
     const p2 = document.getElementById("pass2").value.trim();
     
-    if (!phone) {
-        alert("请填写电话号码！");
+    // ✅ Master ID 校验：4~6位纯数字
+    const masterRegex = /^[0-9]{4,6}$/;
+    if (!masterRegex.test(masterID)) {
+        alert("Master ID 必须是4至6个纯数字！不可以有英文或者汉字！");
+        return;
+    }
+    // ✅ 密码校验：必须刚好6个纯数字
+    const passRegex = /^[0-9]{6}$/;
+    if (!passRegex.test(p1)) {
+        alert("密码必须是刚好6个纯数字！不可以有英文或者汉字！");
         return;
     }
     if (p1 !== p2) {
         alert("两次输入的密码不一样！");
-        return;
-    }
-    if (!p1) {
-        alert("请设置密码！");
         return;
     }
 
@@ -348,7 +365,7 @@ async function submitAccount(){
             "No": selectedPerson.no,
             "Login_ID": loginId,
             "Login_Pass": p1,
-            "Phone_number": phone
+            "Master_ID": masterID
         }
     };
 
