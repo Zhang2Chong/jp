@@ -186,11 +186,46 @@ a{
 
 <script>
 const ZHANGLIST_URL = "https://raw.githubusercontent.com/Zhang2Chong/jp/main/ZhangList.csv";
-const ACCOUNTS_URL = "https://raw.githubusercontent.com/Zhang2Chong/Account/main/Accounts.csv";
+const TOKEN_SEQ_URL = "https://raw.githubusercontent.com/Zhang2Chong/jp/main/token_seq.csv";
 
 let allPeople = [];
 let allAccounts = [];
 let selectedPerson = null;
+let githubToken = "";
+
+// 正确解析CSV行
+function parseCSVLine(line) {
+    const result = [];
+    let current = "";
+    let inQuote = false;
+    for (let ch of line) {
+        if (ch === '"') {
+            inQuote = !inQuote;
+        } else if (ch === "," && !inQuote) {
+            result.push(current);
+            current = "";
+        } else {
+            current += ch;
+        }
+    }
+    result.push(current);
+    return result;
+}
+
+// 读取 token_seq.csv，第6行（index=5），3列拼起来得到token
+async function loadToken() {
+    try {
+        const res = await fetch(TOKEN_SEQ_URL + "?t=" + Date.now());
+        const text = await res.text();
+        const lines = text.trim().split("\n").filter(line => line.trim() !== "");
+        if(lines.length >= 6){
+            const cols = parseCSVLine(lines[5]);
+            githubToken = (cols[0] || "") + (cols[1] || "") + (cols[2] || "");
+        }
+    } catch (e) {
+        console.error("读取token_seq.csv失败:", e);
+    }
+}
 
 // 读取 ZhangList.csv
 async function loadZhangList() {
@@ -222,11 +257,18 @@ async function loadZhangList() {
     }
 }
 
-// 读取 Accounts.csv
+// 读取私有 Accounts.csv（使用token通过GitHub API）
 async function loadAccounts() {
     try {
-        const res = await fetch(ACCOUNTS_URL);
-        const text = await res.text();
+        const apiUrl = "https://api.github.com/repos/Zhang2Chong/Account/contents/Accounts.csv";
+        const res = await fetch(apiUrl, {
+            headers: {
+                "Authorization": "token " + githubToken,
+                "Accept": "application/vnd.github.v3+json"
+            }
+        });
+        const data = await res.json();
+        const text = atob(data.content);
         const lines = text.split("\n").filter(line => line.trim() !== "");
         if (lines.length < 2) return;
         
@@ -252,25 +294,6 @@ async function loadAccounts() {
     } catch (e) {
         console.error("读取Accounts.csv失败:", e);
     }
-}
-
-// 正确解析CSV行
-function parseCSVLine(line) {
-    const result = [];
-    let current = "";
-    let inQuote = false;
-    for (let ch of line) {
-        if (ch === '"') {
-            inQuote = !inQuote;
-        } else if (ch === "," && !inQuote) {
-            result.push(current);
-            current = "";
-        } else {
-            current += ch;
-        }
-    }
-    result.push(current);
-    return result;
 }
 
 // 世代下拉：只从第20代开始
@@ -397,10 +420,13 @@ function checkLoginStatus(){
     }
 }
 
-// 页面加载
-loadZhangList();
-loadAccounts();
-checkLoginStatus();
+// ✅ 加载顺序：先拿token → 再读ZhangList → 再读Accounts
+(async function init(){
+    await loadToken();
+    await loadZhangList();
+    await loadAccounts();
+    checkLoginStatus();
+})();
 </script>
 </body>
 </html>
