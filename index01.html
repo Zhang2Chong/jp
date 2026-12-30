@@ -50,6 +50,14 @@ h1{
     overflow:hidden;
     flex-direction:column;
 }
+.side-slot.clickable{
+    border:1px solid #ff9f29;
+    color:#ffdd66;
+    cursor:pointer;
+}
+.side-slot.clickable:hover{
+    background:#333333;
+}
 .side-slot.photo-slot{
     padding:0;
     border:none;
@@ -143,7 +151,7 @@ h1{
         </div>
         <div class="center-column">
             <div class="iframe-container">
-                <iframe src="index.html?mode=1" title="血缘对比"></iframe>
+                <iframe id="mainIframe" src="index.html?mode=1" title="血缘对比"></iframe>
             </div>
         </div>
         <div class="side-column">
@@ -151,7 +159,7 @@ h1{
                 <div id="showLoginName"></div>
                 <button onclick="systemLogout()">注销</button>
             </div>
-            <div class="side-slot">右侧位置 2</div>
+            <div class="side-slot clickable" onclick="changeIframe('activated_list.html')">📋 已注册成员</div>
             <div class="side-slot">右侧位置 3</div>
             <div class="side-slot">右侧位置 4</div>
             <div class="side-slot">右侧位置 5</div>
@@ -175,6 +183,12 @@ function systemLogout(){
     location.reload();
 }
 showLoginUser();
+
+// ✅ 切换中间iframe的页面
+function changeIframe(pageName){
+    const iframe = document.getElementById("mainIframe");
+    iframe.src = pageName;
+}
 
 const PHOTO_CSV_URL = "https://raw.githubusercontent.com/Zhang2Chong/JP/main/PhotoList.csv";
 let allPhotos = [];
