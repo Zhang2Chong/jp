@@ -59,23 +59,21 @@ h2{
     color:#cccccc;
     line-height:1.6;
 }
-/* ========== 已登录状态：变浅、不可点击 ========== */
 .box.logged-in{
     opacity:0.4;
     cursor:not-allowed;
     pointer-events:none;
 }
-/* ========== 底部欢迎栏 — 缩短、居中、在格子下面 ========== */
 .welcome-bar{
     max-width:600px;
     margin:0 auto;
     height:50px;
-    background:linear-gradient(90deg, #d4aa00, #facc54, #d4aa00);
+    background:linear-gradient(90deg, #b8860b, #ffd700, #b8860b);
     display:flex;
     justify-content:space-between;
     align-items:center;
     padding:0 20px;
-    color:#1a1a1a;
+    color:#ffffff;
     font-weight:bold;
     border-radius:8px;
     display:none;
@@ -125,7 +123,6 @@ h2{
             <p>忘记密码？点这里重置</p>
         </div>
     </div>
-    <!-- 欢迎栏直接放在 wrapper 里面，紧跟格子下面 -->
     <div class="welcome-bar" id="welcomeBar">
         <div class="welcome-text" id="welcomeText">欢迎！</div>
         <button class="logout-btn" id="logoutBtn">退出</button>
