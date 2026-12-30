@@ -329,7 +329,7 @@ let photoList = [];
 let currentPhotoIndex = 0;
 let people = {};
 
-// ========== 权限判断（已修正：祖先也有权限）==========
+// ========== 权限判断：祖先链 + 所有子孙 ==========
 function isLoggedIn(){
     return !!localStorage.getItem("login_name");
 }
@@ -339,30 +339,36 @@ function getCurrentUserFirstPower(){
     return fp ? fp.trim() : null;
 }
 
-// 检查 targetId 是否在「始祖 → ... → FirstPower → ... → 子孙」这条直线上
-function isInAllowLine(targetId, firstPowerId){
-    if(!firstPowerId || firstPowerId === "1") return true; // Admin 看全部
-    if(targetId === firstPowerId) return true; // 本人
-
-    // 情况1：target 是 firstPower 的祖先 —— 顺着往上找能找到 firstPower
-    let curr = targetId;
+// 从 FirstPower 往上收集整条祖先链
+function getAncestorLine(fpId){
+    const list = [];
+    let curr = fpId;
     while(curr && people[curr]){
-        if(curr === firstPowerId) return true;
+        list.push(curr);
         curr = people[curr].father;
-        if(curr === "0" || !curr) break;
     }
+    return list;
+}
 
-    // 情况2：target 是 firstPower 的后代 —— 顺着往下找能找到 target
-    function isDescendant(ancestorId, checkId){
-        for(const no in people){
-            if(people[no].father === ancestorId){
-                if(no === checkId) return true;
-                if(isDescendant(no, checkId)) return true;
-            }
+// 递归查找所有子孙后代
+function collectAllDescendants(ancestorId, resultList){
+    for(const no in people){
+        if(people[no].father === ancestorId){
+            resultList.push(no);
+            collectAllDescendants(no, resultList);
         }
-        return false;
     }
-    return isDescendant(firstPowerId, targetId);
+}
+
+function isInAllowLine(targetId, firstPowerId){
+    if(!firstPowerId || firstPowerId === "1") return true; // Admin 全部可以
+
+    const ancestorList = getAncestorLine(firstPowerId);
+    const descendantList = [];
+    collectAllDescendants(firstPowerId, descendantList);
+
+    // ✅ 在祖先链上 或者 是任意一代子孙，都可以
+    return ancestorList.includes(targetId) || descendantList.includes(targetId);
 }
 
 function checkAndShowButtons(targetId){
@@ -381,8 +387,8 @@ function checkAndShowButtons(targetId){
 // ========== 权限结束 ==========
 
 function shuffleArray(arr){
-    for(let i = arr.length -1; i>0; i--){
-        const j = Math.floor(Math.random()*(i+1));
+    for(let i = arr.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
         [arr[i], arr[j]] = [arr[j], arr[i]];
     }
     return arr;
@@ -425,7 +431,7 @@ function prevPhoto(){
     }
 }
 function nextPhoto(){
-    if(currentPhotoIndex < photoList.length -1){
+    if(currentPhotoIndex < photoList.length - 1){
         currentPhotoIndex++;
         showCurrentPhoto();
     }
@@ -436,9 +442,9 @@ document.getElementById("nextBtn").addEventListener("click", nextPhoto);
 
 function withSurname(name){
     if(!name) return "";
-    const n=name.trim();
+    const n = name.trim();
     if(n.startsWith("张")) return n;
-    return "张"+n;
+    return "张" + n;
 }
 
 const params = new URLSearchParams(location.search);
@@ -450,7 +456,7 @@ window.onload = async function(){
         const res = await fetch(CSV_URL);
         const text = await res.text();
         const lines = text.trim().split("\n");
-        const sep = lines[0].indexOf("\t") >=0 ? "\t" : ",";
+        const sep = lines[0].indexOf("\t") >= 0 ? "\t" : ",";
         const header = lines[0].split(sep).map(h => h.trim());
 
         const idxNo = header.indexOf("No");
@@ -463,18 +469,18 @@ window.onload = async function(){
         const idxNote = header.indexOf("备注");
 
         people = {};
-        for(let i=1;i<lines.length;i++){
+        for(let i = 1; i < lines.length; i++){
             const col = lines[i].split(sep);
-            const no = idxNo>=0 && col[idxNo] ? col[idxNo].trim() : "";
+            const no = idxNo >= 0 && col[idxNo] ? col[idxNo].trim() : "";
             if(!no) continue;
             people[no] = {
-                name: idxName>=0 && col[idxName] ? col[idxName].trim() : "",
-                gen: idxGen>=0 && col[idxGen] ? col[idxGen].trim() : "",
-                father: idxFather>=0 && col[idxFather] ? col[idxFather].trim() : "",
-                broRank: idxBroRank>=0 && col[idxBroRank] ? col[idxBroRank].trim() : "",
-                mother: idxMother>=0 && col[idxMother] ? col[idxMother].trim() : "",
-                wife: idxWife>=0 && col[idxWife] ? col[idxWife].trim() : "",
-                note: idxNote>=0 && col[idxNote] ? col[idxNote].trim() : ""
+                name: idxName >= 0 && col[idxName] ? col[idxName].trim() : "",
+                gen: idxGen >= 0 && col[idxGen] ? col[idxGen].trim() : "",
+                father: idxFather >= 0 && col[idxFather] ? col[idxFather].trim() : "",
+                broRank: idxBroRank >= 0 && col[idxBroRank] ? col[idxBroRank].trim() : "",
+                mother: idxMother >= 0 && col[idxMother] ? col[idxMother].trim() : "",
+                wife: idxWife >= 0 && col[idxWife] ? col[idxWife].trim() : "",
+                note: idxNote >= 0 && col[idxNote] ? col[idxNote].trim() : ""
             };
         }
 
@@ -562,16 +568,16 @@ window.onload = async function(){
         const photoRes = await fetch(PHOTO_CSV_URL);
         const photoText = await photoRes.text();
         const photoLines = photoText.trim().split("\n");
-        const photoSep = photoLines[0].indexOf("\t") >=0 ? "\t" : ",";
+        const photoSep = photoLines[0].indexOf("\t") >= 0 ? "\t" : ",";
         const photoHeader = photoLines[0].split(photoSep).map(h => h.trim());
         const gh_id_idx = photoHeader.indexOf("gh_id");
         const link_idx = photoHeader.indexOf("link");
 
         let rawLinks = [];
-        for(let p=1;p<photoLines.length;p++){
+        for(let p = 1; p < photoLines.length; p++){
             const pc = photoLines[p].split(photoSep);
-            const gid = gh_id_idx >=0 ? pc[gh_id_idx].trim() : "";
-            const lk = link_idx >=0 ? pc[link_idx].trim() : "";
+            const gid = gh_id_idx >= 0 ? pc[gh_id_idx].trim() : "";
+            const lk = link_idx >= 0 ? pc[link_idx].trim() : "";
             if(gid === targetId && lk){
                 rawLinks.push(lk);
             }
@@ -603,4 +609,3 @@ document.getElementById("addPhotoLink").addEventListener("click", function(){
 
 </body>
 </html>
-
