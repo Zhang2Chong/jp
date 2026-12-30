@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>已开通账号的成员</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+    background:#1a1a1a;
+    color:#facc54;
+    font-family:"Microsoft YaHei",sans-serif;
+    padding:24px;
+}
+.wrapper{
+    max-width:700px;
+    margin:0 auto;
+}
+.back-btn{
+    text-align:left;
+    margin-bottom:20px;
+}
+.back-btn a{
+    font-size:18px;
+    color:#ff9f29;
+    text-decoration:none;
+}
+.back-btn a:hover{
+    color:#ffffff;
+}
+h2{
+    text-align:center;
+    margin-bottom:30px;
+    color:#ff9f29;
+    font-size:26px;
+}
+.name-item{
+    background:#2a2a2a;
+    padding:14px 20px;
+    border-radius:10px;
+    margin-bottom:12px;
+    border:2px solid #3a3a3a;
+    font-size:18px;
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+    <div class="back-btn">
+        <a href="index.html">← 返回</a>
+    </div>
+    <h2>📋 已开通账号的成员</h2>
+    <div id="listContainer">
+        <!-- 名字会从 log_activated.csv 读取然后显示在这里 -->
+    </div>
+</div>
+
+<script>
+// 读取公开的 log_activated.csv
+async function loadActivatedList(){
+    const container = document.getElementById("listContainer");
+    try{
+        const res = await fetch("log_activated.csv");
+        const text = await res.text();
+        const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
+        for(let i=1; i<lines.length; i++){
+            const cols = lines[i].split(",");
+            const userName = cols[2];
+            const div = document.createElement("div");
+            div.className = "name-item";
+            div.textContent = userName;
+            container.appendChild(div);
+        }
+    }catch(e){
+        container.innerHTML = `<div class="name-item">读取资料失败！</div>`;
+    }
+}
+window.onload = loadActivatedList;
+</script>
+</body>
+</html>
