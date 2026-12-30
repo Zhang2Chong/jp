@@ -240,6 +240,8 @@ h2{
 @media (max-width:600px){
     .photo-link-cell{display:flex;}
     .info-container{flex-direction:column;}
+    .btn-row{display:none !important;}
+    .btn-row.visible{display:flex !important;}
 }
 @media (max-width:480px){
     .ancestor-grid{grid-template-columns:repeat(2, 1fr);}
@@ -330,66 +332,48 @@ let photoList = [];
 let currentPhotoIndex = 0;
 let people = {};
 
-// ========== 权限判断核心逻辑 ==========
+// ========== 权限判断 ==========
 function isLoggedIn(){
-    const userName = localStorage.getItem("login_name");
-    return !!userName;
+    return !!localStorage.getItem("login_name");
 }
 
 function getCurrentUserFirstPower(){
     const fp = localStorage.getItem("first_power");
-    if(!fp || fp === "1") return fp || "1";
-    return fp.trim();
+    return fp ? fp.trim() : null;
 }
 
-// 判断 targetId 是否在 firstPowerPersonId 的直系后代链上
-function isInDirectLine(targetId, firstPowerPersonId){
-    if(firstPowerPersonId === "1") return true; // Admin 看所有人
-    if(targetId === firstPowerPersonId) return true; // 本人
+// 检查 targetId 是否在 firstPower 的直系链上（本人或后代）
+function isInAllowLine(targetId, firstPowerId){
+    if(!firstPowerId || firstPowerId === "1") return true; // Admin 看全部
+    if(targetId === firstPowerId) return true; // 本人
 
-    // 顺着父亲往上找，看能不能找到 firstPowerPersonId
-    let checkId = targetId;
-    while(checkId && people[checkId]){
-        if(checkId === firstPowerPersonId) return true;
-        checkId = people[checkId].father;
-        if(checkId === "0" || !checkId) break;
-    }
-
-    // 从 firstPowerPersonId 往下找，看 targetId 是不是他的后代
-    const descendants = [];
-    function collectDescendants(ancestorId){
+    // 从 firstPower 往下找后代
+    function isDescendant(ancestorId, checkId){
         for(const no in people){
             if(people[no].father === ancestorId){
-                descendants.push(no);
-                collectDescendants(no);
+                if(no === checkId) return true;
+                if(isDescendant(no, checkId)) return true;
             }
         }
-    }
-    collectDescendants(firstPowerPersonId);
-    return descendants.includes(targetId);
-}
-
-function checkPermissionAndShowButtons(targetId){
-    const btnRow = document.getElementById("actionBtns");
-    
-    // 第一层：没登录 → 隐藏按钮
-    if(!isLoggedIn()){
-        btnRow.classList.remove("visible");
         return false;
     }
+    return isDescendant(firstPowerId, targetId);
+}
 
-    // 第二层：已登录，检查 FirstPower 权限
-    const firstPower = getCurrentUserFirstPower();
-    const canAccess = isInDirectLine(targetId, firstPower);
-    
-    if(canAccess){
+function checkAndShowButtons(targetId){
+    const btnRow = document.getElementById("actionBtns");
+    if(!isLoggedIn()){
+        btnRow.classList.remove("visible");
+        return;
+    }
+    const fp = getCurrentUserFirstPower();
+    if(isInAllowLine(targetId, fp)){
         btnRow.classList.add("visible");
     }else{
         btnRow.classList.remove("visible");
     }
-    return canAccess;
 }
-// ========== 权限判断结束 ==========
+// ========== 权限结束 ==========
 
 function shuffleArray(arr){
     for(let i = arr.length -1; i>0; i--){
@@ -458,7 +442,6 @@ currentPersonId = targetId;
 
 window.onload = async function(){
     try{
-        // 主家谱，优先加载
         const res = await fetch(CSV_URL);
         const text = await res.text();
         const lines = text.trim().split("\n");
@@ -473,7 +456,6 @@ window.onload = async function(){
         const idxMother = header.indexOf("母亲");
         const idxWife = header.indexOf("妻子");
         const idxNote = header.indexOf("备注");
-        const idxFirstPower = header.indexOf("FirstPower");
 
         people = {};
         for(let i=1;i<lines.length;i++){
@@ -487,8 +469,7 @@ window.onload = async function(){
                 broRank: idxBroRank>=0 && col[idxBroRank] ? col[idxBroRank].trim() : "",
                 mother: idxMother>=0 && col[idxMother] ? col[idxMother].trim() : "",
                 wife: idxWife>=0 && col[idxWife] ? col[idxWife].trim() : "",
-                note: idxNote>=0 && col[idxNote] ? col[idxNote].trim() : "",
-                firstPower: idxFirstPower>=0 && col[idxFirstPower] ? col[idxFirstPower].trim() : ""
+                note: idxNote>=0 && col[idxNote] ? col[idxNote].trim() : ""
             };
         }
 
@@ -561,20 +542,22 @@ window.onload = async function(){
             html += `<div class="ancestor-item" onclick="location.href='person.html?id=${encodeURIComponent(a.no)}'">
 <div class="ancestor-gen">第${a.gen}代</div>
 <div class="ancestor-name">${withSurname(a.name)}</div>
-<div class="ancestor-pos">
 <div class="ancestor-pos">第${a.broRank}子</div>
 </div>`;
         }
         document.getElementById("ancestorGrid").innerHTML = html;
 
         // ✅ 检查权限，显示/隐藏按钮
-        checkPermissionAndShowButtons(targetId);
+        checkAndShowButtons(targetId);
 
     }catch(err){
         console.error("主家谱读取失败：", err);
     }
 
-    // 相片单独捕获错误，不影响家谱
+    try{
+        const photoRes = await fetch(PHOTO_CSV_URL);
+        const photoText = await photoRes.text();
+        const photoLines = photoText.trim().split("\
     try{
         const photoRes = await fetch(PHOTO_CSV_URL);
         const photoText = await photoRes.text();
@@ -620,4 +603,3 @@ document.getElementById("addPhotoLink").addEventListener("click", function(){
 
 </body>
 </html>
-
