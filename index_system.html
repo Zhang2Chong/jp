@@ -45,13 +45,8 @@ h2{
     padding:40px 20px;
     border-radius:12px;
     text-align:center;
-    cursor:pointer;
     transition: all 0.2s;
     border:2px solid #3a3a3a;
-}
-.box:hover{
-    background:#333333;
-    border-color:#ff9f29;
 }
 .box h3{
     font-size:22px;
@@ -63,6 +58,12 @@ h2{
     color:#cccccc;
     line-height:1.6;
 }
+/* ========== 已登录状态：变浅、不可点击 ========== */
+.box.logged-in{
+    opacity:0.4;
+    cursor:not-allowed;
+    pointer-events:none;
+}
 </style>
 </head>
 <body>
@@ -72,23 +73,48 @@ h2{
     </div>
     <h2>家谱系统</h2>
     <div class="grid-container">
-        <div class="box" onclick="location.href='register.html'">
+        <div class="box" data-href="register.html">
             <h3>新人注册</h3>
             <p>你的祖先已在族谱，你的名字不在族谱？点这里添加</p>
         </div>
-        <div class="box" onclick="location.href='login.html'">
+        <div class="box" data-href="login.html">
             <h3>登录账号</h3>
             <p>已注册用户从这里登录，可修改资料或添加相片</p>
         </div>
-        <div class="box" onclick="location.href='login_reg.html'">
+        <div class="box" data-href="login_reg.html">
             <h3>注册账号</h3>
             <p>为家族成员激活账号 · 输入个人 Master ID</p>
         </div>
-        <div class="box" onclick="location.href='login_repass.html'">
+        <div class="box" data-href="login_repass.html">
             <h3>忘记密码</h3>
             <p>忘记密码？点这里重置</p>
         </div>
     </div>
 </div>
+
+<script>
+function isLoggedIn(){
+    return !!localStorage.getItem("login_name");
+}
+
+function initBoxes(){
+    const boxes = document.querySelectorAll(".box");
+    boxes.forEach(box => {
+        const href = box.getAttribute("data-href");
+        if(isLoggedIn()){
+            // 已登录：变浅、不可点击
+            box.classList.add("logged-in");
+        }else{
+            // 未登录：正常、可点击
+            box.classList.remove("logged-in");
+            box.addEventListener("click", function(){
+                if(href) window.location.href = href;
+            });
+        }
+    });
+}
+
+window.onload = initBoxes;
+</script>
 </body>
 </html>
