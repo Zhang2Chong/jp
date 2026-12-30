@@ -10,7 +10,7 @@ body{
     background:#1a1a1a;
     color:#facc54;
     font-family:"Microsoft YaHei",sans-serif;
-    padding:30px 20px;
+    padding:30px 20px 80px; /* 底部留空间给欢迎栏 */
 }
 .wrapper{
     max-width:600px;
@@ -64,6 +64,42 @@ h2{
     cursor:not-allowed;
     pointer-events:none;
 }
+/* ========== 底部欢迎栏 ========== */
+.welcome-bar{
+    position:fixed;
+    bottom:0;
+    left:0;
+    right:0;
+    height:60px;
+    background:linear-gradient(90deg, #d4aa00, #facc54, #d4aa00);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:0 24px;
+    color:#1a1a1a;
+    font-weight:bold;
+    box-shadow:0 -2px 10px rgba(0,0,0,0.3);
+    display:none; /* 默认隐藏，登录后才显示 */
+}
+.welcome-bar.show{
+    display:flex;
+}
+.welcome-text{
+    font-size:18px;
+}
+.logout-btn{
+    background:#b8860b;
+    color:#ffffff;
+    border:none;
+    padding:8px 24px;
+    border-radius:6px;
+    font-size:16px;
+    cursor:pointer;
+    font-weight:bold;
+}
+.logout-btn:hover{
+    background:#a07800;
+}
 </style>
 </head>
 <body>
@@ -92,9 +128,19 @@ h2{
     </div>
 </div>
 
+<!-- 底部欢迎栏 -->
+<div class="welcome-bar" id="welcomeBar">
+    <div class="welcome-text" id="welcomeText">欢迎！</div>
+    <button class="logout-btn" id="logoutBtn">退出</button>
+</div>
+
 <script>
 function isLoggedIn(){
     return !!localStorage.getItem("login_name");
+}
+
+function getLoginName(){
+    return localStorage.getItem("login_name") || "";
 }
 
 function initBoxes(){
@@ -102,10 +148,8 @@ function initBoxes(){
     boxes.forEach(box => {
         const href = box.getAttribute("data-href");
         if(isLoggedIn()){
-            // 已登录：变浅、不可点击
             box.classList.add("logged-in");
         }else{
-            // 未登录：正常、可点击
             box.classList.remove("logged-in");
             box.addEventListener("click", function(){
                 if(href) window.location.href = href;
@@ -114,7 +158,31 @@ function initBoxes(){
     });
 }
 
-window.onload = initBoxes;
+function initWelcomeBar(){
+    const bar = document.getElementById("welcomeBar");
+    const text = document.getElementById("welcomeText");
+    const logoutBtn = document.getElementById("logoutBtn");
+    
+    if(isLoggedIn()){
+        const name = getLoginName();
+        text.textContent = "欢迎：" + name;
+        bar.classList.add("show");
+    }else{
+        bar.classList.remove("show");
+    }
+    
+    logoutBtn.addEventListener("click", function(){
+        localStorage.removeItem("login_name");
+        localStorage.removeItem("first_power");
+        localStorage.removeItem("login_time");
+        window.location.href = "index.html";
+    });
+}
+
+window.onload = function(){
+    initBoxes();
+    initWelcomeBar();
+};
 </script>
 </body>
 </html>
