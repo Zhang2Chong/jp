@@ -120,7 +120,6 @@ h2{
     flex:1;
 }
 .photo-link-cell{
-    display:none;
     width:96px;
     min-height:92px;
     background:#facc54;
@@ -213,6 +212,10 @@ h2{
     align-items:center;
     gap:12px;
     margin-top:8px;
+    display:none; /* 默认隐藏，有权限才显示 */
+}
+.btn-row.visible{
+    display:flex;
 }
 .btn-group-right{
     display:flex;
@@ -235,9 +238,10 @@ h2{
 
 /* 手机：相片整套隐藏 */
 @media (max-width:600px){
-    .photo-link-cell{display:none !important;}
+    .photo-link-cell{display:flex;}
     .info-container{flex-direction:column;}
     .btn-row{display:none !important;}
+    .btn-row.visible{display:flex !important;}
 }
 @media (max-width:480px){
     .ancestor-grid{grid-template-columns:repeat(2, 1fr);}
@@ -301,7 +305,7 @@ h2{
     <div id="noteText" style="margin-top:4px; color:#ddd;">—</div>
 </div>
 
-<div class="btn-row">
+<div class="btn-row" id="actionBtns">
     <a href="#" class="btn btn-primary" id="addPhotoLink">增加相片</a>
     <div class="btn-group-right">
         <a href="#" class="btn btn-primary" id="modifyLink">修改资料</a>
@@ -326,6 +330,50 @@ let currentPersonId = null;
 let personNameGlobal = "";
 let photoList = [];
 let currentPhotoIndex = 0;
+let people = {};
+
+// ========== 权限判断 ==========
+function isLoggedIn(){
+    return !!localStorage.getItem("login_name");
+}
+
+function getCurrentUserFirstPower(){
+    const fp = localStorage.getItem("first_power");
+    return fp ? fp.trim() : null;
+}
+
+// 检查 targetId 是否在 firstPower 的直系链上（本人或后代）
+function isInAllowLine(targetId, firstPowerId){
+    if(!firstPowerId || firstPowerId === "1") return true; // Admin 看全部
+    if(targetId === firstPowerId) return true; // 本人
+
+    // 从 firstPower 往下找后代
+    function isDescendant(ancestorId, checkId){
+        for(const no in people){
+            if(people[no].father === ancestorId){
+                if(no === checkId) return true;
+                if(isDescendant(no, checkId)) return true;
+            }
+        }
+        return false;
+    }
+    return isDescendant(firstPowerId, targetId);
+}
+
+function checkAndShowButtons(targetId){
+    const btnRow = document.getElementById("actionBtns");
+    if(!isLoggedIn()){
+        btnRow.classList.remove("visible");
+        return;
+    }
+    const fp = getCurrentUserFirstPower();
+    if(isInAllowLine(targetId, fp)){
+        btnRow.classList.add("visible");
+    }else{
+        btnRow.classList.remove("visible");
+    }
+}
+// ========== 权限结束 ==========
 
 function shuffleArray(arr){
     for(let i = arr.length -1; i>0; i--){
@@ -392,11 +440,8 @@ const params = new URLSearchParams(location.search);
 const targetId = params.get("id")?.replace(/#.*$/, "") || null;
 currentPersonId = targetId;
 
-let people = {};
-
 window.onload = async function(){
     try{
-        // 主家谱，优先加载
         const res = await fetch(CSV_URL);
         const text = await res.text();
         const lines = text.trim().split("\n");
@@ -502,11 +547,13 @@ window.onload = async function(){
         }
         document.getElementById("ancestorGrid").innerHTML = html;
 
+        // ✅ 检查权限，显示/隐藏按钮
+        checkAndShowButtons(targetId);
+
     }catch(err){
         console.error("主家谱读取失败：", err);
     }
 
-    // 相片单独捕获错误，不影响家谱
     try{
         const photoRes = await fetch(PHOTO_CSV_URL);
         const photoText = await photoRes.text();
