@@ -111,7 +111,6 @@ h2{
     text-decoration:none;
 }
 
-/* 母亲妻子行 + 跨两行黄色按钮 */
 .two-row-wrap{
     display:flex;
     gap:6px;
@@ -137,7 +136,6 @@ h2{
     background:#ffd77a;
 }
 
-/* 相片预览区域 */
 .photo-section{
     width:100%;
     max-width:320px;
@@ -212,7 +210,7 @@ h2{
     align-items:center;
     gap:12px;
     margin-top:8px;
-    display:none; /* 默认隐藏，有权限才显示 */
+    display:none;
 }
 .btn-row.visible{
     display:flex;
@@ -236,7 +234,6 @@ h2{
     color:#ddd;
 }
 
-/* 手机：相片整套隐藏 */
 @media (max-width:600px){
     .photo-link-cell{display:flex;}
     .info-container{flex-direction:column;}
@@ -332,7 +329,7 @@ let photoList = [];
 let currentPhotoIndex = 0;
 let people = {};
 
-// ========== 权限判断 ==========
+// ========== 权限判断（已修正：祖先也有权限）==========
 function isLoggedIn(){
     return !!localStorage.getItem("login_name");
 }
@@ -342,12 +339,20 @@ function getCurrentUserFirstPower(){
     return fp ? fp.trim() : null;
 }
 
-// 检查 targetId 是否在 firstPower 的直系链上（本人或后代）
+// 检查 targetId 是否在「始祖 → ... → FirstPower → ... → 子孙」这条直线上
 function isInAllowLine(targetId, firstPowerId){
     if(!firstPowerId || firstPowerId === "1") return true; // Admin 看全部
     if(targetId === firstPowerId) return true; // 本人
 
-    // 从 firstPower 往下找后代
+    // 情况1：target 是 firstPower 的祖先 —— 顺着往上找能找到 firstPower
+    let curr = targetId;
+    while(curr && people[curr]){
+        if(curr === firstPowerId) return true;
+        curr = people[curr].father;
+        if(curr === "0" || !curr) break;
+    }
+
+    // 情况2：target 是 firstPower 的后代 —— 顺着往下找能找到 target
     function isDescendant(ancestorId, checkId){
         for(const no in people){
             if(people[no].father === ancestorId){
@@ -547,7 +552,6 @@ window.onload = async function(){
         }
         document.getElementById("ancestorGrid").innerHTML = html;
 
-        // ✅ 检查权限，显示/隐藏按钮
         checkAndShowButtons(targetId);
 
     }catch(err){
@@ -599,3 +603,4 @@ document.getElementById("addPhotoLink").addEventListener("click", function(){
 
 </body>
 </html>
+
