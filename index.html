@@ -54,6 +54,23 @@ h1{
     flex:1;
     background:#2288ff;
 }
+/* ========== 手机版隐藏家谱系统 ========== */
+@media (max-width:600px){
+    .system-item{
+        display: none !important;
+    }
+    .btn-row{
+        flex-wrap:wrap;
+    }
+    .btn-half{
+        width:100%;
+    }
+    .download-row{
+        gap:24px;
+        flex-wrap:wrap;
+        justify-content:center;
+    }
+}
 .download-row{
     display:flex;
     align-items:center;
@@ -100,19 +117,6 @@ h1{
     font-size:14px;
     line-height:1.8;
 }
-@media (max-width:600px){
-    .btn-row{
-        flex-wrap:wrap;
-    }
-    .btn-half{
-        width:100%;
-    }
-    .download-row{
-        gap:24px;
-        flex-wrap:wrap;
-        justify-content:center;
-    }
-}
 </style>
 </head>
 <body>
@@ -124,7 +128,7 @@ h1{
 
 <div class="btn-row">
     <a class="btn btn-half" href="compare.html">⚖️ 两人血缘对比</a>
-    <a class="btn btn-half" href="index_system.html">🔐 家谱系统</a>
+    <a class="btn btn-half system-item" href="index_system.html">🔐 家谱系统</a>
 </div>
 
 <div class="download-row">
