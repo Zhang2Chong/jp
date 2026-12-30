@@ -13,12 +13,12 @@ body{
     padding:24px;
 }
 .wrapper{
-    max-width:700px;
+    max-width:900px;
     margin:0 auto;
 }
 .back-btn{
     text-align:left;
-    margin-bottom:20px;
+    margin-bottom:24px;
 }
 .back-btn a{
     font-size:18px;
@@ -34,23 +34,54 @@ h2{
     color:#ff9f29;
     font-size:26px;
 }
+/* ✅ 电脑：一行4个 */
+.grid-container{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap:16px;
+}
 .name-item{
     background:#2a2a2a;
-    padding:14px 20px;
+    padding:20px 12px;
     border-radius:10px;
-    margin-bottom:12px;
     border:2px solid #3a3a3a;
-    font-size:18px;
+    font-size:20px;
+    text-align:center;
+    transition:all 0.2s;
+}
+.name-item:hover{
+    border-color:#ff9f29;
+    background:#333333;
+}
+/* ✅ 平板：一行3个 */
+@media (max-width:768px){
+    .grid-container{
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+/* ❌ 手机：隐藏不显示 */
+@media (max-width:480px){
+    .grid-container{
+        display:none;
+    }
+    .wrapper::after{
+        content:"请使用电脑或平板查看";
+        display:block;
+        text-align:center;
+        color:#888;
+        padding:60px 20px;
+        font-size:16px;
+    }
 }
 </style>
 </head>
 <body>
 <div class="wrapper">
     <div class="back-btn">
-        <a href="index.html">← 返回</a>
+        <a href="javascript:history.back()">← 返回</a>
     </div>
     <h2>📋 已开通账号的成员</h2>
-    <div id="listContainer">
+    <div class="grid-container" id="listContainer">
         <!-- 名字会从 log_activated.csv 读取然后显示在这里 -->
     </div>
 </div>
@@ -61,18 +92,25 @@ async function loadActivatedList(){
     const container = document.getElementById("listContainer");
     try{
         const res = await fetch("log_activated.csv");
+        if(!res.ok) throw new Error("文件找不到");
         const text = await res.text();
         const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
+        if(lines.length <= 1){
+            container.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#888;padding:40px;">暂无已注册成员</div>`;
+            return;
+        }
         for(let i=1; i<lines.length; i++){
             const cols = lines[i].split(",");
-            const userName = cols[2];
+            const userName = cols[2] ? cols[2].trim() : "";
+            if(!userName) continue;
             const div = document.createElement("div");
             div.className = "name-item";
             div.textContent = userName;
             container.appendChild(div);
         }
     }catch(e){
-        container.innerHTML = `<div class="name-item">读取资料失败！</div>`;
+        container.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#e74c3c;padding:40px;">读取资料失败！</div>`;
+        console.error(e);
     }
 }
 window.onload = loadActivatedList;
