@@ -34,7 +34,6 @@ h2{
     color:#ff9f29;
     font-size:26px;
 }
-/* ✅ 电脑：一行4个 */
 .grid-container{
     display:grid;
     grid-template-columns: repeat(4, 1fr);
@@ -53,13 +52,11 @@ h2{
     border-color:#ff9f29;
     background:#333333;
 }
-/* ✅ 平板：一行3个 */
 @media (max-width:768px){
     .grid-container{
         grid-template-columns: repeat(3, 1fr);
     }
 }
-/* ❌ 手机：隐藏不显示 */
 @media (max-width:480px){
     .grid-container{
         display:none;
@@ -82,16 +79,15 @@ h2{
     </div>
     <h2>📋 已开通账号的成员</h2>
     <div class="grid-container" id="listContainer">
-        <!-- 名字会从 log_activated.csv 读取然后显示在这里 -->
     </div>
 </div>
 
 <script>
-// 读取公开的 log_activated.csv
 async function loadActivatedList(){
     const container = document.getElementById("listContainer");
     try{
-        const res = await fetch("log_activated.csv");
+        // ✅ 加时间戳，永远读取最新版本，不缓存
+        const res = await fetch("log_activated.csv?t=" + new Date().getTime());
         if(!res.ok) throw new Error("文件找不到");
         const text = await res.text();
         const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
