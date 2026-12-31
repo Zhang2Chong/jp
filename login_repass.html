@@ -98,11 +98,6 @@ select{
     color:#000;
     font-weight:bold;
 }
-.name-item.disabled{
-    background:#222;
-    cursor:not-allowed;
-    color:#666;
-}
 .selected-name{
     margin:10px 0;
     padding:8px 12px;
@@ -143,10 +138,6 @@ button{
 }
 button:hover{
     background:#e68e20;
-}
-button:disabled{
-    background:#886622;
-    cursor:not-allowed;
 }
 .hidden{
     display:none !important;
@@ -362,12 +353,23 @@ document.getElementById("targetGen").addEventListener("change", function(){
 async function findLatestLoginID(){
     try{
         const res = await fetch(ACCOUNTS_URL + "?t=" + Date.now());
+        if(!res.ok) throw new Error("文件读取失败：" + res.status);
+        
         const text = await res.text();
         const lines = text.split("\n").filter(line => line.trim() !== "");
-        if(lines.length < 2) return;
+        if(lines.length < 2) {
+            alert("⚠️ Accounts.csv 暂无数据！");
+            return;
+        }
+        
         const headers = parseCSVLine(lines[0]);
         const idxNo = headers.findIndex(h=>h.trim()==="No");
         const idxLoginID = headers.findIndex(h=>h.trim()==="Login_ID");
+        
+        if(idxNo === -1 || idxLoginID === -1){
+            alert("⚠️ CSV 表头缺少 No 或 Login_ID 列！");
+            return;
+        }
         
         const targetNo = selectedPerson.no;
         let idList = [];
@@ -377,6 +379,13 @@ async function findLatestLoginID(){
                 idList.push(cols[idxLoginID].trim());
             }
         }
+        
+        if(idList.length === 0){
+            alert("⚠️ No." + targetNo + " 还没有开通账号记录，请先注册！");
+            document.getElementById("currentLoginIdDisplay").textContent = "暂无账号";
+            return;
+        }
+        
         idList.sort();
         currentLoginID = idList[idList.length - 1];
         document.getElementById("currentLoginIdDisplay").textContent = currentLoginID;
@@ -388,7 +397,7 @@ async function findLatestLoginID(){
         
     }catch(e){
         console.error(e);
-        alert("读取账号资料失败！");
+        alert("读取账号资料失败：" + e.message);
     }
 }
 
@@ -401,11 +410,19 @@ async function verifyMaster(){
     }
     try{
         const res = await fetch(ACCOUNTS_URL + "?t=" + Date.now());
+        if(!res.ok) throw new Error("文件读取失败：" + res.status);
+        
         const text = await res.text();
         const lines = text.split("\n").filter(line => line.trim() !== "");
         const headers = parseCSVLine(lines[0]);
         const idxNo = headers.findIndex(h=>h.trim()==="No");
         const idxMaster = headers.findIndex(h=>h.trim()==="Master_ID");
+        
+        if(idxNo === -1 || idxMaster === -1){
+            alert("⚠️ CSV 表头缺少 No 或 Master_ID 列！");
+            return;
+        }
+        
         let ok = false;
         for(let i=1;i<lines.length;i++){
             const cols = parseCSVLine(lines[i]);
@@ -421,7 +438,7 @@ async function verifyMaster(){
         document.getElementById("newLoginIdDisplay").textContent = nextLoginID;
         document.getElementById("newPasswordSection").classList.remove("hidden");
     }catch(e){
-        alert("读取资料失败！");
+        alert("读取资料失败：" + e.message);
     }
 }
 
