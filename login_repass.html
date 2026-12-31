@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>忘记密码 / 重置密码</title>
+<title>忘记密码</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{
@@ -15,6 +15,15 @@ body{
 .wrapper{
     max-width:520px;
     margin:0 auto;
+}
+.back-home{
+    text-align:left;
+    margin-bottom:16px;
+}
+.back-home a{
+    font-size:18px;
+    color:#ff9f29;
+    text-decoration:none;
 }
 h2{
     text-align:center;
@@ -58,10 +67,6 @@ select{
 .display-text{
     color:#aaa;
 }
-.strike{
-    text-decoration:line-through;
-    color:#777;
-}
 .name-section{
     margin:20px 0;
 }
@@ -92,6 +97,11 @@ select{
     background:#ff9f29;
     color:#000;
     font-weight:bold;
+}
+.name-item.disabled{
+    background:#222;
+    cursor:not-allowed;
+    color:#666;
 }
 .selected-name{
     margin:10px 0;
@@ -134,6 +144,10 @@ button{
 button:hover{
     background:#e68e20;
 }
+button:disabled{
+    background:#886622;
+    cursor:not-allowed;
+}
 .hidden{
     display:none !important;
 }
@@ -141,8 +155,11 @@ button:hover{
 </head>
 <body>
 <div class="wrapper">
+    <div class="back-home">
+        <a href="index.html">← 返回主页</a>
+    </div>
     <div class="form-box">
-        <h2>忘记密码 / 重置密码</h2>
+        <h2>忘记密码</h2>
 
         <div class="top-row">
             <div class="top-col">
@@ -159,42 +176,41 @@ button:hover{
             <div id="nameGrid" class="name-grid"></div>
         </div>
 
-        <div id="checkContainer" class="hidden">
+        <div id="inputContainer" class="hidden">
             <div class="input-row">
                 <div class="input-col">
-                    <label>身份核对号码：</label>
-                    <input type="text" id="checkCode" placeholder="请输入6-8位核对号码" minlength="6" maxlength="8">
+                    <label>目前你的账号：</label>
+                    <div id="currentLoginIdDisplay" class="display-text">——</div>
+                </div>
+                <div class="input-col">
+                    <label>Master ID：</label>
+                    <input type="text" id="masterID" placeholder="四至六个号码" maxlength="6">
                 </div>
             </div>
             <div class="button-row">
-                <button onclick="verifyPerson()">确认此人</button>
+                <button onclick="verifyMaster()">提交核对</button>
             </div>
         </div>
 
-        <div id="resetContainer" class="hidden">
-            <hr style="border-color:#444;margin:20px 0;">
+        <div id="newPasswordSection" class="hidden">
             <div class="input-row">
                 <div class="input-col">
-                    <label>旧账号：</label>
-                    <div id="oldLoginIdDisplay" class="display-text strike">——</div>
-                </div>
-                <div class="input-col">
-                    <label>新账号：</label>
+                    <label>新的账号：</label>
                     <div id="newLoginIdDisplay" class="display-text">——</div>
                 </div>
             </div>
             <div class="input-row">
                 <div class="input-col">
                     <label>设置新密码：</label>
-                    <input type="password" id="newPass1" placeholder="请输入新密码">
+                    <input type="password" id="newPass1" placeholder="6个数字" maxlength="6">
                 </div>
                 <div class="input-col">
                     <label>确认新密码：</label>
-                    <input type="password" id="newPass2" placeholder="请再次输入新密码">
+                    <input type="password" id="newPass2" placeholder="6个数字" maxlength="6">
                 </div>
             </div>
             <div class="button-row">
-                <button onclick="submitResetPassword()">提交重置密码</button>
+                <button onclick="submitNewPassword()">确认提交</button>
             </div>
         </div>
     </div>
@@ -202,15 +218,25 @@ button:hover{
 
 <script>
 const ZHANGLIST_URL = "https://raw.githubusercontent.com/Zhang2Chong/jp/main/ZhangList.csv";
-const ACCOUNTS_CSV_URL = "https://raw.githubusercontent.com/Zhang2Chong/Account/main/Accounts.csv";
+const ACCOUNTS_URL = "https://raw.githubusercontent.com/Zhang2Chong/Account/main/Accounts.csv";
 const TOKEN_CSV_URL = "https://raw.githubusercontent.com/Zhang2Chong/jp/main/token_seq.csv";
 const API_URL = "https://api.github.com/repos/Zhang2Chong/Account/dispatches";
 
 let allPeople = [];
-let allAccounts = [];
 let selectedPerson = null;
-let verifiedAccount = null;
 let githubToken = "";
+let currentLoginID = "";
+let nextLoginID = "";
+
+document.getElementById("masterID").addEventListener("input", function(){
+    this.value = this.value.replace(/[^0-9]/g, "");
+});
+document.getElementById("newPass1").addEventListener("input", function(){
+    this.value = this.value.replace(/[^0-9]/g, "");
+});
+document.getElementById("newPass2").addEventListener("input", function(){
+    this.value = this.value.replace(/[^0-9]/g, "");
+});
 
 async function loadToken() {
     try {
@@ -259,38 +285,6 @@ async function loadZhangList() {
     }
 }
 
-async function loadAccounts() {
-    try {
-        const res = await fetch(ACCOUNTS_CSV_URL + "?t=" + Date.now());
-        const text = await res.text();
-        const lines = text.split("\n").filter(line => line.trim() !== "");
-        if (lines.length < 2) return;
-        const headers = parseCSVLine(lines[0]);
-        const idxNo = headers.findIndex(h => h.trim() === "No");
-        const idxGen = headers.findIndex(h => h.trim() === "世代");
-        const idxLoginID = headers.findIndex(h => h.trim() === "Login_ID");
-        const idxFirstName = headers.findIndex(h => h.trim() === "姓名");
-        const idxFirstPower = headers.findIndex(h => h.trim() === "FirstPower");
-        const idxStatus = headers.findIndex(h => h.trim() === "Status");
-        const idxPhone = headers.findIndex(h => h.trim() === "Phone_number");
-        allAccounts = [];
-        for(let i=1;i<lines.length;i++){
-            const cols = parseCSVLine(lines[i]);
-            allAccounts.push({
-                No: cols[idxNo]?.trim() || "",
-                gen: cols[idxGen]?.trim() || "",
-                Login_ID: cols[idxLoginID]?.trim() || "",
-                Name: cols[idxFirstName]?.trim() || "",
-                FirstPower: cols[idxFirstPower]?.trim() || "",
-                Status: cols[idxStatus]?.trim() || "",
-                Phone_number: cols[idxPhone]?.trim() || ""
-            });
-        }
-    } catch (e) {
-        console.error("读取Accounts.csv失败:", e);
-    }
-}
-
 function parseCSVLine(line) {
     const result = [];
     let current = "";
@@ -307,13 +301,6 @@ function parseCSVLine(line) {
     }
     result.push(current);
     return result;
-}
-
-function getNewLoginID(oldId){
-    const base = oldId.slice(0,-1);
-    const suffix = oldId.slice(-1);
-    const newSuffix = String.fromCharCode(suffix.charCodeAt(0)+1);
-    return base + newSuffix;
 }
 
 function populateGens() {
@@ -338,10 +325,9 @@ document.getElementById("targetGen").addEventListener("change", function(){
     document.getElementById("selectedText").textContent = "未选择";
     document.getElementById("selectedID").textContent = "-";
     selectedPerson = null;
-    verifiedAccount = null;
     grid.innerHTML = "";
-    document.getElementById("checkContainer").classList.add("hidden");
-    document.getElementById("resetContainer").classList.add("hidden");
+    document.getElementById("inputContainer").classList.add("hidden");
+    document.getElementById("newPasswordSection").classList.add("hidden");
     
     if (!gen) {
         container.classList.add("hidden");
@@ -358,77 +344,109 @@ document.getElementById("targetGen").addEventListener("change", function(){
         item.dataset.name = p.name;
         item.dataset.no = p.no;
         item.dataset.gen = p.gen;
-        item.onclick = function(){
+        item.onclick = async function(){
             document.querySelectorAll(".name-item").forEach(el => el.classList.remove("selected"));
             this.classList.add("selected");
             selectedPerson = { name: p.name, no: p.no, gen: p.gen };
             document.getElementById("selectedText").textContent = p.name;
             document.getElementById("selectedID").textContent = p.no || "-";
-            document.getElementById("checkContainer").classList.remove("hidden");
-            document.getElementById("resetContainer").classList.add("hidden");
+            await findLatestLoginID();
+            document.getElementById("inputContainer").classList.remove("hidden");
+            document.getElementById("newPasswordSection").classList.add("hidden");
         };
         grid.appendChild(item);
     });
     container.classList.remove("hidden");
 });
 
-async function verifyPerson(){
-    if(!selectedPerson){
-        alert("请先点击你的名字！");
-        return;
+async function findLatestLoginID(){
+    try{
+        const res = await fetch(ACCOUNTS_URL + "?t=" + Date.now());
+        const text = await res.text();
+        const lines = text.split("\n").filter(line => line.trim() !== "");
+        if(lines.length < 2) return;
+        const headers = parseCSVLine(lines[0]);
+        const idxNo = headers.findIndex(h=>h.trim()==="No");
+        const idxLoginID = headers.findIndex(h=>h.trim()==="Login_ID");
+        
+        const targetNo = selectedPerson.no;
+        let idList = [];
+        for(let i=1;i<lines.length;i++){
+            const cols = parseCSVLine(lines[i]);
+            if(cols[idxNo]?.trim() === targetNo && cols[idxLoginID]?.trim()){
+                idList.push(cols[idxLoginID].trim());
+            }
+        }
+        idList.sort();
+        currentLoginID = idList[idList.length - 1];
+        document.getElementById("currentLoginIdDisplay").textContent = currentLoginID;
+        
+        const baseNum = currentLoginID.replace(/[A-Z]$/,"");
+        const lastChar = currentLoginID.slice(-1);
+        const nextChar = String.fromCharCode(lastChar.charCodeAt(0)+1);
+        nextLoginID = baseNum + nextChar;
+        
+    }catch(e){
+        console.error(e);
+        alert("读取账号资料失败！");
     }
-    await loadAccounts();
-    const inputCode = document.getElementById("checkCode").value.trim();
-    // ✅ 三重核对：No + 世代 + Phone_number
-    const found = allAccounts.find(acc => 
-        acc.No === selectedPerson.no && 
-        acc.gen === selectedPerson.gen && 
-        acc.Phone_number === inputCode
-    );
-    if(!found){
-        alert("核对失败！资料不对！");
-        document.getElementById("resetContainer").classList.add("hidden");
-        return;
-    }
-    verifiedAccount = found;
-    const newLogin = getNewLoginID(found.Login_ID);
-    document.getElementById("oldLoginIdDisplay").textContent = found.Login_ID;
-    document.getElementById("newLoginIdDisplay").textContent = newLogin;
-    document.getElementById("resetContainer").classList.remove("hidden");
 }
 
-async function submitResetPassword(){
-    if(!verifiedAccount){
-        alert("请先确认此人！");
+async function verifyMaster(){
+    const inputMaster = document.getElementById("masterID").value.trim();
+    const masterRegex = /^[0-9]{4,6}$/;
+    if(!masterRegex.test(inputMaster)){
+        alert("Master ID 必须是4至6个纯数字！");
         return;
     }
-    if (!githubToken) {
-        alert("读取Token失败，请刷新页面重试！");
-        return;
+    try{
+        const res = await fetch(ACCOUNTS_URL + "?t=" + Date.now());
+        const text = await res.text();
+        const lines = text.split("\n").filter(line => line.trim() !== "");
+        const headers = parseCSVLine(lines[0]);
+        const idxNo = headers.findIndex(h=>h.trim()==="No");
+        const idxMaster = headers.findIndex(h=>h.trim()==="Master_ID");
+        let ok = false;
+        for(let i=1;i<lines.length;i++){
+            const cols = parseCSVLine(lines[i]);
+            if(cols[idxNo]?.trim() === selectedPerson.no && cols[idxMaster]?.trim() === inputMaster){
+                ok = true;
+                break;
+            }
+        }
+        if(!ok){
+            alert("Master ID 核对错误！");
+            return;
+        }
+        document.getElementById("newLoginIdDisplay").textContent = nextLoginID;
+        document.getElementById("newPasswordSection").classList.remove("hidden");
+    }catch(e){
+        alert("读取资料失败！");
     }
+}
+
+async function submitNewPassword(){
     const p1 = document.getElementById("newPass1").value.trim();
     const p2 = document.getElementById("newPass2").value.trim();
+    const passRegex = /^[0-9]{6}$/;
+    if (!passRegex.test(p1)) {
+        alert("新密码必须是刚好6个纯数字！");
+        return;
+    }
     if (p1 !== p2) {
         alert("两次输入的新密码不一样！");
         return;
     }
-    if (!p1) {
-        alert("请设置新密码！");
+    if (!githubToken) {
+        alert("读取Token失败！");
         return;
     }
-    const newLoginId = getNewLoginID(verifiedAccount.Login_ID);
     const submitData = {
-        event_type: "account-reset",
+        event_type: "reset-password",
         client_payload: {
-            "Name": verifiedAccount.Name,
-            "No": verifiedAccount.No,
-            "世代": verifiedAccount.gen,
-            "Old_Login_ID": verifiedAccount.Login_ID,
-            "New_Login_ID": newLoginId,
-            "Login_Pass": p1,
-            "FirstPower": verifiedAccount.FirstPower,
-            "Status": verifiedAccount.Status,
-            "Phone_number": verifiedAccount.Phone_number
+            "No": selectedPerson.no,
+            "New_Login_ID": nextLoginID,
+            "New_Login_Pass": p1
         }
     };
     try{
@@ -442,7 +460,7 @@ async function submitResetPassword(){
             body: JSON.stringify(submitData)
         });
         if(resp.status === 204){
-            alert("重置密码提交成功！正在处理，3秒后自动刷新...");
+            alert("密码重置提交成功！3秒后自动刷新...");
             setTimeout(function(){
                 location.reload();
             },3000);
