@@ -363,7 +363,7 @@ async function loadPersonData(){
         
         for(let i=1;i<lines.length;i++){
             const cols = parseCSVLine(lines[i]);
-            if(cols[idxNo]?.trim() === selectedPerson.no){
+            if(cols[idxNo]?.trim() === selectedPerson.no?.trim()){
                 masterRecord = {
                     loginID: cols[idxLoginID]?.trim() || "",
                     count: parseInt(cols[idxCount]?.trim() || "5"),
@@ -447,7 +447,7 @@ async function verifyMaster(){
         
         for(let i = 1; i < lines.length; i++){
             const cols = parseCSVLine(lines[i]);
-            if(cols[idxNo]?.trim() === selectedPerson.no){
+            if(cols[idxNo]?.trim() === selectedPerson.no?.trim()){
                 foundMasterID = cols[idxMaster]?.trim() || "";
                 break;
             }
