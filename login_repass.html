@@ -53,7 +53,7 @@ label{
     white-space:nowrap;
     margin-bottom:0;
 }
-select, input, .display-text{
+select, input, .display-text, .count-text{
     padding:8px 6px;
     font-size:15px;
     border-radius:6px;
@@ -66,6 +66,11 @@ select{
 }
 .display-text{
     color:#aaa;
+}
+.count-text{
+    color:#ff6666;
+    font-weight:bold;
+    text-align:center;
 }
 .name-section{
     margin:20px 0;
@@ -112,7 +117,7 @@ select{
     align-items:center;
 }
 .input-col{
-    flex:0 0 50%;
+    flex:1;
     display:flex;
     flex-direction:column;
     gap:6px;
@@ -139,8 +144,18 @@ button{
 button:hover{
     background:#e68e20;
 }
+button:disabled{
+    background:#666;
+    color:#999;
+    cursor:not-allowed;
+}
 .hidden{
     display:none !important;
+}
+.locked-info{
+    color:#ff6666;
+    font-size:13px;
+    margin-top:6px;
 }
 </style>
 </head>
@@ -170,7 +185,7 @@ button:hover{
         <div id="inputContainer" class="hidden">
             <div class="input-row">
                 <div class="input-col">
-                    <label>目前你的账号：</label>
+                    <label>你的账号：</label>
                     <div id="currentLoginIdDisplay" class="display-text">——</div>
                 </div>
                 <div class="input-col">
@@ -178,15 +193,25 @@ button:hover{
                     <input type="text" id="masterID" placeholder="四至六个号码" maxlength="6">
                 </div>
             </div>
+            <div class="input-row">
+                <div class="input-col">
+                    <label>剩余尝试次数：</label>
+                    <div id="countDisplay" class="count-text">5</div>
+                </div>
+                <div class="input-col">
+                    <label>&nbsp;</label>
+                    <div id="lockInfo" class="locked-info"></div>
+                </div>
+            </div>
             <div class="button-row">
-                <button onclick="verifyMaster()">提交核对</button>
+                <button id="verifyBtn" onclick="verifyMaster()">提交核对</button>
             </div>
         </div>
 
         <div id="newPasswordSection" class="hidden">
             <div class="input-row">
                 <div class="input-col">
-                    <label>新的账号：</label>
+                    <label>你的账号：</label>
                     <div id="newLoginIdDisplay" class="display-text">——</div>
                 </div>
             </div>
@@ -210,14 +235,14 @@ button:hover{
 <script>
 const ZHANGLIST_URL = "https://raw.githubusercontent.com/Zhang2Chong/jp/main/ZhangList.csv";
 const ACCOUNTS_URL = "https://raw.githubusercontent.com/Zhang2Chong/Account/main/Accounts.csv";
+const ACTIVATED_MASTER_URL = "https://raw.githubusercontent.com/Zhang2Chong/Account/main/activated_master.csv";
 const TOKEN_CSV_URL = "https://raw.githubusercontent.com/Zhang2Chong/jp/main/token_seq.csv";
 const API_URL = "https://api.github.com/repos/Zhang2Chong/Account/dispatches";
 
 let allPeople = [];
 let selectedPerson = null;
 let githubToken = "";
-let currentLoginID = "";
-let nextLoginID = "";
+let masterRecord = null;
 
 document.getElementById("masterID").addEventListener("input", function(){
     this.value = this.value.replace(/[^0-9]/g, "");
@@ -234,15 +259,11 @@ async function loadToken() {
         const res = await fetch(TOKEN_CSV_URL + "?t=" + Date.now());
         const text = await res.text();
         const lines = text.trim().split("\n").filter(line => line.trim() !== "");
-        if (lines.length < 6) {
-            console.error("token_seq.csv 不足6行");
-            return;
-        }
+        if (lines.length < 6) return;
         const cols = parseCSVLine(lines[5]);
         githubToken = (cols[0] || "") + (cols[1] || "") + (cols[2] || "");
-        console.log("Token读取成功");
     } catch (e) {
-        console.error("读取token_seq.csv失败:", e);
+        console.error("读取token失败:", e);
     }
 }
 
@@ -262,17 +283,15 @@ async function loadZhangList() {
         for (let i = 1; i < lines.length; i++) {
             const cols = parseCSVLine(lines[i]);
             if (cols.length < Math.max(idxGen, idxName) + 1) continue;
-            const gen = cols[idxGen]?.trim() || "";
             allPeople.push({
-                gen: gen,
+                gen: cols[idxGen]?.trim() || "",
                 name: cols[idxName]?.trim() || "",
                 no: cols[idxNo]?.trim() || ""
             });
         }
-        
         populateGens();
     } catch (e) {
-        console.error("读取ZhangList.csv失败:", e);
+        console.error("读取ZhangList失败:", e);
     }
 }
 
@@ -284,13 +303,13 @@ function parseCSVLine(line) {
         if (ch === '"') {
             inQuote = !inQuote;
         } else if (ch === "," && !inQuote) {
-            result.push(current);
+            result.push(current.trim());
             current = "";
         } else {
             current += ch;
         }
     }
-    result.push(current);
+    result.push(current.trim());
     return result;
 }
 
@@ -311,94 +330,128 @@ function populateGens() {
 
 document.getElementById("targetGen").addEventListener("change", function(){
     const gen = this.value;
-    const container = document.getElementById("nameContainer");
-    const grid = document.getElementById("nameGrid");
-    document.getElementById("selectedText").textContent = "未选择";
-    document.getElementById("selectedID").textContent = "-";
-    selectedPerson = null;
-    grid.innerHTML = "";
-    document.getElementById("inputContainer").classList.add("hidden");
-    document.getElementById("newPasswordSection").classList.add("hidden");
-    
+    resetAll();
     if (!gen) {
-        container.classList.add("hidden");
+        document.getElementById("nameContainer").classList.add("hidden");
         return;
     }
     document.getElementById("showGen").textContent = gen;
     const people = allPeople.filter(p => p.gen === gen && p.name);
     people.sort((a, b) => parseInt(a.no) - parseInt(b.no));
     
+    const grid = document.getElementById("nameGrid");
+    grid.innerHTML = "";
     people.forEach(p => {
         const item = document.createElement("div");
         item.className = "name-item";
         item.textContent = p.name + (p.no ? ` (${p.no})` : "");
-        item.dataset.name = p.name;
-        item.dataset.no = p.no;
-        item.dataset.gen = p.gen;
         item.onclick = async function(){
             document.querySelectorAll(".name-item").forEach(el => el.classList.remove("selected"));
             this.classList.add("selected");
             selectedPerson = { name: p.name, no: p.no, gen: p.gen };
             document.getElementById("selectedText").textContent = p.name;
             document.getElementById("selectedID").textContent = p.no || "-";
-            await findLatestLoginID();
+            await loadPersonData();
             document.getElementById("inputContainer").classList.remove("hidden");
-            document.getElementById("newPasswordSection").classList.add("hidden");
         };
         grid.appendChild(item);
     });
-    container.classList.remove("hidden");
+    document.getElementById("nameContainer").classList.remove("hidden");
 });
 
-async function findLatestLoginID(){
+function resetAll(){
+    selectedPerson = null;
+    masterRecord = null;
+    document.getElementById("inputContainer").classList.add("hidden");
+    document.getElementById("newPasswordSection").classList.add("hidden");
+    document.getElementById("currentLoginIdDisplay").textContent = "——";
+    document.getElementById("countDisplay").textContent = "5";
+    document.getElementById("lockInfo").textContent = "";
+    document.getElementById("masterID").value = "";
+    document.getElementById("newPass1").value = "";
+    document.getElementById("newPass2").value = "";
+    document.getElementById("verifyBtn").disabled = false;
+}
+
+async function loadPersonData(){
     try{
-        const res = await fetch(ACCOUNTS_URL + "?t=" + Date.now());
-        if(!res.ok) throw new Error("文件读取失败：" + res.status);
-        
+        const res = await fetch(ACTIVATED_MASTER_URL + "?t=" + Date.now());
+        if(!res.ok) return;
         const text = await res.text();
         const lines = text.split("\n").filter(line => line.trim() !== "");
-        if(lines.length < 2) {
-            alert("⚠️ Accounts.csv 暂无数据！");
-            return;
-        }
+        if(lines.length < 2) return;
         
         const headers = parseCSVLine(lines[0]);
         const idxNo = headers.findIndex(h=>h.trim()==="No");
         const idxLoginID = headers.findIndex(h=>h.trim()==="Login_ID");
+        const idxCount = headers.findIndex(h=>h.trim()==="Count");
+        const idxLastCount = headers.findIndex(h=>h.trim()==="Last_Count");
+        const idxSuspend = headers.findIndex(h=>h.trim()==="suspend_until");
         
-        if(idxNo === -1 || idxLoginID === -1){
-            alert("⚠️ CSV 表头缺少 No 或 Login_ID 列！");
-            return;
-        }
-        
-        const targetNo = selectedPerson.no;
-        let idList = [];
         for(let i=1;i<lines.length;i++){
             const cols = parseCSVLine(lines[i]);
-            if(cols[idxNo]?.trim() === targetNo && cols[idxLoginID]?.trim()){
-                idList.push(cols[idxLoginID].trim());
+            if(cols[idxNo]?.trim() === selectedPerson.no){
+                masterRecord = {
+                    loginID: cols[idxLoginID]?.trim() || "",
+                    count: parseInt(cols[idxCount]?.trim() || "5"),
+                    lastCount: cols[idxLastCount]?.trim() || "",
+                    suspendUntil: cols[idxSuspend]?.trim() || ""
+                };
+                break;
             }
         }
-        
-        if(idList.length === 0){
-            alert("⚠️ No." + targetNo + " 还没有开通账号记录，请先注册！");
-            document.getElementById("currentLoginIdDisplay").textContent = "暂无账号";
-            return;
-        }
-        
-        idList.sort();
-        currentLoginID = idList[idList.length - 1];
-        document.getElementById("currentLoginIdDisplay").textContent = currentLoginID;
-        
-        const baseNum = currentLoginID.replace(/[A-Z]$/,"");
-        const lastChar = currentLoginID.slice(-1);
-        const nextChar = String.fromCharCode(lastChar.charCodeAt(0)+1);
-        nextLoginID = baseNum + nextChar;
-        
+        updateDisplay();
     }catch(e){
-        console.error(e);
-        alert("读取账号资料失败：" + e.message);
+        console.error("读取activated_master.csv失败:", e);
     }
+}
+
+function updateDisplay(){
+    if(!masterRecord){
+        document.getElementById("countDisplay").textContent = "5";
+        document.getElementById("lockInfo").textContent = "";
+        document.getElementById("currentLoginIdDisplay").textContent = "暂无账号";
+        return;
+    }
+    
+    document.getElementById("currentLoginIdDisplay").textContent = masterRecord.loginID || "暂无账号";
+    document.getElementById("countDisplay").textContent = masterRecord.count;
+    
+    const now = new Date();
+    const myTZ = new Date(now.toLocaleString("en-US", {timeZone: "Asia/Kuala_Lumpur"}));
+    
+    if(masterRecord.suspendUntil){
+        const suspendDate = new Date(masterRecord.suspendUntil.replace(/-/g, '/'));
+        if(myTZ < suspendDate){
+            document.getElementById("verifyBtn").disabled = true;
+            document.getElementById("lockInfo").innerHTML = `🔒 已锁定<br>解锁：${masterRecord.suspendUntil} 08:00`;
+            document.getElementById("countDisplay").textContent = "0";
+        }else{
+            document.getElementById("verifyBtn").disabled = false;
+            document.getElementById("lockInfo").textContent = "";
+        }
+    }
+}
+
+async function dispatchUpdateMasterRecord(){
+    if (!githubToken || !selectedPerson) return;
+    await fetch(API_URL, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/vnd.github.v3+json",
+            "Authorization": `token ${githubToken}`
+        },
+        body: JSON.stringify({
+            event_type: "update-master-record",
+            client_payload: {
+                "No": selectedPerson.no,
+                "Count": String(masterRecord.count),
+                "Last_Count": masterRecord.lastCount,
+                "suspend_until": masterRecord.suspendUntil
+            }
+        })
+    });
 }
 
 async function verifyMaster(){
@@ -408,85 +461,131 @@ async function verifyMaster(){
         alert("Master ID 必须是4至6个纯数字！");
         return;
     }
-    try{
+    
+    if(!masterRecord){
+        alert("找不到该账号记录！");
+        return;
+    }
+    
+    const now = new Date();
+    const myTZ = new Date(now.toLocaleString("en-US", {timeZone: "Asia/Kuala_Lumpur"}));
+    
+    // ✅ 锁定已过期：自动解锁
+    if(masterRecord.suspendUntil){
+        const suspendDate = new Date(masterRecord.suspendUntil.replace(/-/g, '/'));
+        if(myTZ >= suspendDate){
+            masterRecord.count = 5;
+            masterRecord.lastCount = "";
+            masterRecord.suspendUntil = "";
+            await dispatchUpdateMasterRecord();
+        }
+    }
+    
+    // 🔒 账号仍锁定
+    if(masterRecord.suspendUntil){
+        const suspendDate = new Date(masterRecord.suspendUntil.replace(/-/g, '/'));
+        if(myTZ < suspendDate){
+            alert(`账号已锁定！请等到 ${masterRecord.suspendUntil} 08:00`);
+            return;
+        }
+    }
+    
+   // ✅ 读取 Accounts.csv 核对 Master ID
+    let foundMasterID = "";
+    try {
         const res = await fetch(ACCOUNTS_URL + "?t=" + Date.now());
-        if(!res.ok) throw new Error("文件读取失败：" + res.status);
-        
         const text = await res.text();
         const lines = text.split("\n").filter(line => line.trim() !== "");
         const headers = parseCSVLine(lines[0]);
-        const idxNo = headers.findIndex(h=>h.trim()==="No");
-        const idxMaster = headers.findIndex(h=>h.trim()==="Master_ID");
+        const idxNo = headers.findIndex(h => h.trim() === "No");
+        const idxMaster = headers.findIndex(h => h.trim() === "Master_ID");
         
-        if(idxNo === -1 || idxMaster === -1){
-            alert("⚠️ CSV 表头缺少 No 或 Master_ID 列！");
-            return;
-        }
-        
-        let ok = false;
-        for(let i=1;i<lines.length;i++){
+        for(let i = 1; i < lines.length; i++){
             const cols = parseCSVLine(lines[i]);
-            if(cols[idxNo]?.trim() === selectedPerson.no && cols[idxMaster]?.trim() === inputMaster){
-                ok = true;
+            if(cols[idxNo]?.trim() === selectedPerson.no){
+                foundMasterID = cols[idxMaster]?.trim() || "";
                 break;
             }
         }
-        if(!ok){
-            alert("Master ID 核对错误！");
-            return;
-        }
-        document.getElementById("newLoginIdDisplay").textContent = nextLoginID;
-        document.getElementById("newPasswordSection").classList.remove("hidden");
-    }catch(e){
-        alert("读取资料失败：" + e.message);
+    } catch (e) {
+        alert("读取账号资料失败！");
+        return;
     }
+    
+    // ❌ Master ID 输入错误
+    if (inputMaster !== foundMasterID) {
+        masterRecord.count -= 1;
+        
+        if (masterRecord.count <= 0) {
+            // 🔒 次数用完：锁定到后天 08:00
+            const unlockDate = new Date();
+            unlockDate.setDate(unlockDate.getDate() + 2);
+            unlockDate.setHours(8, 0, 0, 0);
+            const dateStr = unlockDate.toISOString().split('T')[0];
+            
+            masterRecord.lastCount = new Date().toISOString().split('T')[0] + " " + 
+                                    new Date().toTimeString().slice(0, 8);
+            masterRecord.suspendUntil = dateStr;
+            
+            alert(`❌ Master ID 错误！已锁定至 ${dateStr} 08:00`);
+        } else {
+            alert(`❌ Master ID 错误！剩余 ${masterRecord.count} 次机会`);
+        }
+        
+        await dispatchUpdateMasterRecord();
+        updateDisplay();
+        return;
+    }
+    
+    // ✅ Master ID 正确：重置次数，显示改密码界面
+    masterRecord.count = 5;
+    masterRecord.lastCount = "";
+    masterRecord.suspendUntil = "";
+    await dispatchUpdateMasterRecord();
+    
+    document.getElementById("newLoginIdDisplay").textContent = masterRecord.loginID;
+    document.getElementById("newPasswordSection").classList.remove("hidden");
+    document.getElementById("inputContainer").classList.add("hidden");
 }
 
 async function submitNewPassword(){
     const p1 = document.getElementById("newPass1").value.trim();
     const p2 = document.getElementById("newPass2").value.trim();
-    const passRegex = /^[0-9]{6}$/;
-    if (!passRegex.test(p1)) {
-        alert("新密码必须是刚好6个纯数字！");
+    
+    if (!/^[0-9]{6}$/.test(p1)) {
+        alert("新密码必须是6个纯数字！");
         return;
     }
     if (p1 !== p2) {
-        alert("两次输入的新密码不一样！");
+        alert("两次密码不一致！");
         return;
     }
     if (!githubToken) {
-        alert("读取Token失败！");
+        alert("Token 缺失！");
         return;
     }
-    const submitData = {
-        event_type: "reset-password",
-        client_payload: {
-            "No": selectedPerson.no,
-            "New_Login_ID": nextLoginID,
-            "New_Login_Pass": p1
-        }
-    };
-    try{
-        const resp = await fetch(API_URL, {
-            method:"POST",
-            headers:{
-                "Content-Type":"application/json",
-                "Accept": "application/vnd.github.v3+json",
-                "Authorization": "token " + githubToken
-            },
-            body: JSON.stringify(submitData)
-        });
-        if(resp.status === 204){
-            alert("密码重置提交成功！3秒后自动刷新...");
-            setTimeout(function(){
-                location.reload();
-            },3000);
-        }else{
-            const txt = await resp.text();
-            alert("提交失败：" + resp.status + " " + txt);
-        }
-    }catch(err){
-        alert("网络错误：" + err.message);
+    
+    const resp = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/vnd.github.v3+json",
+            "Authorization": `token ${githubToken}`
+        },
+        body: JSON.stringify({
+            event_type: "reset-password",
+            client_payload: {
+                "No": selectedPerson.no,
+                "New_Login_Pass": p1
+            }
+        })
+    });
+    
+    if (resp.status === 204) {
+        alert("✅ 密码重置成功！请用新密码登录");
+        setTimeout(() => location.reload(), 2000);
+    } else {
+        alert("提交失败：" + resp.status);
     }
 }
 
@@ -497,3 +596,7 @@ async function submitNewPassword(){
 </script>
 </body>
 </html>
+
+
+
+            
