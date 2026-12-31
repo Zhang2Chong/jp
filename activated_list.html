@@ -86,7 +86,6 @@ h2{
 async function loadActivatedList(){
     const container = document.getElementById("listContainer");
     try{
-        // ✅ 加时间戳，永远读取最新版本，不缓存
         const res = await fetch("log_activated.csv?t=" + new Date().getTime());
         if(!res.ok) throw new Error("文件找不到");
         const text = await res.text();
@@ -97,8 +96,11 @@ async function loadActivatedList(){
         }
         for(let i=1; i<lines.length; i++){
             const cols = lines[i].split(",");
-            const userName = cols[2] ? cols[2].trim() : "";
+            let userName = cols[2] ? cols[2].trim() : "";
             if(!userName) continue;
+            if(!userName.startsWith("张")){
+                userName = "张" + userName;
+            }
             const div = document.createElement("div");
             div.className = "name-item";
             div.textContent = userName;
