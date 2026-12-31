@@ -86,7 +86,7 @@ h2{
 async function loadActivatedList(){
     const container = document.getElementById("listContainer");
     try{
-        const res = await fetch("log_activated.csv?t=" + new Date().getTime());
+        const res = await fetch("activated_user.csv?t=" + new Date().getTime());
         if(!res.ok) throw new Error("文件找不到");
         const text = await res.text();
         const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
