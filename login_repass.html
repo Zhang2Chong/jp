@@ -410,6 +410,21 @@ async function verifyMaster(){
         return;
     }
     
+    // ========== ✅ 自动恢复 Count（隔几天没来，每天+1，最多回到5） ==========
+    if(masterRecord.lastCount){
+        const lastDate = new Date(masterRecord.lastCount.replace(/-/g, '/'));
+        const today = new Date();
+        const daysDiff = Math.floor((today - lastDate) / (1000 * 60 * 60 * 24));
+        const newCandidate = masterRecord.count + daysDiff;
+        if(newCandidate >= 5){
+            masterRecord.count = 5;
+            masterRecord.lastCount = "";
+            masterRecord.suspendUntil = "";
+        }else{
+            masterRecord.count = newCandidate;
+        }
+    }
+    
     const now = new Date();
     const myTZ = new Date(now.toLocaleString("en-US", {timeZone: "Asia/Kuala_Lumpur"}));
     
@@ -438,17 +453,19 @@ async function verifyMaster(){
         masterRecord.count -= 1;
 
         if (masterRecord.count <= 0) {
-            // 🔒 次数用完：锁定到后天 08:00
+            // 🔒 次数用完：锁定到 +5天
             const unlockDate = new Date();
-            unlockDate.setDate(unlockDate.getDate() + 2);
+            unlockDate.setDate(unlockDate.getDate() + 5);
             unlockDate.setHours(8, 0, 0, 0);
             const dateStr = unlockDate.toISOString().split('T')[0];
 
-            masterRecord.lastCount = now.toISOString().split('T')[0] + " " + now.toTimeString().slice(0, 8);
+            masterRecord.lastCount = now.toISOString().split('T')[0];
             masterRecord.suspendUntil = dateStr;
 
             alert(`❌ Master ID 错误！已锁定至 ${dateStr} 08:00`);
         } else {
+            masterRecord.lastCount = now.toISOString().split('T')[0];
+            masterRecord.suspendUntil = "";
             alert(`❌ Master ID 错误！剩余 ${masterRecord.count} 次机会`);
         }
 
@@ -466,7 +483,7 @@ async function verifyMaster(){
     document.getElementById("newPasswordSection").classList.remove("hidden");
 }
 
-async function submitNewPassword(){
+    async function submitNewPassword(){
     const p1 = document.getElementById("newPass1").value.trim();
     const p2 = document.getElementById("newPass2").value.trim();
 
