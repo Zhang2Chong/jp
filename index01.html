@@ -17,19 +17,6 @@ body{
     margin:0 auto;
     width:100%;
 }
-h1{
-    text-align:center;
-    font-size:32px;
-    margin-bottom:10px;
-    color:#ffcc44;
-}
-.user-name-header{
-    text-align:center;
-    font-size:28px;
-    font-weight:bold;
-    color:#facc54;
-    margin-bottom:20px;
-}
 .main-layout{
     display:flex;
     gap:16px;
@@ -49,7 +36,7 @@ h1{
     padding:10px;
     text-align:center;
     color:#777;
-    font-size:14px;
+    font-size:16px;
     min-height:120px;
     display:flex;
     align-items:center;
@@ -61,6 +48,8 @@ h1{
     border:1px solid #ff9f29;
     color:#ffdd66;
     cursor:pointer;
+    font-size:20px;
+    font-weight:bold;
 }
 .side-slot.clickable:hover{
     background:#333333;
@@ -112,7 +101,7 @@ h1{
     color:#ffdd66;
     font-size:24px;
     font-weight:bold;
-    min-height:80px;
+    min-height:120px;
     display:flex;
     align-items:center;
     justify-content:center;
@@ -135,8 +124,6 @@ h1{
 </head>
 <body>
 <div class="wrapper">
-    <h1>家谱系统</h1>
-    <div class="user-name-header" id="showLoginName"></div>
      <div class="main-layout">
         <div class="side-column">
             <div class="side-slot">左侧位置 1</div>
@@ -164,22 +151,12 @@ h1{
     </div>
 </div>
 <script>
-// ✅ 读取登录名字，显示在页面上方
 function showLoginUser(){
     const userName = localStorage.getItem("login_name");
-    const headerName = document.getElementById("showLoginName");
     const sideName = document.getElementById("showLoginNameSide");
-    let displayText = "";
-    if(userName){
-        displayText = userName;
-    }else{
-        displayText = "";
-    }
-    headerName.textContent = displayText;
-    sideName.textContent = displayText;
+    sideName.textContent = userName || "";
 }
 
-// ✅ 切换中间iframe的页面
 function changeIframe(pageName){
     const iframe = document.getElementById("mainIframe");
     iframe.src = pageName;
