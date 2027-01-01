@@ -184,11 +184,17 @@ a{
 const ZHANGLIST_URL = "https://raw.githubusercontent.com/Zhang2Chong/jp/main/ZhangList.csv";
 const TOKEN_SEQ_URL = "https://raw.githubusercontent.com/Zhang2Chong/jp/main/token_seq.csv";
 const ACCOUNTS_API_URL = "https://api.github.com/repos/Zhang2Chong/Account/contents/Accounts.csv";
+const API_URL = "https://api.github.com/repos/Zhang2Chong/Account/dispatches";
 
 let allPeople = [];
 let allAccounts = [];
 let selectedPerson = null;
 let githubToken = "";
+let accountRecord = null;
+
+document.getElementById("password").addEventListener("input", function(){
+    this.value = this.value.replace(/[^0-9]/g, "");
+});
 
 // 正确解析CSV行
 function parseCSVLine(line) {
@@ -199,13 +205,13 @@ function parseCSVLine(line) {
         if (ch === '"') {
             inQuote = !inQuote;
         } else if (ch === "," && !inQuote) {
-            result.push(current);
+            result.push(current.trim());
             current = "";
         } else {
             current += ch;
         }
     }
-    result.push(current);
+    result.push(current.trim());
     return result;
 }
 
@@ -274,6 +280,9 @@ async function loadAccounts() {
         const idxName = headers.findIndex(h => h.trim() === "姓名");
         const idxGen = headers.findIndex(h => h.trim() === "世代");
         const idxFirstPower = headers.findIndex(h => h.trim() === "FirstPower");
+        const idxCount = headers.findIndex(h => h.trim() === "Count");
+        const idxLastCount = headers.findIndex(h => h.trim() === "Last_Count");
+        const idxSuspend = headers.findIndex(h => h.trim() === "suspend_until");
         
         allAccounts = [];
         for (let i = 1; i < lines.length; i++) {
@@ -284,7 +293,10 @@ async function loadAccounts() {
                 password: cols[idxPass]?.trim() || "",
                 name: cols[idxName]?.trim() || "",
                 gen: cols[idxGen]?.trim() || "",
-                firstPower: cols[idxFirstPower]?.trim() || ""
+                firstPower: cols[idxFirstPower]?.trim() || "",
+                count: parseInt(cols[idxCount]?.trim() || "5"),
+                lastCount: cols[idxLastCount]?.trim() || "",
+                suspendUntil: cols[idxSuspend]?.trim() || ""
             });
         }
     } catch (e) {
@@ -316,6 +328,7 @@ document.getElementById("generation").addEventListener("change", function(){
     document.getElementById("selectedNameText").textContent = "未选择";
     document.getElementById("selectedID").textContent = "-";
     selectedPerson = null;
+    accountRecord = null;
     nameGrid.innerHTML = "";
     
     if(!gen){
@@ -340,6 +353,7 @@ document.getElementById("generation").addEventListener("change", function(){
             selectedPerson = { name: p.name, no: p.no, gen: gen };
             document.getElementById("selectedNameText").textContent = p.name;
             document.getElementById("selectedID").textContent = p.no;
+            accountRecord = allAccounts.find(a => a.no === p.no);
             inputContainer.classList.remove("hidden");
         };
         nameGrid.appendChild(item);
@@ -349,12 +363,37 @@ document.getElementById("generation").addEventListener("change", function(){
     inputContainer.classList.add("hidden");
 });
 
+async function dispatchUpdateAccountRecord(){
+    if (!githubToken || !selectedPerson || !accountRecord) return;
+    await fetch(API_URL, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/vnd.github.v3+json",
+            "Authorization": `token ${githubToken}`
+        },
+        body: JSON.stringify({
+            event_type: "update-account-record",
+            client_payload: {
+                "No": selectedPerson.no,
+                "Count": String(accountRecord.count),
+                "Last_Count": accountRecord.lastCount,
+                "suspend_until": accountRecord.suspendUntil
+            }
+        })
+    });
+}
+
 // 登录
-function doLogin(){
-    const password = document.getElementById("password").value;
+async function doLogin(){
+    const password = document.getElementById("password").value.trim();
     
     if(!selectedPerson){
         alert("请先选择你的名字！");
+        return;
+    }
+    if(!accountRecord){
+        alert("找不到该账号记录！");
         return;
     }
     if(password.length !== 6){
@@ -362,22 +401,84 @@ function doLogin(){
         return;
     }
     
-    // ✅ 用 No + 密码匹配账号
-    const account = allAccounts.find(a => a.no === selectedPerson.no && a.password === password);
-    if(!account){
-        alert("密码错误！请核对后重试");
+    const now = new Date();
+    const myTZ = new Date(now.toLocaleString("en-US", {timeZone: "Asia/Kuala_Lumpur"}));
+    
+    // ========== ✅ 自动恢复 Count（隔几天没来，每天+1，最多回到5） ==========
+    if(accountRecord.lastCount){
+        const lastDate = new Date(accountRecord.lastCount.replace(/-/g, '/'));
+        const today = new Date();
+        const daysDiff = Math.floor((today - lastDate) / (1000 * 60 * 60 * 24));
+        const newCandidate = accountRecord.count + daysDiff;
+        if(newCandidate >= 5){
+            accountRecord.count = 5;
+            accountRecord.lastCount = "";
+            accountRecord.suspendUntil = "";
+        }else{
+            accountRecord.count = newCandidate;
+        }
+    }
+    
+    // ✅ 锁定已过期：自动解锁
+    if(accountRecord.suspendUntil){
+        const suspendDate = new Date(accountRecord.suspendUntil.replace(/-/g, '/'));
+        if(myTZ >= suspendDate){
+            accountRecord.count = 5;
+            accountRecord.lastCount = "";
+            accountRecord.suspendUntil = "";
+            await dispatchUpdateAccountRecord();
+        }
+    }
+    
+    // 🔒 账号仍锁定
+    if(accountRecord.suspendUntil){
+        const suspendDate = new Date(accountRecord.suspendUntil.replace(/-/g, '/'));
+        if(myTZ < suspendDate){
+            alert(`账号已锁定！请等到 ${accountRecord.suspendUntil} 08:00`);
+            return;
+        }
+    }
+    
+    // ❌ 密码错误
+    if(password !== accountRecord.password){
+        accountRecord.count -= 1;
+        
+        if(accountRecord.count <= 0){
+            // 🔒 次数用完：锁定+5天
+            const unlockDate = new Date();
+            unlockDate.setDate(unlockDate.getDate() + 5);
+            unlockDate.setHours(8, 0, 0, 0);
+            const dateStr = unlockDate.toISOString().split('T')[0];
+            
+            accountRecord.lastCount = now.toISOString().split('T')[0];
+            accountRecord.suspendUntil = dateStr;
+            
+            alert(`❌ 密码错误！账号已锁定至 ${dateStr} 08:00`);
+        }else{
+            accountRecord.lastCount = now.toISOString().split('T')[0];
+            accountRecord.suspendUntil = "";
+            alert(`❌ 密码错误！剩余 ${accountRecord.count} 次机会`);
+        }
+        
+        await dispatchUpdateAccountRecord();
         return;
     }
+    
+    // ✅ 密码正确：重置次数
+    accountRecord.count = 5;
+    accountRecord.lastCount = "";
+    accountRecord.suspendUntil = "";
+    await dispatchUpdateAccountRecord();
     
     // ✅ 登录成功：保存状态
     localStorage.setItem("is_logged_in", "true");
     localStorage.setItem("login_name", selectedPerson.name);
     localStorage.setItem("login_no", selectedPerson.no);
     localStorage.setItem("login_gen", selectedPerson.gen);
-    localStorage.setItem("first_power", account.firstPower);
+    localStorage.setItem("first_power", accountRecord.firstPower);
     localStorage.setItem("login_expiry", Date.now() + 7*24*60*60*1000);
     
-    alert("登录成功！\n第" + selectedPerson.gen + "代 · " + selectedPerson.name + "\nFirstPower：" + account.firstPower + "\n正在跳转到系统页面...");
+    alert("登录成功！\n第" + selectedPerson.gen + "代 · " + selectedPerson.name + "\nFirstPower：" + accountRecord.firstPower + "\n正在跳转到系统页面...");
     window.location.href = "index.html";
 }
 
@@ -385,6 +486,7 @@ function doLogin(){
 function doLogout(){
     localStorage.clear();
     selectedPerson = null;
+    accountRecord = null;
     document.getElementById("generation").value = "";
     document.getElementById("nameGrid").innerHTML = "";
     document.getElementById("selectedNameText").textContent = "未选择";
@@ -417,3 +519,8 @@ function checkLoginStatus(){
 </script>
 </body>
 </html>
+
+
+
+
+    
