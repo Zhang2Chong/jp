@@ -484,6 +484,7 @@ async function doLogin(){
     
     alert("登录成功！\n第" + selectedPerson.gen + "代 · " + selectedPerson.name + "\nFirstPower：" + accountRecord.firstPower + "\n正在跳转到系统页面...");
     window.location.href = "index.html";
+    setTimeout(function(){ location.reload(); }, 100);
 }
 
 // 登出
@@ -494,12 +495,13 @@ function doLogout(){
     document.getElementById("generation").value = "";
     document.getElementById("nameGrid").innerHTML = "";
     document.getElementById("selectedNameText").textContent = "未选择";
-    document.getElementById("selectedID").textContent = "-";
+    document.getElementById("selectedID").text.textContent = "-";
     document.getElementById("password").value = "";
     document.getElementById("nameContainer").classList.add("hidden");
     document.getElementById("inputContainer").classList.add("hidden");
     alert("已登出！");
     window.location.href = "index_system.html";
+    setTimeout(function(){ location.reload(); }, 100);
 }
 
 // 检查登录状态
