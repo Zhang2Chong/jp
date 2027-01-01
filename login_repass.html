@@ -402,15 +402,17 @@ async function verifyMaster(){
     const masterRegex = /^[0-9]{4,6}$/;
     if(!masterRegex.test(inputMaster)){
         alert("Master ID 必须是4至6个纯数字！");
+        window.location.href = "index_system.html";
         return;
     }
     
     if(!masterRecord){
         alert("找不到该账号记录！");
+        window.location.href = "index_system.html";
         return;
     }
     
-    // ========== ✅ 自动恢复 Count（隔几天没来，每天+1，最多回到5） ==========
+    // 自动恢复 Count（隔几天没来，每天+1，最多回到5）
     if(masterRecord.lastCount){
         const lastDate = new Date(masterRecord.lastCount.replace(/-/g, '/'));
         const today = new Date();
@@ -428,7 +430,7 @@ async function verifyMaster(){
     const now = new Date();
     const myTZ = new Date(now.toLocaleString("en-US", {timeZone: "Asia/Kuala_Lumpur"}));
     
-    // ✅ 锁定已过期：自动解锁
+    // 锁定已过期：自动解锁
     if(masterRecord.suspendUntil){
         const suspendDate = new Date(masterRecord.suspendUntil.replace(/-/g, '/'));
         if(myTZ >= suspendDate){
@@ -439,21 +441,22 @@ async function verifyMaster(){
         }
     }
     
-    // 🔒 账号仍锁定
+    // 账号仍锁定
     if(masterRecord.suspendUntil){
         const suspendDate = new Date(masterRecord.suspendUntil.replace(/-/g, '/'));
         if(myTZ < suspendDate){
             alert(`账号已锁定！请等到 ${masterRecord.suspendUntil} 08:00`);
+            window.location.href = "index_system.html";
             return;
         }
     }
                                
-     // ❌ Master ID 输入错误
+    // Master ID 输入错误
     if (inputMaster !== masterRecord.masterID) {
         masterRecord.count -= 1;
 
         if (masterRecord.count <= 0) {
-            // 🔒 次数用完：锁定到 +5天
+            // 次数用完：锁定到 +5天
             const unlockDate = new Date();
             unlockDate.setDate(unlockDate.getDate() + 5);
             unlockDate.setHours(8, 0, 0, 0);
@@ -463,17 +466,19 @@ async function verifyMaster(){
             masterRecord.suspendUntil = dateStr;
 
             alert(`❌ Master ID 错误！已锁定至 ${dateStr} 08:00`);
+            window.location.href = "index_system.html";
         } else {
             masterRecord.lastCount = now.toISOString().split('T')[0];
             masterRecord.suspendUntil = "";
             alert(`❌ Master ID 错误！剩余 ${masterRecord.count} 次机会`);
+            window.location.href = "index_system.html";
         }
 
         await dispatchUpdateMasterRecord();
         return;
     }
 
-    // ✅ Master ID 正确：重置次数
+    // Master ID 正确：重置次数
     masterRecord.count = 5;
     masterRecord.lastCount = "";
     masterRecord.suspendUntil = "";
@@ -483,7 +488,7 @@ async function verifyMaster(){
     document.getElementById("newPasswordSection").classList.remove("hidden");
 }
 
-    async function submitNewPassword(){
+async function submitNewPassword(){
     const p1 = document.getElementById("newPass1").value.trim();
     const p2 = document.getElementById("newPass2").value.trim();
 
@@ -517,8 +522,8 @@ async function verifyMaster(){
     });
 
     if (resp.status === 204) {
-        alert("✅ 密码重置成功！");
-        setTimeout(() => location.reload(), 2000);
+        alert("✅ 密码重置成功！即将返回主页...");
+        window.location.href = "index_system.html";
     } else {
         alert("提交失败：" + resp.status);
     }
