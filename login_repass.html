@@ -187,18 +187,6 @@ button:disabled{
         <div id="newPasswordSection" class="hidden">
             <div class="input-row">
                 <div class="input-col">
-                    <label>旧账号：</label>
-                    <div id="oldLoginIdDisplay" class="display-text">——</div>
-                </div>
-            </div>
-            <div class="input-row">
-                <div class="input-col">
-                    <label>新账号：</label>
-                    <div id="newLoginIdDisplay" class="display-text">——</div>
-                </div>
-            </div>
-            <div class="input-row">
-                <div class="input-col">
                     <label>设置新密码：</label>
                     <input type="password" id="newPass1" placeholder="6个数字" maxlength="6">
                 </div>
@@ -216,7 +204,6 @@ button:disabled{
 
 <script>
 const ZHANGLIST_URL = "https://raw.githubusercontent.com/Zhang2Chong/jp/main/ZhangList.csv";
-const ACCOUNTS_URL = "https://api.github.com/repos/Zhang2Chong/Account/contents/Accounts.csv";
 const ACTIVATED_MASTER_URL = "https://api.github.com/repos/Zhang2Chong/Account/contents/activated_master.csv";
 const TOKEN_CSV_URL = "https://raw.githubusercontent.com/Zhang2Chong/jp/main/token_seq.csv";
 const API_URL = "https://api.github.com/repos/Zhang2Chong/Account/dispatches";
@@ -225,8 +212,6 @@ let allPeople = [];
 let selectedPerson = null;
 let githubToken = "";
 let masterRecord = null;
-let oldLoginID = "";
-let newLoginID = "";
 
 document.getElementById("masterID").addEventListener("input", function(){
     this.value = this.value.replace(/[^0-9]/g, "");
@@ -346,8 +331,6 @@ document.getElementById("targetGen").addEventListener("change", function(){
 function resetAll(){
     selectedPerson = null;
     masterRecord = null;
-    oldLoginID = "";
-    newLoginID = "";
     document.getElementById("inputContainer").classList.add("hidden");
     document.getElementById("newPasswordSection").classList.add("hidden");
     document.getElementById("masterID").value = "";
@@ -391,21 +374,6 @@ async function loadPersonData(){
     }catch(e){
         console.error("读取activated_master.csv失败:", e);
     }
-}
-
-function getNextLoginID(oldID, gen, no){
-    if(!oldID || oldID.length < gen.length + no.length){
-        return gen + no + "A";
-    }
-    const suffix = oldID.substring(gen.length + no.length).toUpperCase() || "A";
-    let nextLetter = "A";
-    if(suffix && suffix.length > 0){
-        const lastChar = suffix.charAt(suffix.length - 1);
-        if(lastChar >= 'A' && lastChar < 'Z'){
-            nextLetter = String.fromCharCode(lastChar.charCodeAt(0) + 1);
-        }
-    }
-    return gen + no + nextLetter;
 }
 
 async function dispatchUpdateMasterRecord(){
@@ -464,33 +432,6 @@ async function verifyMaster(){
             return;
         }
     }
-    
-    // ✅ 读取 Accounts.csv 获取旧 Login_ID
-    try {
-        const res = await fetch(ACCOUNTS_URL, {
-            headers: {
-                "Authorization": `token ${githubToken}`
-            }
-        });
-        const data = await res.json();
-        const text = atob(data.content);
-        const lines = text.split("\n").filter(line => line.trim() !== "");
-        const headers = parseCSVLine(lines[0]);
-        const idxNo = headers.findIndex(h => h.trim() === "No");
-        const idxLogin = headers.findIndex(h => h.trim() === "Login_ID");
-        const idxMaster = headers.findIndex(h => h.trim() === "Master_ID");
-        
-        for(let i = 1; i < lines.length; i++){
-            const cols = parseCSVLine(lines[i]);
-            if(cols[idxNo]?.trim() === selectedPerson.no?.trim()){
-                oldLoginID = cols[idxLogin]?.trim() || "";
-                break;
-            }
-        }
-    } catch (e) {
-        alert("读取账号资料失败！");
-        return;
-    }
                                
      // ❌ Master ID 输入错误
     if (inputMaster !== masterRecord.masterID) {
@@ -521,12 +462,6 @@ async function verifyMaster(){
     masterRecord.suspendUntil = "";
     await dispatchUpdateMasterRecord();
 
-    // ✅ 生成新账号：世代 + No + 下一个字母
-    newLoginID = getNextLoginID(oldLoginID, selectedPerson.gen, selectedPerson.no);
-
-    // ✅ 显示新旧账号，进入改密码界面
-    document.getElementById("oldLoginIdDisplay").textContent = oldLoginID || "——";
-    document.getElementById("newLoginIdDisplay").textContent = newLoginID;
     document.getElementById("inputContainer").classList.add("hidden");
     document.getElementById("newPasswordSection").classList.remove("hidden");
 }
@@ -559,15 +494,13 @@ async function submitNewPassword(){
             event_type: "reset-password",
             client_payload: {
                 "No": selectedPerson.no,
-                "Old_Login_ID": oldLoginID,
-                "New_Login_ID": newLoginID,
                 "New_Login_Pass": p1
             }
         })
     });
 
     if (resp.status === 204) {
-        alert("✅ 密码重置成功！请用新账号和新密码登录");
+        alert("✅ 密码重置成功！");
         setTimeout(() => location.reload(), 2000);
     } else {
         alert("提交失败：" + resp.status);
