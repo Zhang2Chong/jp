@@ -564,7 +564,7 @@ async function submitRegister(){
         if(resp.status === 204){
             alert("提交成功！正在处理，3秒后自动刷新...");
             setTimeout(function(){
-                location.reload();
+                window.location.href = "index_system.html";
             },3000);
         }else{
             const txt = await resp.text();
