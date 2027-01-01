@@ -19,9 +19,16 @@ body{
 }
 h1{
     text-align:center;
-    font-size:24px;
-    margin-bottom:20px;
+    font-size:32px;
+    margin-bottom:10px;
     color:#ffcc44;
+}
+.user-name-header{
+    text-align:center;
+    font-size:28px;
+    font-weight:bold;
+    color:#facc54;
+    margin-bottom:20px;
 }
 .main-layout{
     display:flex;
@@ -103,23 +110,12 @@ h1{
     padding:20px 10px;
     text-align:center;
     color:#ffdd66;
-    font-size:18px;
+    font-size:24px;
     font-weight:bold;
-    min-height:120px;
+    min-height:80px;
     display:flex;
-    flex-direction:column;
     align-items:center;
     justify-content:center;
-    gap:10px;
-}
-.user-display button{
-    background:#ff4444;
-    color:#fff;
-    border:none;
-    border-radius:4px;
-    padding:8px 20px;
-    cursor:pointer;
-    font-size:14px;
 }
 @media (max-width:900px){
     .main-layout{
@@ -139,6 +135,8 @@ h1{
 </head>
 <body>
 <div class="wrapper">
+    <h1>家谱系统</h1>
+    <div class="user-name-header" id="showLoginName"></div>
      <div class="main-layout">
         <div class="side-column">
             <div class="side-slot">左侧位置 1</div>
@@ -156,8 +154,7 @@ h1{
         </div>
         <div class="side-column">
             <div class="user-display" id="userDisplayBlock">
-                <div id="showLoginName"></div>
-                <button onclick="systemLogout()">注销</button>
+                <div id="showLoginNameSide"></div>
             </div>
             <div class="side-slot clickable" onclick="changeIframe('activated_list.html')">📋 已注册成员</div>
             <div class="side-slot">右侧位置 3</div>
@@ -167,22 +164,20 @@ h1{
     </div>
 </div>
 <script>
-// ✅ 读取登录名字 & 注销
+// ✅ 读取登录名字，显示在页面上方
 function showLoginUser(){
     const userName = localStorage.getItem("login_name");
-    const displayDiv = document.getElementById("showLoginName");
+    const headerName = document.getElementById("showLoginName");
+    const sideName = document.getElementById("showLoginNameSide");
+    let displayText = "";
     if(userName){
-        displayDiv.textContent = "欢迎：张" + userName;
+        displayText = userName;
     }else{
-        displayDiv.textContent = "未登录";
+        displayText = "";
     }
+    headerName.textContent = displayText;
+    sideName.textContent = displayText;
 }
-function systemLogout(){
-    localStorage.clear();
-    alert("✅ 已经注销！页面即将刷新！");
-    location.reload();
-}
-showLoginUser();
 
 // ✅ 切换中间iframe的页面
 function changeIframe(pageName){
@@ -258,6 +253,7 @@ function showRandomPhoto(){
   `;
 }
 
+showLoginUser();
 window.addEventListener('load', loadPhotos);
 setInterval(showRandomPhoto, 3 * 60 * 1000);
 </script>
