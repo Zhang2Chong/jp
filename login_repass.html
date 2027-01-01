@@ -216,8 +216,8 @@ button:disabled{
 
 <script>
 const ZHANGLIST_URL = "https://raw.githubusercontent.com/Zhang2Chong/jp/main/ZhangList.csv";
-const ACCOUNTS_URL = "https://raw.githubusercontent.com/Zhang2Chong/Account/refs/heads/main/Accounts.csv";
-const ACTIVATED_MASTER_URL = "https://raw.githubusercontent.com/Zhang2Chong/Account/refs/heads/main/activated_master.csv";
+const ACCOUNTS_URL = "https://api.github.com/repos/Zhang2Chong/Account/contents/Accounts.csv";
+const ACTIVATED_MASTER_URL = "https://api.github.com/repos/Zhang2Chong/Account/contents/activated_master.csv";
 const TOKEN_CSV_URL = "https://raw.githubusercontent.com/Zhang2Chong/jp/main/token_seq.csv";
 const API_URL = "https://api.github.com/repos/Zhang2Chong/Account/dispatches";
 
@@ -358,9 +358,14 @@ function resetAll(){
 
 async function loadPersonData(){
     try{
-        const res = await fetch(ACTIVATED_MASTER_URL + "?t=" + Date.now());
+        const res = await fetch(ACTIVATED_MASTER_URL, {
+            headers: {
+                "Authorization": `token ${githubToken}`
+            }
+        });
         if(!res.ok) return;
-        const text = await res.text();
+        const data = await res.json();
+        const text = atob(data.content);
         const lines = text.split("\n").filter(line => line.trim() !== "");
         if(lines.length < 2) return;
         
@@ -462,8 +467,13 @@ async function verifyMaster(){
     
     // ✅ 读取 Accounts.csv 获取旧 Login_ID
     try {
-        const res = await fetch(ACCOUNTS_URL + "?t=" + Date.now());
-        const text = await res.text();
+        const res = await fetch(ACCOUNTS_URL, {
+            headers: {
+                "Authorization": `token ${githubToken}`
+            }
+        });
+        const data = await res.json();
+        const text = atob(data.content);
         const lines = text.split("\n").filter(line => line.trim() !== "");
         const headers = parseCSVLine(lines[0]);
         const idxNo = headers.findIndex(h => h.trim() === "No");
@@ -481,8 +491,8 @@ async function verifyMaster(){
         alert("读取账号资料失败！");
         return;
     }
-    
-         // ❌ Master ID 输入错误
+                               
+     // ❌ Master ID 输入错误
     if (inputMaster !== masterRecord.masterID) {
         masterRecord.count -= 1;
 
