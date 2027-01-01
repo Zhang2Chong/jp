@@ -53,7 +53,7 @@ label{
     white-space:nowrap;
     margin-bottom:0;
 }
-select, input, .display-text{
+select, input{
     padding:8px 6px;
     font-size:15px;
     border-radius:6px;
@@ -63,9 +63,6 @@ select, input, .display-text{
 }
 select{
     flex:1;
-}
-.display-text{
-    color:#aaa;
 }
 .name-section{
     margin:20px 0;
@@ -117,7 +114,7 @@ select{
     align-items:center;
 }
 .input-col{
-    flex:0 0 50%;
+    flex:1;
     display:flex;
     flex-direction:column;
     gap:6px;
@@ -179,10 +176,6 @@ button:disabled{
         <div id="inputContainer" class="hidden">
             <div class="input-row">
                 <div class="input-col">
-                    <label>你的账号：</label>
-                    <div id="loginIdDisplay" class="display-text">——</div>
-                </div>
-                <div class="input-col">
                     <label>Master ID：</label>
                     <input type="text" id="phoneNumber" placeholder="四至六个号码" maxlength="6">
                 </div>
@@ -213,7 +206,6 @@ let allPeople = [];
 let selectedPerson = null;
 let githubToken = "";
 
-// ✅ 实时拦截，只允许输入数字
 document.getElementById("phoneNumber").addEventListener("input", function(){
     this.value = this.value.replace(/[^0-9]/g, "");
 });
@@ -292,8 +284,6 @@ function parseCSVLine(line) {
 function populateGens() {
     const gens = [...new Set(allPeople.map(p => p.gen).filter(g => g && !isNaN(parseInt(g))))];
     gens.sort((a, b) => parseInt(a) - parseInt(b));
-
-    // ✅ 只保留 20代及以上
     const filteredGens = gens.filter(g => parseInt(g) >= 20);
     
     const genSelect = document.getElementById("targetGen");
@@ -341,8 +331,6 @@ document.getElementById("targetGen").addEventListener("change", function(){
             selectedPerson = { name: p.name, no: p.no, gen: p.gen };
             document.getElementById("selectedText").textContent = p.name;
             document.getElementById("selectedID").textContent = p.no || "-";
-            const loginId = p.gen + p.no + "A";
-            document.getElementById("loginIdDisplay").textContent = loginId;
             document.getElementById("inputContainer").classList.remove("hidden");
         };
         grid.appendChild(item);
@@ -363,13 +351,11 @@ async function submitAccount(){
     const p1 = document.getElementById("pass1").value.trim();
     const p2 = document.getElementById("pass2").value.trim();
     
-    // ✅ Master ID 校验：4~6位纯数字
     const masterRegex = /^[0-9]{4,6}$/;
     if (!masterRegex.test(masterID)) {
         alert("Master ID 必须是4至6个纯数字！不可以有英文或者汉字！");
         return;
     }
-    // ✅ 密码校验：必须刚好6个纯数字
     const passRegex = /^[0-9]{6}$/;
     if (!passRegex.test(p1)) {
         alert("密码必须是刚好6个纯数字！不可以有英文或者汉字！");
@@ -380,13 +366,10 @@ async function submitAccount(){
         return;
     }
 
-    const loginId = selectedPerson.gen + selectedPerson.no + "A";
-
     const submitData = {
         event_type: "account-activate",
         client_payload: {
             "No": selectedPerson.no,
-            "Login_ID": loginId,
             "Login_Pass": p1,
             "Master_ID": masterID
         }
