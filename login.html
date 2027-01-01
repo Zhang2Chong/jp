@@ -435,6 +435,7 @@ async function doLogin(){
         const suspendDate = new Date(accountRecord.suspendUntil.replace(/-/g, '/'));
         if(myTZ < suspendDate){
             alert(`账号已锁定！请等到 ${accountRecord.suspendUntil} 08:00`);
+            window.location.href = "index_system.html";
             return;
         }
     }
@@ -454,10 +455,12 @@ async function doLogin(){
             accountRecord.suspendUntil = dateStr;
             
             alert(`❌ 密码错误！账号已锁定至 ${dateStr} 08:00`);
+            window.location.href = "index_system.html";
         }else{
             accountRecord.lastCount = now.toISOString().split('T')[0];
             accountRecord.suspendUntil = "";
             alert(`❌ 密码错误！剩余 ${accountRecord.count} 次机会`);
+            window.location.href = "index_system.html";
         }
         
         await dispatchUpdateAccountRecord();
@@ -482,7 +485,7 @@ async function doLogin(){
     window.location.href = "index.html";
 }
 
-// 登出
+    // 登出
 function doLogout(){
     localStorage.clear();
     selectedPerson = null;
@@ -495,6 +498,7 @@ function doLogout(){
     document.getElementById("nameContainer").classList.add("hidden");
     document.getElementById("inputContainer").classList.add("hidden");
     alert("已登出！");
+    window.location.href = "index_system.html";
 }
 
 // 检查登录状态
@@ -519,8 +523,3 @@ function checkLoginStatus(){
 </script>
 </body>
 </html>
-
-
-
-
-    
