@@ -422,8 +422,10 @@ async function verifyMaster(){
             masterRecord.count = 5;
             masterRecord.lastCount = "";
             masterRecord.suspendUntil = "";
+            await dispatchUpdateMasterRecord();
         }else{
             masterRecord.count = newCandidate;
+            await dispatchUpdateMasterRecord();
         }
     }
     
@@ -466,15 +468,15 @@ async function verifyMaster(){
             masterRecord.suspendUntil = dateStr;
 
             alert(`❌ Master ID 错误！已锁定至 ${dateStr} 08:00`);
+            await dispatchUpdateMasterRecord();
             window.location.href = "index_system.html";
         } else {
             masterRecord.lastCount = now.toISOString().split('T')[0];
             masterRecord.suspendUntil = "";
             alert(`❌ Master ID 错误！剩余 ${masterRecord.count} 次机会`);
+            await dispatchUpdateMasterRecord();
             window.location.href = "index_system.html";
         }
-
-        await dispatchUpdateMasterRecord();
         return;
     }
 
