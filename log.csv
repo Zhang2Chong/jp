@@ -1,9 +1,1 @@
-Date,Time,Operator_Name,Operator_ID,Target_Name,Target_ID,Action_Type
-2027-01-01,22:11:06,张四个,,张一个,145,新增人员
-2027-01-01,22:33:12,张四,,张一,145,新增人员
-2027-01-01,22:47:37,张四,,张一,145,新增人员
-2027-01-01,22:47:46,System,-,一,145,PENDING_ACCOUNT_ADD
-2027-01-01,22:47:47,System,-,二,146,PENDING_ACCOUNT_ADD
-2027-01-01,22:47:48,System,-,三,147,PENDING_ACCOUNT_ADD
-2027-01-01,22:47:49,System,-,四,148,PENDING_ACCOUNT_ADD
-2027-01-01,22:53:01,145,-,四,148,ACCOUNT_ACTIVATE
+Date,Time,Operator_Name,Target_Name,,Action_Type,status,remarks
